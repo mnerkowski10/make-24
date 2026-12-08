@@ -149,7 +149,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 </main>
 
 <style>
-.tbl{position:fixed;inset:0;background:radial-gradient(110% 90% at 50% 50%,#1f4488,#10234d);overflow:hidden;display:grid;place-items:center;padding:clamp(70px,16vh,110px) 12px}
+.tbl{position:fixed;inset:0;background:radial-gradient(110% 90% at 50% 50%,#1f4488,#10234d);overflow:hidden;display:grid;place-items:center;padding:clamp(70px,16vh,110px) 80px}
 .pad{position:absolute;display:grid;gap:2px;min-width:clamp(120px,20vw,190px);min-height:64px;padding:10px 16px;border:0;border-radius:18px;background:var(--c);color:#fff;text-align:left;box-shadow:0 5px 0 rgba(0,0,0,.35),0 12px 24px -10px #000;transition:opacity .2s,transform .15s}
 .pad:active{transform:scale(.96)}
 .pad b{font:800 clamp(18px,3.2vw,24px)/1.1 Rubik,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.35)}
@@ -169,22 +169,32 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 .tbtns .btn{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.2);min-height:44px}
 .tbtns .btn.main{background:var(--card);color:var(--cink);border-color:var(--card)}
 .ibtn{width:44px;padding:0;display:grid;place-items:center}.ibtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tside{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:2}
+.tside.left{left:max(10px,env(safe-area-inset-left))}.tside.right{right:max(10px,env(safe-area-inset-right))}
+.tb{width:56px;min-height:52px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(0,0,0,.28);display:grid;justify-items:center;align-content:center;gap:1px;padding:5px 0}
+.tb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tb span{font-size:11px;font-weight:600;line-height:1.1}
+.tb.main{background:var(--card);color:var(--cink);border-color:var(--card)}
+@media (orientation:portrait){.tbl{padding:150px 12px}.tside{top:auto;transform:none;flex-direction:row;left:50%!important;right:auto!important;translate:-50% 0}.tside.left{top:calc(max(12px,env(safe-area-inset-top)) + 80px)}.tside.right{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 80px)}.tside.left .tb{rotate:180deg}.tb{width:46px}.pad{min-width:96px;padding:8px 10px}}
+@media (max-height:340px){.tb{min-height:44px}.tb span{display:none}}
 .tmsg{font-weight:600;color:#fff;text-align:center;min-height:24px;margin:0;font-size:15px}
 .ttag{font-size:13px;color:#c6cfe4}
-@media (orientation:portrait){.tcards{grid-template-columns:repeat(2,minmax(0,1fr));width:min(78vw,340px)}.tcards .card .n{font-size:clamp(40px,12vw,72px)}}
+@media (orientation:portrait){.tcards{grid-template-columns:repeat(2,minmax(0,1fr));width:min(78vw,340px,calc((100vh - 380px) / 1.4))}.tcards .card .n{font-size:clamp(40px,12vw,72px)}}
 </style>
 <div id="table" class="tbl" hidden>
+  <div class="tside left">
+    <button class="tb" id="tShuffle" aria-label="Shuffle cards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Shuffle</span></button>
+    <button class="tb" id="tSolve" aria-label="Show the answer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Solve</span></button>
+  </div>
+  <div class="tside right">
+    <button class="tb main" id="tDeal" aria-label="Deal again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg><span>Deal</span></button>
+    <button class="tb" id="tFull" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="fsIcon" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fsLbl">Full</span></button>
+    <button class="tb" data-home aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span>Home</span></button>
+  </div>
   <div class="tmid">
     <span class="ttag" id="tLv"></span>
     <div class="tcards" id="tCards"></div>
     <p class="tmsg" id="tMsg" role="status" aria-live="polite"></p>
-    <div class="tbtns">
-      <button class="btn" id="tShuffle">Shuffle</button>
-      <button class="btn" id="tSolve">Solve</button>
-      <button class="btn main" id="tDeal">Deal again</button>
-      <button class="btn ibtn" id="tFull" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="fsIcon" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-      <button class="btn ibtn" data-home aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></svg></button>
-    </div>
   </div>
 </div>
 
@@ -495,7 +505,7 @@ $('#table').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b|
 $('#tDeal').onclick=()=>{if(!T.busy)tableDeal()};
 $('#tShuffle').onclick=()=>{if(T.busy)return;const a=T.nums;for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}renderTable(true)};
 $('#tFull').onclick=()=>{try{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);r&&r.catch&&r.catch(()=>tMsg('Full screen isn’t available here.'))}}catch(e){tMsg('Full screen isn’t available here.')}};
-const fsSync=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('#fsIcon').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');$('#tFull').setAttribute('aria-label',on?'Exit full screen':'Full screen')};
+const fsSync=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('#fsIcon').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');$('#tFull').setAttribute('aria-label',on?'Exit full screen':'Full screen');$('#fsLbl').textContent=on?'Exit':'Full'};
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
 $('#tSolve').onclick=()=>{if(T.busy)return;T.revealed=true;tMsg(answer(T.nums)+' = 24');renderTable(false)};
 
