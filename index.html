@@ -168,6 +168,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 .tbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .tbtns .btn{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.2);min-height:44px}
 .tbtns .btn.main{background:var(--card);color:var(--cink);border-color:var(--card)}
+.ibtn{width:44px;padding:0;display:grid;place-items:center}.ibtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tmsg{font-weight:600;color:#fff;text-align:center;min-height:24px;margin:0;font-size:15px}
 .ttag{font-size:13px;color:#c6cfe4}
 @media (orientation:portrait){.tcards{grid-template-columns:repeat(2,minmax(0,1fr));width:min(78vw,340px)}.tcards .card .n{font-size:clamp(40px,12vw,72px)}}
@@ -179,9 +180,10 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
     <p class="tmsg" id="tMsg" role="status" aria-live="polite"></p>
     <div class="tbtns">
       <button class="btn" id="tShuffle">Shuffle</button>
+      <button class="btn" id="tSolve">Solve</button>
       <button class="btn main" id="tDeal">Deal again</button>
-      <button class="btn" id="tFull">Full screen</button>
-      <button class="btn" data-home>Home</button>
+      <button class="btn ibtn" id="tFull" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="fsIcon" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="btn ibtn" data-home aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></svg></button>
     </div>
   </div>
 </div>
@@ -470,7 +472,7 @@ document.addEventListener('keydown',e=>{
 let T=null;
 function startTable(){show('table');tableDeal()}
 function tableDeal(){
-  const lv=pickLevel();T={nums:deal(lv),lv,start:Date.now(),locked:new Set(),busy:false};
+  const lv=pickLevel();T={nums:deal(lv),lv,start:Date.now(),locked:new Set(),busy:false,revealed:false};
   $('#tLv').textContent=LVNAME[lv]+' deal';
   tMsg('First to tap their corner solves it.');renderTable(true);
 }
@@ -482,17 +484,20 @@ function renderTable(anim){
   $$('#table .pad').forEach(p=>p.remove());
   players.forEach((p,i)=>{
     const s=stat(p),b=document.createElement('button');
-    b.className='pad '+corners[i]+(T.locked.has(i)?' locked':'');b.style.setProperty('--c',p.color);b.dataset.pi=i;
+    b.className='pad '+corners[i]+(T.locked.has(i)||T.revealed?' locked':'');b.style.setProperty('--c',p.color);b.dataset.pi=i;
     b.setAttribute('aria-label',p.name+', '+p.score+' points this game, streak '+s.cur+(T.locked.has(i)?', out this round':''));
     const nm=document.createElement('b');nm.textContent=p.name;
     const sm=document.createElement('small');sm.textContent=p.score+' pts · streak '+s.cur+(T.locked.has(i)?' · out':'');
     b.append(nm,sm);$('#table').append(b);
   });
 }
-$('#table').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b||T.busy)return;const i=+b.dataset.pi;if(T.locked.has(i))return;buzz(i)});
+$('#table').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b||T.busy)return;const i=+b.dataset.pi;if(T.locked.has(i))return;if(T.revealed){tMsg('Answer shown. Tap Deal again for a new hand.');return}buzz(i)});
 $('#tDeal').onclick=()=>{if(!T.busy)tableDeal()};
 $('#tShuffle').onclick=()=>{if(T.busy)return;const a=T.nums;for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}renderTable(true)};
-$('#tFull').onclick=()=>{try{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else (d.requestFullscreen||d.webkitRequestFullscreen).call(d).catch(()=>{})}catch(e){}};
+$('#tFull').onclick=()=>{try{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);r&&r.catch&&r.catch(()=>tMsg('Full screen isn’t available here.'))}}catch(e){tMsg('Full screen isn’t available here.')}};
+const fsSync=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('#fsIcon').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');$('#tFull').setAttribute('aria-label',on?'Exit full screen':'Full screen')};
+document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
+$('#tSolve').onclick=()=>{if(T.busy)return;T.revealed=true;tMsg(answer(T.nums)+' = 24');renderTable(false)};
 
 let vClock=null;
 function buzz(i){
