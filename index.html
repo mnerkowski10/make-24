@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Make 24</title>
+<meta name="claude:search" content="A playable version of the classic 24 math card game for one to four players. Players pick names and colours, then either play solo or lay the phone flat in landscape table mode where each player has a corner buzzer and the first to tap solves the four cards with add, subtract, multiply and divide. Scores and streaks are kept in a Google Sheet. Also known as Make 24 or the 24 puzzle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: game night at the kitchen table, quick and friendly
+   IDEA: oversized playing cards dealt on a deep ink-blue card table
+   PICTURE: the four ivory cards, big, with corner pips readable from both sides
+   COLOUR and TYPE: ink blue table, ivory cards, scarlet accent, player colours; Rubik numerals + Inter
+   LAYOUT: setup sheet on home; solo is portrait; table mode fills a landscape phone with corner buzzers */
+:root{color-scheme:dark;--bg:#0b1a3a;--table:#10234d;--felt:#1a3a78;--card:#fbf7ee;--cink:#14213d;--red:#e0313f;--ink:#e8ecf6;--mute:#9aa6c2;--line:#2e4780;--panel:#132b5c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
+.btn{min-height:46px;border:1px solid var(--line);border-radius:12px;background:transparent;font-weight:600;font-size:15px;padding:0 14px}
+.btn.main{background:var(--card);color:var(--cink);border-color:var(--card)}
+.btn:disabled{opacity:.4;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.home{max-width:720px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(4vw,16px) 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-weight:800;font-size:clamp(36px,8vw,48px)}.top h1 span{color:var(--red)}
+.sync{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.sync i{width:9px;height:9px;border-radius:50%;background:#9aa6c2;flex:none}
+.sync.ok i{background:#51cf66}.sync.busy i{background:#ffd43b}.sync.err i{background:#ff6b6b}
+.sync button{border:0;background:none;color:#ffe066;font-weight:600;padding:0 2px;min-height:24px;text-decoration:underline}
+.sheet{background:var(--felt);border-radius:22px;padding:20px clamp(14px,3vw,24px);box-shadow:inset 0 0 0 6px rgba(255,255,255,.05),0 18px 40px -20px #000;display:grid;gap:22px}
+.sheet h2{font-size:19px;font-weight:700;margin-bottom:10px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.seg button{min-height:56px;border:0;border-radius:14px;background:rgba(255,255,255,.08);font:700 22px Rubik,sans-serif}
+.seg.small button{font:600 15px Inter,sans-serif;min-height:46px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--cink)}
+.pl{display:grid;gap:10px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;background:rgba(0,0,0,.18);border-radius:14px;padding:10px 12px;border-left:6px solid var(--c)}
+.prow input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#0e2047;color:var(--ink);font:600 16px Inter,sans-serif;padding:0 12px}
+.sw{display:flex;gap:6px;flex-wrap:wrap}
+.sw button{width:32px;height:32px;border-radius:50%;border:3px solid transparent;background:var(--c);padding:0}
+.sw button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--c)}
+.sw button:disabled{opacity:.18;cursor:default}
+.note{font-size:14px;color:#c6cfe4;margin:8px 0 0}
+.go{min-height:58px;width:100%;border:0;border-radius:16px;background:var(--red);color:#fff;font:700 20px Rubik,sans-serif;box-shadow:0 4px 0 #8f1c26}
+.board{margin-top:26px}
+.board h2{font-size:19px;margin-bottom:8px}
+.board table{width:100%;border-collapse:collapse;font-size:15px}
+.board th{font-size:13px;color:var(--mute);font-weight:600;text-align:right;padding:6px 6px;border-bottom:1px solid var(--line)}
+.board th:first-child,.board td:first-child{text-align:left}
+.board td{padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.06);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.empty{color:var(--mute);font-size:15px}
+.foot{margin-top:18px;font-size:14px;color:var(--mute)}.foot a{color:#ffe066}
+@media(max-width:420px){.board .opt{display:none}}
+</style>
+<main id="home" class="home">
+  <div class="top">
+    <h1>Make <span>24</span></h1>
+    <div class="sync" id="sync" role="status"><i></i><span id="syncT">Connecting to Google Sheets…</span><button id="syncBtn" hidden>Retry</button></div>
+  </div>
+  <section class="sheet" aria-label="Game setup">
+    <div>
+      <h2>How many players?</h2>
+      <div class="seg" id="count" role="group" aria-label="Number of players">
+        <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button>
+      </div>
+      <p class="note" id="modeNote"></p>
+    </div>
+    <div>
+      <h2>Who's playing?</h2>
+      <div class="pl" id="plist"></div>
+      <datalist id="known"></datalist>
+    </div>
+    <div>
+      <h2>Deal</h2>
+      <div class="seg small" id="lvl" role="group" aria-label="Deal level">
+        <button data-l="mixed">Mixed</button><button data-l="easy">Easy</button><button data-l="medium">Medium</button><button data-l="hard">Hard</button>
+      </div>
+      <p class="note" id="lvlNote"></p>
+    </div>
+    <button class="go" id="start">Deal the cards</button>
+  </section>
+  <section class="board" aria-label="Leaderboard">
+    <h2>Leaderboard</h2>
+    <div id="lb"></div>
+  </section>
+  <p class="foot">Scores live in your <a id="sheetLink" href="#">Make 24 Google Sheet</a>.</p>
+</main>
+
+<style>
+.card{position:relative;aspect-ratio:5/7;border:0;border-radius:clamp(10px,2vw,16px);background:var(--card);color:var(--cink);box-shadow:0 2px 0 #d9d2c0,0 10px 18px -8px rgba(0,0,0,.55);display:grid;place-items:center;transition:transform .18s ease,box-shadow .18s ease;animation:deal .35s ease both;padding:0}
+.card .n{font:800 clamp(30px,9vw,64px)/1 Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.card .n.fr{font-size:clamp(20px,5.6vw,40px)}
+.card .c{position:absolute;font:700 clamp(11px,2.4vw,16px)/1 Rubik,sans-serif;color:var(--red)}
+.card .c.t{top:8px;left:9px}.card .c.b{bottom:8px;right:9px;transform:rotate(180deg)}
+.card[aria-pressed=true]{transform:translateY(-10px);box-shadow:0 0 0 4px var(--red),0 18px 24px -10px rgba(0,0,0,.6)}
+.card.win{background:#ffe066;animation:pop .5s ease}
+.card.bad{background:#ffd6d9}
+@keyframes deal{from{opacity:0;transform:translateY(-24px) rotate(-6deg)}}
+@keyframes pop{50%{transform:scale(1.12)}}
+.ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.op{min-height:58px;border:0;border-radius:14px;background:var(--card);color:var(--cink);font:700 28px Rubik,sans-serif;box-shadow:0 3px 0 #b8b2a3}
+.op[aria-pressed=true]{background:var(--red);color:#fff;box-shadow:0 3px 0 #8f1c26}
+.msg{min-height:24px;text-align:center;font-weight:600;color:#fff;margin:0}
+.msg.ok{color:#ffe066}.msg.no{color:#ff9aa3}
+</style>
+
+<style>
+.solo{max-width:640px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(4vw,14px) 32px;display:grid;gap:14px}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chip{display:flex;align-items:center;gap:8px;font:700 18px Rubik,sans-serif}
+.chip i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.felt{background:var(--felt);border-radius:22px;padding:16px 14px 18px;box-shadow:inset 0 0 0 6px rgba(255,255,255,.06),0 18px 30px -18px #000;display:grid;gap:14px}
+.bar{display:flex;justify-content:space-between;font-size:13px;color:#b9c4de;gap:8px}
+.bar b{font:700 17px Rubik,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2.4vw,16px);align-items:center;min-height:clamp(130px,34vw,220px)}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.trail{padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font:500 15px/1.6 Rubik,sans-serif;color:var(--mute);min-height:44px;overflow-wrap:anywhere}
+.trail strong{color:var(--ink)}
+.lvtag{font-size:13px;color:#b9c4de}
+</style>
+<main id="solo" class="solo" hidden>
+  <div class="shead">
+    <div class="chip" id="soloWho"><i></i><span></span></div>
+    <button class="btn" data-home>Home</button>
+  </div>
+  <section class="felt" aria-label="Card table">
+    <div class="bar"><span>Time <b id="sTime">0:00</b></span><span>Streak <b id="sStreak">0</b></span><span>Best <b id="sBest">0</b></span><span class="lvtag" id="sLv"></span></div>
+    <div class="cards" id="sCards"></div>
+    <p class="msg" id="sMsg" role="status" aria-live="polite"></p>
+  </section>
+  <div class="ops" data-ops>
+    <button class="op" data-op="+" aria-label="add">+</button><button class="op" data-op="-" aria-label="subtract">−</button><button class="op" data-op="*" aria-label="multiply">×</button><button class="op" data-op="/" aria-label="divide">÷</button>
+  </div>
+  <div class="acts">
+    <button class="btn" data-undo>Undo</button><button class="btn" id="sHint">Hint</button><button class="btn" id="sShow">Answer</button><button class="btn main" id="sNext">New deal</button>
+  </div>
+  <div class="trail" id="sTrail"></div>
+</main>
+
+<style>
+.tbl{position:fixed;inset:0;background:radial-gradient(110% 90% at 50% 50%,#1f4488,#10234d);overflow:hidden;display:grid;place-items:center;padding:clamp(70px,16vh,110px) 12px}
+.pad{position:absolute;display:grid;gap:2px;min-width:clamp(120px,20vw,190px);min-height:64px;padding:10px 16px;border:0;border-radius:18px;background:var(--c);color:#fff;text-align:left;box-shadow:0 5px 0 rgba(0,0,0,.35),0 12px 24px -10px #000;transition:opacity .2s,transform .15s}
+.pad:active{transform:scale(.96)}
+.pad b{font:800 clamp(18px,3.2vw,24px)/1.1 Rubik,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.pad small{font-size:13px;font-weight:600;opacity:.95}
+.pad.locked{opacity:.3}
+.pad.tl,.pad.tr{transform:rotate(180deg)}.pad.tl:active,.pad.tr:active{transform:rotate(180deg) scale(.96)}
+.tl{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left))}
+.tr{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+.bl{bottom:max(12px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left))}
+.br{bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right))}
+.tmid{display:grid;justify-items:center;gap:12px;width:min(100%,560px)}
+.tcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,18px);width:min(100%,calc(46vh * 2.9))}
+.tcards .card{cursor:default}
+.tcards .card .n{font-size:clamp(34px,9vh,76px)}
+.tcards .card .c.t,.tcards .card .c.b{font-size:clamp(12px,2.6vh,18px)}
+.tbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tbtns .btn{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.2);min-height:44px}
+.tbtns .btn.main{background:var(--card);color:var(--cink);border-color:var(--card)}
+.tmsg{font-weight:600;color:#fff;text-align:center;min-height:24px;margin:0;font-size:15px}
+.ttag{font-size:13px;color:#c6cfe4}
+@media (orientation:portrait){.tcards{grid-template-columns:repeat(2,minmax(0,1fr));width:min(78vw,340px)}.tcards .card .n{font-size:clamp(40px,12vw,72px)}}
+</style>
+<div id="table" class="tbl" hidden>
+  <div class="tmid">
+    <span class="ttag" id="tLv"></span>
+    <div class="tcards" id="tCards"></div>
+    <p class="tmsg" id="tMsg" role="status" aria-live="polite"></p>
+    <div class="tbtns">
+      <button class="btn" id="tShuffle">Shuffle</button>
+      <button class="btn main" id="tDeal">Deal again</button>
+      <button class="btn" id="tFull">Full screen</button>
+      <button class="btn" data-home>Home</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.solve{position:fixed;inset:0;background:#0d1f45;border:10px solid var(--c);display:grid;place-items:center;padding:14px;z-index:5}
+.solve.flip .sin{transform:rotate(180deg)}
+.sin{width:min(100%,720px);display:grid;gap:12px}
+.shd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.shd b{font:800 24px Rubik,sans-serif}
+.clock{font:700 22px Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.clock.low{color:#ff8787}
+.tbar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.tbar i{display:block;height:100%;background:var(--c);transition:width .25s linear}
+.vcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:center}
+.vcards .card .n{font-size:clamp(28px,8vh,60px)}
+.sacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (orientation:landscape) and (max-height:520px){
+  .sin{grid-template-columns:1.35fr 1fr;align-items:center;width:min(100%,900px)}
+  .shd,.tbar{grid-column:1/-1}
+  .vcards{width:min(100%,calc(58vh * 2.9))}
+}
+</style>
+<div id="solve" class="solve" hidden role="dialog" aria-modal="true" aria-labelledby="vWho">
+  <div class="sin">
+    <div class="shd"><b id="vWho"></b><span class="clock" id="vClock">60</span></div>
+    <div class="tbar"><i id="vBar"></i></div>
+    <div style="display:grid;gap:10px">
+      <div class="vcards" id="vCards"></div>
+      <p class="msg" id="vMsg" role="status" aria-live="polite"></p>
+    </div>
+    <div style="display:grid;gap:10px">
+      <div class="ops" data-ops>
+        <button class="op" data-op="+" aria-label="add">+</button><button class="op" data-op="-" aria-label="subtract">−</button><button class="op" data-op="*" aria-label="multiply">×</button><button class="op" data-op="/" aria-label="divide">÷</button>
+      </div>
+      <div class="sacts"><button class="btn" data-undo>Undo</button><button class="btn" id="vGive">Give up</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const SHEET='1UUfcV1Dyc-weSMeK1rH9NRkfC3RaZLeS8QrduddJUd0', SRV='Google Sheets', SOLVE_SECS=60;
+const COLORS=['#e0313f','#e8710a','#2f9e44','#1c7ed6','#7048e8','#d6336c','#0c8599','#8d5a3b'];
+const CORNERS={1:['bl'],2:['bl','tr'],3:['bl','br','tr'],4:['bl','br','tr','tl']};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* ---------- maths ---------- */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const F=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return[n/g,d/g]};
+const calc=(a,b,op)=>op=='+'?F(a[0]*b[1]+b[0]*a[1],a[1]*b[1]):op=='-'?F(a[0]*b[1]-b[0]*a[1],a[1]*b[1]):op=='*'?F(a[0]*b[0],a[1]*b[1]):b[0]===0?null:F(a[0]*b[1],a[1]*b[0]);
+const is24=f=>f[0]===24&&f[1]===1;
+const fs=f=>f[1]===1?String(f[0]):f[0]+'/'+f[1];
+const SYM={'+':'+','-':'−','*':'×','/':'÷'};
+function solve(list,limit){
+  const out=[],seen=new Set();
+  const rec=(items,steps)=>{
+    if(out.length>=limit)return;
+    if(items.length===1){if(is24(items[0].f)&&!seen.has(items[0].e)){seen.add(items[0].e);out.push({expr:items[0].e,steps})}return}
+    for(let i=0;i<items.length;i++)for(let j=0;j<items.length;j++){
+      if(i===j)continue;
+      for(const op of['+','-','*','/']){
+        if((op=='+'||op=='*')&&j<i)continue;
+        const f=calc(items[i].f,items[j].f,op);if(!f)continue;
+        const rest=items.filter((_,k)=>k!==i&&k!==j);
+        const e=rest.length?'('+items[i].e+' '+SYM[op]+' '+items[j].e+')':items[i].e+' '+SYM[op]+' '+items[j].e;
+        rec([...rest,{f,e}],[...steps,{a:items[i],b:items[j],op}]);
+        if(out.length>=limit)return;
+      }
+    }
+  };
+  rec(list.map(f=>({f,e:fs(f)})),[]);
+  return out;
+}
+const LV={easy:{max:9,minSol:8},medium:{max:13,minSol:2},hard:{max:13,maxSol:3}};
+const LVNAME={easy:'Easy',medium:'Medium',hard:'Hard'};
+function deal(level){
+  const L=LV[level];
+  for(let t=0;t<3000;t++){
+    const nums=Array.from({length:4},()=>1+Math.floor(Math.random()*L.max));
+    const n=solve(nums.map(x=>F(x)),L.minSol||(L.maxSol+1)).length;
+    if(!n||(L.minSol&&n<L.minSol)||(L.maxSol&&n>L.maxSol))continue;
+    return nums;
+  }
+  return[3,3,8,8];
+}
+const pickLevel=()=>setup.level==='mixed'?['easy','medium','hard'][Math.floor(Math.random()*3)]:setup.level;
+const answer=nums=>{const s=solve(nums.map(x=>F(x)),1);return s.length?s[0].expr:'no solution'};
+
+/* ---------- card engine (used by solo and the solve overlay) ---------- */
+const cardHTML=(f,i,pressed,cls,tag,anim=true)=>{const t=fs(f);return`<${tag} class="card${cls||''}" ${tag==='button'?`data-i="${i}" aria-pressed="${!!pressed}" aria-label="Card ${t}"`:`role="img" aria-label="${t}"`} style="${anim?`animation-delay:${i*60}ms`:'animation:none'}"><span class="c t">${t}</span><span class="n${f[1]!==1?' fr':''}">${t}</span><span class="c b">${t}</span></${tag}>`};
+const E={cards:[],hist:[],sel:null,op:null,steps:[],els:null,done:false,onEnd:null,
+  start(nums,els,onEnd){this.cards=nums.map(n=>F(n));this.hist=[];this.sel=null;this.op=null;this.steps=[];this.els=els;this.done=false;this.onEnd=onEnd;this.fresh=true;this.say('Tap a card, an operator, then another card.');this.render()},
+  say(t,c=''){if(!this.els)return;this.els.msg.textContent=t;this.els.msg.className='msg '+c},
+  render(){
+    const one=this.cards.length===1;
+    this.els.cards.innerHTML=this.cards.map((f,i)=>cardHTML(f,i,this.sel===i,one?(is24(f)?' win':' bad'):'','button',this.fresh)).join('');this.fresh=false;
+    this.els.root.querySelectorAll('[data-op]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.op===this.op));
+    this.els.root.querySelectorAll('[data-undo]').forEach(b=>b.disabled=!this.hist.length||this.done);
+    if(this.els.trail)this.els.trail.innerHTML=this.steps.length?this.steps.join('<br>'):'Your moves will appear here.';
+  },
+  pick(i){
+    if(this.done||i>=this.cards.length)return;
+    if(this.sel===null||this.op===null){this.sel=this.sel===i?null:i;this.render();return}
+    if(i===this.sel){this.sel=null;this.op=null;this.render();return}
+    const a=this.cards[this.sel],b=this.cards[i],f=calc(a,b,this.op);
+    if(!f){this.say('Can’t divide by zero.','no');return}
+    this.hist.push({cards:this.cards.slice(),steps:this.steps.slice()});
+    this.steps.push(`${fs(a)} ${SYM[this.op]} ${fs(b)} = <strong>${fs(f)}</strong>`);
+    const lo=Math.min(this.sel,i);
+    this.cards=this.cards.filter((_,k)=>k!==this.sel&&k!==i);this.cards.splice(lo,0,f);
+    this.sel=this.cards.length>1?lo:null;this.op=null;
+    if(this.cards.length===1){
+      if(is24(f)){this.done=true;this.render();this.onEnd&&this.onEnd(true);return}
+      this.say(fs(f)+' isn’t 24. Undo and try another way.','no');
+    }else this.say('');
+    this.render();
+  },
+  setOp(o){if(this.done)return;if(this.sel===null){this.say('Pick a card first.');return}this.op=this.op===o?null:o;this.render()},
+  undo(){if(!this.hist.length||this.done)return;const h=this.hist.pop();this.cards=h.cards;this.steps=h.steps;this.sel=null;this.op=null;this.say('');this.render()},
+  hint(){const s=solve(this.cards,1);if(!s.length)return null;const st=s[0].steps[0];return fs(st.a.f)+' '+SYM[st.op]+' '+fs(st.b.f)}
+};
+document.addEventListener('click',e=>{
+  if(!E.els)return;
+  const c=e.target.closest('button.card');if(c&&E.els.cards.contains(c)){E.pick(+c.dataset.i);return}
+  const o=e.target.closest('[data-op]');if(o&&E.els.root.contains(o)){E.setOp(o.dataset.op);return}
+  const u=e.target.closest('[data-undo]');if(u&&E.els.root.contains(u))E.undo();
+});
+
+/* ---------- players & storage ---------- */
+let P=lsGet('make24players',{});          // key: lower-case name
+let dirty=lsGet('make24dirty',false);
+let pendingLog=lsGet('make24log',[]);
+let setup=Object.assign({n:1,level:'mixed',players:[{name:'',color:COLORS[0]},{name:'',color:COLORS[3]},{name:'',color:COLORS[2]},{name:'',color:COLORS[1]}]},lsGet('make24setup',{}));
+const key=n=>n.trim().toLowerCase();
+const stat=p=>P[key(p.name)]||(P[key(p.name)]={name:p.name.trim(),color:p.color,solved:0,missed:0,cur:0,best:0,fast:'',total:0,last:''});
+function record(p,result,ms,nums,mode,level){
+  const s=stat(p);s.color=p.color;s.last=now();
+  const secs=Math.round(ms/100)/10;
+  if(result==='solved'){s.solved++;s.cur++;s.best=Math.max(s.best,s.cur);s.total=Math.round((+s.total+secs)*10)/10;if(s.fast===''||secs<+s.fast)s.fast=secs}
+  else if(result==='missed'){s.missed++;s.cur=0}
+  else s.cur=0; // assisted or skipped
+  pendingLog.push([now(),mode,LVNAME[level]||level,nums.join(' '),s.name,result,result==='solved'||result==='assisted'?secs:'',answer(nums)]);
+  persist();
+}
+function resetStreak(p){const s=stat(p);if(s.cur){s.cur=0;persist()}}
+function persist(){dirty=true;lsSet('make24players',P);lsSet('make24dirty',true);lsSet('make24log',pendingLog);renderBoard();push()}
+
+/* ---------- Google Sheets sync ---------- */
+let mcp=null,syncing=Promise.resolve();
+function setSync(state,text,retry){const s=$('#sync');s.className='sync '+state;$('#syncT').textContent=text;$('#syncBtn').hidden=!retry}
+function errText(e){
+  const c=e&&e.code;
+  if(c==='needs_reauth')return'Reconnect Google Sheets in Claude settings › Connectors. Scores are saved on this device for now.';
+  if(c==='server_not_connected'||c==='selection_required')return'Add the Google Sheets connector in Claude settings to save scores there. Saved on this device for now.';
+  if(c==='approval_required'||c==='not_in_manifest')return'Google Sheets isn’t allowed for this game yet. Saved on this device.';
+  if(c==='held_export'&&e.message)return e.message;
+  return'Couldn’t reach Google Sheets. Saved on this device.';
+}
+const payloadOf=r=>{let p=r&&r.payload;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){}}return p&&p.content&&!p.values?p.content:p};
+async function loadSheet(){
+  if(!mcp)return;
+  setSync('busy','Loading scores…');
+  try{
+    const r=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Players!A2:I500'},{cache:false});
+    const rows=(payloadOf(r)||{}).values||[];
+    for(const row of rows){
+      const [name,color,solved,missed,cur,best,fast,total,last]=row;if(!name)continue;
+      const k=key(String(name)),loc=P[k];
+      if(loc&&dirty&&String(loc.last)>String(last||''))continue; // local is newer
+      P[k]={name:String(name),color:COLORS.includes(color)?color:(loc?.color||COLORS[0]),solved:+solved||0,missed:+missed||0,cur:+cur||0,best:+best||0,fast:fast===''||fast==null?'':+fast,total:+total||0,last:String(last||'')};
+    }
+    lsSet('make24players',P);renderBoard();renderSetup();
+    setSync('ok','Synced with Google Sheets');
+    if(dirty||pendingLog.length)push();
+  }catch(e){setSync('err',errText(e),true)}
+}
+function push(){
+  if(!mcp)return;
+  syncing=syncing.then(async()=>{
+    setSync('busy','Saving…');
+    try{
+      if(dirty){
+        const list=Object.values(P).sort((a,b)=>b.solved-a.solved||a.name.localeCompare(b.name));
+        const rows=list.map(s=>[s.name,s.color,s.solved,s.missed,s.cur,s.best,s.fast,s.total,s.last]);
+        if(rows.length)await mcp.callTool(SRV,'update_values',{spreadsheetId:SHEET,range:`Players!A2:I${rows.length+1}`,values:rows});
+        dirty=false;lsSet('make24dirty',false);
+      }
+      if(pendingLog.length){
+        const batch=pendingLog.splice(0);lsSet('make24log',pendingLog);
+        try{await mcp.callTool(SRV,'append_values',{spreadsheetId:SHEET,range:'Games!A1',values:batch})}
+        catch(e){
+          // put rows back only when the write certainly did not happen
+          if(!['server_unavailable','upstream_error','cancelled','response_too_large','tool_error'].includes(e&&e.code)){pendingLog.unshift(...batch);lsSet('make24log',pendingLog)}
+          throw e;
+        }
+      }
+      setSync('ok','Saved to Google Sheets');
+    }catch(e){setSync('err',errText(e),true)}
+  });
+}
+$('#syncBtn').onclick=()=>{loadSheet()};
+$('#sheetLink').href='https://docs.google.com/spreadsheets/d/'+SHEET+'/edit';
+if(window.claude&&typeof window.claude.use==='function'){
+  window.claude.use('mcp').then(m=>{mcp=m;if(m)loadSheet();else setSync('','Scores are saved on this device.')}).catch(()=>setSync('','Scores are saved on this device.'));
+}else setSync('','Scores are saved on this device.');
+
+/* ---------- home ---------- */
+function renderSetup(){
+  $$('#count button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===setup.n));
+  $$('#lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===setup.level));
+  $('#modeNote').textContent=setup.n===1?'Solo: play in portrait, at your own pace.':'Table mode: lay the phone flat in landscape. Each player gets a corner. Tap yours when you know it.';
+  $('#lvlNote').textContent={mixed:'Each deal is a random level.',easy:'Numbers 1–9 with lots of ways to 24.',medium:'Numbers 1–13.',hard:'Numbers 1–13 with only a few ways to 24.'}[setup.level];
+  const used=setup.players.slice(0,setup.n).map(p=>p.color);
+  $('#plist').innerHTML=setup.players.slice(0,setup.n).map((p,i)=>`
+    <div class="prow" style="--c:${p.color}">
+      <label class="sr" for="pn${i}" style="font-size:13px;color:#c6cfe4">Player ${i+1}</label>
+      <input id="pn${i}" data-p="${i}" list="known" maxlength="18" autocomplete="off" placeholder="Name" value="${esc(p.name)}">
+      <div class="sw" role="group" aria-label="Colour for player ${i+1}">${COLORS.map(c=>`<button style="--c:${c}" data-p="${i}" data-c="${c}" aria-label="Colour ${c}" aria-pressed="${p.color===c}" ${used.includes(c)&&p.color!==c?'disabled':''}></button>`).join('')}</div>
+    </div>`).join('');
+  $('#known').innerHTML=Object.values(P).map(s=>`<option value="${esc(s.name)}"></option>`).join('');
+}
+function renderBoard(){
+  const list=Object.values(P).filter(s=>s.solved||s.missed).sort((a,b)=>b.solved-a.solved||b.best-a.best);
+  $('#lb').innerHTML=list.length?`<table><thead><tr><th>Player</th><th>Solved</th><th>Streak</th><th>Best</th><th class="opt">Fastest</th></tr></thead><tbody>${list.map(s=>`<tr><td><span class="dot" style="background:${COLORS.includes(s.color)?s.color:'#999'}"></span>${esc(s.name)}</td><td>${+s.solved||0}</td><td>${+s.cur||0}</td><td>${+s.best||0}</td><td class="opt">${s.fast===''?'–':esc(s.fast)+' s'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No games yet. Solve one to get on the board.</p>';
+}
+const saveSetup=()=>lsSet('make24setup',setup);
+$('#count').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.n=+b.dataset.n;
+  const used=new Set();setup.players.forEach((p,i)=>{if(i<setup.n){if(used.has(p.color))p.color=COLORS.find(c=>!used.has(c));used.add(p.color)}});
+  saveSetup();renderSetup()};
+$('#lvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.level=b.dataset.l;saveSetup();renderSetup()};
+$('#plist').addEventListener('input',e=>{const i=e.target.dataset.p;if(i==null||e.target.tagName!=='INPUT')return;setup.players[i].name=e.target.value;saveSetup()});
+$('#plist').addEventListener('change',e=>{ // known player: bring back their colour if it's free
+  const i=e.target.dataset.p;if(i==null||e.target.tagName!=='INPUT')return;
+  const s=P[key(e.target.value)];if(s&&COLORS.includes(s.color)&&!setup.players.slice(0,setup.n).some((p,j)=>j!=i&&p.color===s.color)){setup.players[i].color=s.color;saveSetup();renderSetup()}
+});
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('.sw button');if(!b||b.disabled)return;setup.players[b.dataset.p].color=b.dataset.c;saveSetup();renderSetup()});
+$('#start').onclick=()=>{
+  const ps=setup.players.slice(0,setup.n);
+  ps.forEach((p,i)=>{p.name=p.name.trim()||('Player '+(i+1))});
+  const names=ps.map(p=>key(p.name));
+  if(new Set(names).size!==names.length){alertMsg('Each player needs a different name.');return}
+  saveSetup();
+  players=ps.map(p=>({name:p.name,color:p.color,score:0}));
+  players.forEach(p=>{stat(p).color=p.color});
+  if(setup.n===1)startSolo();else startTable();
+};
+function alertMsg(t){$('#modeNote').textContent=t;$('#modeNote').style.color='#ffb3b9';setTimeout(()=>{$('#modeNote').style.color='';renderSetup()},2500)}
+let players=[];
+function show(id){clearInterval(vClock);['home','solo','table'].forEach(s=>$('#'+s).hidden=s!==id);$('#solve').hidden=true;clearInterval(clock);E.els=null;window.scrollTo(0,0)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){if(soloState&&!E.done&&$('#solo').hidden===false){/* leaving mid-hand: no penalty */}show('home');renderSetup();renderBoard();try{document.fullscreenElement&&document.exitFullscreen()}catch(err){}}});
+
+/* ---------- solo ---------- */
+let soloState=null,clock=null;
+function startSolo(){show('solo');const p=players[0];$('#soloWho').style.setProperty('--c',p.color);$('#soloWho span').textContent=p.name;soloDeal()}
+function soloDeal(){
+  const lv=pickLevel(),nums=deal(lv);
+  soloState={nums,lv,start:Date.now(),helped:false};
+  $('#sLv').textContent=LVNAME[lv];
+  E.start(nums,{root:$('#solo'),cards:$('#sCards'),msg:$('#sMsg'),trail:$('#sTrail')},soloWin);
+  soloButtons();soloStats();
+  clearInterval(clock);clock=setInterval(()=>{if(!E.done)$('#sTime').textContent=fmt(Date.now()-soloState.start)},250);
+}
+function soloStats(){const s=stat(players[0]);$('#sStreak').textContent=s.cur;$('#sBest').textContent=s.best}
+function soloButtons(){$('#sHint').disabled=$('#sShow').disabled=E.done;$('#sNext').textContent=E.done?'Next':'New deal'}
+function soloWin(){
+  const t=Date.now()-soloState.start,p=players[0];
+  if(soloState.helped){record(p,'assisted',t,soloState.nums,'Solo',soloState.lv);E.say('24! Assisted, so it doesn’t add to your streak.','ok')}
+  else{record(p,'solved',t,soloState.nums,'Solo',soloState.lv);E.say('24! Solved in '+fmt(t)+'.','ok')}
+  soloStats();soloButtons();
+}
+$('#sHint').onclick=()=>{if(E.done)return;const h=E.hint();if(!h){E.say('No way to 24 from here. Undo a step.','no');return}soloState.helped=true;resetStreak(players[0]);soloStats();E.say('Try '+h+'.')};
+$('#sShow').onclick=()=>{if(E.done)return;E.done=true;record(players[0],'missed',Date.now()-soloState.start,soloState.nums,'Solo',soloState.lv);E.say(answer(soloState.nums)+' = 24','ok');E.render();soloStats();soloButtons()};
+$('#sNext').onclick=()=>{if(!E.done)record(players[0],'skipped',Date.now()-soloState.start,soloState.nums,'Solo',soloState.lv);soloDeal()};
+document.addEventListener('keydown',e=>{
+  if(!E.els||e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='INPUT')return;
+  const k=e.key.toLowerCase();
+  if(k>='1'&&k<='4')E.pick(+k-1);else if('+-*/'.includes(k)&&k.length===1)E.setOp(k);else if(k==='x')E.setOp('*');else if(k==='u'||k==='backspace')E.undo();
+});
+
+/* ---------- table mode ---------- */
+let T=null;
+function startTable(){show('table');tableDeal()}
+function tableDeal(){
+  const lv=pickLevel();T={nums:deal(lv),lv,start:Date.now(),locked:new Set(),busy:false};
+  $('#tLv').textContent=LVNAME[lv]+' deal';
+  tMsg('First to tap their corner solves it.');renderTable(true);
+}
+function tMsg(t){$('#tMsg').textContent=t}
+function renderTable(anim){
+  $('#tCards').innerHTML=T.nums.map((n,i)=>cardHTML(F(n),i,false,'','div')).join('');
+  if(!anim)$$('#tCards .card').forEach(c=>c.style.animation='none');
+  const corners=CORNERS[players.length];
+  $$('#table .pad').forEach(p=>p.remove());
+  players.forEach((p,i)=>{
+    const s=stat(p),b=document.createElement('button');
+    b.className='pad '+corners[i]+(T.locked.has(i)?' locked':'');b.style.setProperty('--c',p.color);b.dataset.pi=i;
+    b.setAttribute('aria-label',p.name+', '+p.score+' points this game, streak '+s.cur+(T.locked.has(i)?', out this round':''));
+    const nm=document.createElement('b');nm.textContent=p.name;
+    const sm=document.createElement('small');sm.textContent=p.score+' pts · streak '+s.cur+(T.locked.has(i)?' · out':'');
+    b.append(nm,sm);$('#table').append(b);
+  });
+}
+$('#table').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b||T.busy)return;const i=+b.dataset.pi;if(T.locked.has(i))return;buzz(i)});
+$('#tDeal').onclick=()=>{if(!T.busy)tableDeal()};
+$('#tShuffle').onclick=()=>{if(T.busy)return;const a=T.nums;for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}renderTable(true)};
+$('#tFull').onclick=()=>{try{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else (d.requestFullscreen||d.webkitRequestFullscreen).call(d).catch(()=>{})}catch(e){}};
+
+let vClock=null;
+function buzz(i){
+  const p=players[i],corner=CORNERS[players.length][i],sv=$('#solve');
+  T.busy=true;
+  sv.style.setProperty('--c',p.color);sv.classList.toggle('flip',corner[0]==='t');
+  $('#vWho').textContent=p.name+', make 24';
+  sv.hidden=false;
+  E.start(T.nums,{root:sv,cards:$('#vCards'),msg:$('#vMsg'),trail:null},()=>solveEnd(i,true));
+  const t0=Date.now();
+  const tick=()=>{const left=Math.max(0,SOLVE_SECS-(Date.now()-t0)/1000);$('#vClock').textContent=Math.ceil(left);$('#vClock').classList.toggle('low',left<=10);$('#vBar').style.width=(left/SOLVE_SECS*100)+'%';if(left<=0&&!E.done)solveEnd(i,false,'Time’s up!')};
+  clearInterval(vClock);tick();vClock=setInterval(tick,250);
+  $('#vGive').onclick=()=>{if(!E.done)solveEnd(i,false,'')};
+}
+function solveEnd(i,won,why){
+  clearInterval(vClock);
+  const p=players[i];
+  if(won){
+    p.score++;record(p,'solved',Date.now()-T.start,T.nums,'Table',T.lv);
+    E.say('24! Point to '+p.name+'.','ok');
+    setTimeout(()=>{$('#solve').hidden=true;E.els=null;T.busy=false;tableDeal()},1800);
+  }else{
+    E.done=true;record(p,'missed',Date.now()-T.start,T.nums,'Table',T.lv);
+    T.locked.add(i);E.els=null;$('#solve').hidden=true;T.busy=false;
+    if(T.locked.size===players.length){tMsg('Nobody got it: '+answer(T.nums)+' = 24');}
+    else tMsg((why?why+' ':'')+p.name+' is out this round. Anyone else?');
+    renderTable(false);
+  }
+}
+
+renderSetup();renderBoard();
+}
+</script>
+</body>
+</html>
