@@ -183,7 +183,6 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 </style>
 <div id="table" class="tbl" hidden>
   <div class="tside left">
-    <button class="tb" id="tShuffle" aria-label="Shuffle cards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Shuffle</span></button>
     <button class="tb" id="tSolve" aria-label="Show the answer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Solve</span></button>
   </div>
   <div class="tside right">
@@ -503,9 +502,8 @@ function renderTable(anim){
 }
 $('#table').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b||T.busy)return;const i=+b.dataset.pi;if(T.locked.has(i))return;if(T.revealed){tMsg('Answer shown. Tap Deal again for a new hand.');return}buzz(i)});
 $('#tDeal').onclick=()=>{if(!T.busy)tableDeal()};
-$('#tShuffle').onclick=()=>{if(T.busy)return;const a=T.nums;for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}renderTable(true)};
 $('#tFull').onclick=()=>{try{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);r&&r.catch&&r.catch(()=>tMsg('Full screen isn’t available here.'))}}catch(e){tMsg('Full screen isn’t available here.')}};
-const fsSync=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('#fsIcon').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');$('#tFull').setAttribute('aria-label',on?'Exit full screen':'Full screen');$('#fsLbl').textContent=on?'Exit':'Full'};
+const fsSync=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('#fsIcon').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');$('#tFull').setAttribute('aria-label',on?'Exit full screen':'Full screen');$('#fsLbl').textContent=on?'Exit':'Full';$('#table [data-home]').hidden=on};
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
 $('#tSolve').onclick=()=>{if(T.busy)return;T.revealed=true;tMsg(answer(T.nums)+' = 24');renderTable(false)};
 
