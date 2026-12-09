@@ -62,13 +62,12 @@ def test_setup_is_remembered(open_game):
 def test_solo_solve_by_tapping(open_game):
     pg = open_game()
     setup_players(pg, ["Mark"], level="easy")
-    assert pg.is_visible("#solo") and pg.inner_text("#soloWho span") == "Mark"
+    assert pg.is_visible("#solo") and pg.inner_text("#soloWho span") == "Mark, make 24"
     assert pg.locator("#sCards button.card").count() == 4
     assert solve_hand(pg, "#solo") == "done"
     assert "24! Solved in" in pg.inner_text("#sMsg")
     assert pg.inner_text("#sStreak") == "1"
     assert pg.inner_text("#sNext") == "Next"
-    assert pg.locator("#sTrail strong").count() == 3
     pg.click("#sNext")
     assert pg.locator("#sCards button.card").count() == 4 and pg.inner_text("#sMsg").startswith("Tap a card")
     pg.click("#solo [data-home]")

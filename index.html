@@ -141,15 +141,18 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 </style>
 
 <style>
-.solo{max-width:640px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(4vw,14px) 32px;display:grid;gap:14px}
+.solo{max-width:640px;min-height:100vh;min-height:100svh;box-sizing:border-box;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(4vw,16px) max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .shead{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.chip{display:flex;align-items:center;gap:8px;font:700 18px Rubik,sans-serif}
-.chip i{width:14px;height:14px;border-radius:50%;background:var(--c)}
-.felt{background:var(--felt);border-radius:22px;padding:16px 14px 18px;box-shadow:inset 0 0 0 6px rgba(255,255,255,.06),0 18px 30px -18px #000;display:grid;gap:14px}
+.chip{display:flex;align-items:center;gap:8px;margin:0;font:600 15px/1.2 Inter,sans-serif;color:#c6cfe4;min-width:0}.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sright{display:flex;align-items:center;gap:10px;flex:none}
+.solo .clock{font:700 20px Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.solo .ibtn{width:44px;padding:0;display:grid;place-items:center}.solo .ibtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.felt{display:grid;gap:12px;flex:1;align-content:center}
 .bar{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;font-size:13px;color:#b9c4de;gap:4px 8px}
 .bar b{font:700 17px Rubik,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2.4vw,16px);align-items:center;min-height:clamp(130px,34vw,220px)}
-@media (orientation:portrait) and (min-height:640px) and (max-width:700px){#sCards{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,330px,calc((100vh - 440px) / 1.45));width:min(100%,330px,calc((100svh - 440px) / 1.45));justify-self:center;min-height:0;aspect-ratio:5/7.2;align-content:center}}
+@media (orientation:portrait) and (min-height:600px) and (max-width:700px){#sCards{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,440px,calc((100vh - 350px) / 1.45));width:min(100%,440px,calc((100svh - 350px) / 1.45));justify-self:center;min-height:0;aspect-ratio:5/7.2;align-content:center}}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .trail{padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font:500 15px/1.6 Rubik,sans-serif;color:var(--mute);min-height:44px;overflow-wrap:anywhere}
 .trail strong{color:var(--ink)}
@@ -158,11 +161,11 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 </style>
 <main id="solo" class="solo" hidden>
   <div class="shead">
-    <div class="chip" id="soloWho"><i></i><span></span></div>
-    <button class="btn" data-home>Home</button>
+    <h2 class="chip" id="soloWho"><i></i><span></span></h2>
+    <div class="sright"><span class="clock" id="sTime">0:00</span><button class="btn ibtn" data-home aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></svg></button></div>
   </div>
-  <section class="felt" aria-label="Card table">
-    <div class="bar"><span>Time <b id="sTime">0:00</b></span><span>Streak <b id="sStreak">0</b></span><span>Best <b id="sBest">0</b></span><span class="lvtag" id="sLv"></span></div>
+  <div class="bar"><span>Streak <b id="sStreak">0</b></span><span>Best <b id="sBest">0</b></span><span class="lvtag" id="sLv"></span></div>
+  <section class="felt" aria-label="Cards">
     <div class="cards" id="sCards"></div>
     <p class="msg" id="sMsg" role="status" aria-live="polite"></p>
   </section>
@@ -172,7 +175,6 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
   <div class="acts">
     <button class="btn" data-undo>Undo</button><button class="btn" id="sHint">Hint</button><button class="btn" id="sShow">Answer</button><button class="btn main" id="sNext">Deal</button>
   </div>
-  <div class="trail" id="sTrail"></div>
 </main>
 
 <style>
@@ -233,12 +235,12 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 </div>
 
 <style>
-.solve{position:fixed;inset:0;background:#0d1f45;border:10px solid var(--c);display:grid;place-items:center;padding:14px;z-index:5}
+.solve{position:fixed;inset:0;background:#0d1f45;border:3px solid var(--c);display:grid;place-items:center;padding:14px;z-index:5}
 .solve.flip .sin{transform:rotate(180deg)}
 .sin{width:min(100%,720px);display:grid;gap:12px}
 .shd{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.shd b{font:800 24px Rubik,sans-serif}
-.clock{font:700 22px Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.shd b{display:flex;align-items:center;gap:8px;font:600 15px/1.2 Inter,sans-serif;color:#c6cfe4}.shd b::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.clock{font:700 20px Rubik,sans-serif;font-variant-numeric:tabular-nums}
 .clock.low{color:#ff8787}
 .tbar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.tbar i{display:block;height:100%;background:var(--c);transition:width .25s linear}
 .vcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:center}
@@ -322,29 +324,30 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 </div>
 
 <style>
-@media (orientation:landscape){.tbl.flipmode{padding-block:14px}.tbl.flipmode .tmsg{max-width:calc(100vw - 2 * (min(170px,28vw) + 30px));font-size:14px}}
-.fbox{position:relative;width:min(calc(100vh - 80px),50vw,480px);aspect-ratio:1;container-type:inline-size}
-@media (orientation:portrait){.fbox{width:min(94vw,440px,calc(100vh - 360px))}}
-.ncard{position:absolute;left:50%;top:50%;width:24cqw;height:33.6cqw;margin:-16.8cqw 0 0 -12cqw;perspective:600px}
-.ncard.n{transform:translateY(-31cqw) rotate(180deg)}.ncard.s{transform:translateY(31cqw)}
-.ncard.e{transform:translateX(31cqw) rotate(-90deg)}.ncard.w{transform:translateX(-31cqw) rotate(90deg)}
+@media (orientation:landscape){.tbl.flipmode{padding:10px}.tbl.flipmode .tmsg{position:absolute;left:80px;width:calc(50% - var(--w) / 2 - 96px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 58px);font-size:14px;text-align:center}}
+.tbl.flipmode{--g:6px;--half:min(calc((100vh - 28px) / 2),calc((100vw - 170px) / 2),270px);--h:calc((var(--half) - var(--g)) / 1.4);--w:calc(var(--h) / 1.25);--r:calc(var(--w) / 2 + 2px);--o:calc(var(--r) + var(--g) + var(--h) / 2)}
+@media (orientation:portrait){.tbl.flipmode{--half:min(calc((100vw - 32px) / 2),calc((100vh - 330px) / 2),270px)}}
+.fbox{position:relative;width:calc(2 * var(--half));height:calc(2 * var(--half))}
+.ncard{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);margin:calc(var(--h) / -2) 0 0 calc(var(--w) / -2);perspective:700px;container-type:inline-size}
+.ncard.n{transform:translateY(calc(-1 * var(--o))) rotate(180deg)}.ncard.s{transform:translateY(var(--o))}
+.ncard.e{transform:translateX(var(--o)) rotate(-90deg)}.ncard.w{transform:translateX(calc(-1 * var(--o))) rotate(90deg)}
 .nin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.25,1)}
 .fbox.up .nin{transform:rotateY(180deg)}
 .ncard.e .nin{transition-delay:.12s}.ncard.s .nin{transition-delay:.24s}.ncard.w .nin{transition-delay:.36s}
-.nback,.nfront{position:absolute;inset:0;border-radius:3cqw;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 2px 0 #d9d2c0,0 10px 16px -8px rgba(0,0,0,.6)}
-.nback{background:repeating-linear-gradient(45deg,#1d3366 0 2cqw,#152a57 2cqw 4cqw);box-shadow:inset 0 0 0 1.2cqw #fbf7ee,inset 0 0 0 1.7cqw #e0313f,0 10px 16px -8px rgba(0,0,0,.6)}
+.nback,.nfront{position:absolute;inset:0;border-radius:12cqw;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 2px 0 #d9d2c0,0 10px 16px -8px rgba(0,0,0,.6)}
+.nback{background:repeating-linear-gradient(45deg,#1d3366 0 8cqw,#152a57 8cqw 16cqw);box-shadow:inset 0 0 0 5cqw #fbf7ee,inset 0 0 0 7cqw #e0313f,0 10px 16px -8px rgba(0,0,0,.6)}
 .nfront{transform:rotateY(180deg);background:var(--card);color:var(--cink)}
-.nbig{position:absolute;inset:0;display:grid;place-items:center;font:800 9.6cqw/1 Rubik,sans-serif;font-variant-numeric:tabular-nums}
-.np{position:absolute;font:700 3.6cqw/1 Rubik,sans-serif;color:var(--red)}.np.t{top:2cqw;left:2.2cqw}.np.b{bottom:2cqw;right:2.2cqw;transform:rotate(180deg)}
-.nd{position:absolute;top:2.3cqw;right:2.2cqw;display:flex;gap:.7cqw}.nd i{width:1.6cqw;height:1.6cqw;border-radius:50%;background:var(--d)}
+.nbig{position:absolute;inset:0;display:grid;place-items:center;font:800 46cqw/1 Rubik,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.np{position:absolute;font:700 14cqw/1 Rubik,sans-serif;color:var(--red)}.np.t{top:8cqw;left:9cqw}.np.b{bottom:8cqw;right:9cqw;transform:rotate(180deg)}
+.nd{position:absolute;top:9cqw;right:9cqw;display:flex;gap:3cqw}.nd i{width:6.5cqw;height:6.5cqw;border-radius:50%;background:var(--d)}
 .nbig.u,.np.u{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.1em;text-decoration-skip-ink:none}
-.ftap{position:absolute;left:50%;top:50%;z-index:2;width:24cqw;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:#fff;color:var(--red);font:800 5cqw Rubik,sans-serif;letter-spacing:.06em;box-shadow:0 0 0 1.4cqw var(--red),0 10px 22px -8px rgba(0,0,0,.6);transition:transform .1s}
+.ftap{position:absolute;left:50%;top:50%;z-index:2;width:calc(2 * var(--r) - 8px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:#fff;color:var(--red);font:800 calc(var(--r) * .42) Rubik,sans-serif;letter-spacing:.06em;box-shadow:0 0 0 5px var(--red),0 10px 22px -8px rgba(0,0,0,.6);transition:transform .1s}
 .ftap:active{transform:translate(-50%,-50%) scale(.94)}
-.ftap.count{font-size:12cqw;letter-spacing:0;color:#14213d;box-shadow:0 0 0 1.4cqw #c9d2e8,0 10px 22px -8px rgba(0,0,0,.6)}
+.ftap.count{font-size:calc(var(--r) * 1.05);letter-spacing:0;color:#14213d;box-shadow:0 0 0 5px #c9d2e8,0 10px 22px -8px rgba(0,0,0,.6)}
 .ftap.count span{display:inline-block;animation:cnt .9s ease both}
 @keyframes cnt{from{transform:scale(1.5);opacity:.5}20%{opacity:1}to{transform:scale(.92)}}
-.pad.quiet{max-width:min(170px,28vw);min-width:0;min-height:44px;padding:6px 12px 6px 14px;border-radius:12px;background:rgba(5,12,30,.5);box-shadow:inset 4px 0 0 var(--c);gap:0}
-.pad.quiet b{font-size:15px;text-shadow:none}.pad.quiet small{font-size:12px;font-weight:600;color:#c6cfe4}
+.pad.quiet{max-width:min(150px,26vw);min-width:0;min-height:40px;padding:5px 10px 5px 12px;border-radius:10px;background:rgba(5,12,30,.32);box-shadow:inset 3px 0 0 var(--c);gap:0}
+.pad.quiet b{font:600 13px/1.2 Inter,sans-serif;color:#dfe5f2;text-shadow:none}.pad.quiet small{font-size:11px;font-weight:500;color:#9aa6c2}
 .whoList{display:grid;gap:10px}
 .whoList button{min-height:56px;border:0;border-radius:14px;background:var(--c);color:#fff;font:800 20px Rubik,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 </style>
@@ -592,12 +595,12 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){if(sol
 
 /* ---------- solo ---------- */
 let soloState=null,clock=null;
-function startSolo(){show('solo');const p=players[0];$('#soloWho').style.setProperty('--c',p.color);$('#soloWho span').textContent=p.name;soloDeal()}
+function startSolo(){show('solo');const p=players[0];$('#soloWho').style.setProperty('--c',p.color);$('#soloWho span').textContent=p.name+', make 24';soloDeal()}
 function soloDeal(){
   const lv=pickLevel(),nums=deal(lv);
   soloState={nums,lv,start:Date.now(),helped:false};curLv=lv;
   $('#sLv').innerHTML=dotsHTML(lv).replace('cdots','ldots')+' '+LVNAME[lv];
-  E.start(nums,{root:$('#solo'),cards:$('#sCards'),msg:$('#sMsg'),trail:$('#sTrail')},soloWin);
+  E.start(nums,{root:$('#solo'),cards:$('#sCards'),msg:$('#sMsg'),trail:null},soloWin);
   soloButtons();soloStats();
   clearInterval(clock);clock=setInterval(()=>{if(!E.done)$('#sTime').textContent=fmt(Date.now()-soloState.start)},250);
 }

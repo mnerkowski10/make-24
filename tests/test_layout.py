@@ -60,7 +60,7 @@ CHECK_JS = """
     for (let i = 0; i < cards.length; i++) { if (overlap(R(cards[i]), tr)) issues.push('a card touches the tap circle'); for (let j = i + 1; j < cards.length; j++) if (overlap(R(cards[i]), R(cards[j]))) issues.push('cards overlap'); }
     const msg = document.querySelector('#tMsg'); if (msg.textContent.trim()) { const r = document.createRange(); r.selectNodeContents(msg); const mr = r.getBoundingClientRect(); if (!inside(mr, {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push('message runs off screen'); for (const el of [...pads, ...side, ...cards]) if (overlap(R(el), mr)) issues.push(name(el) + ' overlaps the message'); }
     if (tr.width < 56) issues.push('tap circle too small: ' + Math.round(tr.width));
-    for (const n of document.querySelectorAll('#flipBox .nbig')) { const fs = parseFloat(getComputedStyle(n).fontSize); if (fs < 22) issues.push('card numbers too small: ' + Math.round(fs) + 'px'); }
+    for (const n of document.querySelectorAll('#flipBox .nbig')) { const fs = parseFloat(getComputedStyle(n).fontSize); if (fs < (Math.min(W, H) >= 360 ? 36 : 28)) issues.push('card numbers too small: ' + Math.round(fs) + 'px'); }
   }
   if (mode === 'overlay-who') { const b = document.querySelector('#who .obox'); if (!inside(R(b), {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push('who-tapped box off screen'); }
   if (mode === 'solve' || mode === 'overlay') {
@@ -84,6 +84,7 @@ CHECK_JS = """
     const main = document.querySelector(mode === 'solo' ? '#solo' : '#home');
     const kids = [...main.children].filter(vis);
     const bottom = Math.max(...kids.map(k => R(k).bottom));
+    if (mode === 'solo' && document.documentElement.scrollHeight > H + 1) issues.push('solo screen scrolls: ' + document.documentElement.scrollHeight + 'px tall');
     if (mode === 'solo' && bottom < H * 0.8) issues.push('solo screen leaves ' + Math.round(100 - bottom / H * 100) + '% of the phone empty');
   }
   for (const m of document.querySelectorAll('.msg, .tmsg, .note')) {
