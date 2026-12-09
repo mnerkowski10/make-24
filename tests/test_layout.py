@@ -1,0 +1,140 @@
+"""Layout QA: every screen at many phone, tablet and desktop sizes.
+
+Checks automatically for: sideways scrolling, numbers spilling out of cards, overlapping
+controls in table mode, anything off screen, tap targets that are too small, cut-off names.
+Saves a screenshot of every case to tests/screenshots/ for a human look.
+"""
+import pytest
+
+from conftest import setup_players, shot
+
+SIZES = [
+    (360, 640), (375, 667), (390, 844), (412, 915), (430, 932),          # phones, upright
+    (640, 360), (667, 375), (740, 360), (844, 390), (915, 412), (932, 430),  # phones, sideways
+    (768, 1024), (1024, 768), (1280, 800),                               # tablet, desktop
+]
+LONG = ["Maximiliana-Rose", "Bartholomew Jr", "Christopher", "Anastasia Lee"]
+
+CHECK_JS = """
+(mode) => {
+  const issues = [], W = innerWidth, H = innerHeight;
+  const vis = el => { if (!el) return false; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !el.closest('[hidden]'); };
+  const R = el => el.getBoundingClientRect();
+  const inside = (a, b, t = 1.5) => a.left >= b.left - t && a.right <= b.right + t && a.top >= b.top - t && a.bottom <= b.bottom + t;
+  const overlap = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  const name = el => el.id ? '#' + el.id : el.className ? '.' + String(el.className).split(' ').join('.') : el.tagName;
+  if (document.documentElement.scrollWidth > W + 1) issues.push('page scrolls sideways (' + document.documentElement.scrollWidth + 'px)');
+  for (const c of document.querySelectorAll('.card')) {
+    if (!vis(c)) continue;
+    const cr = R(c);
+    for (const part of c.querySelectorAll('.n, .c')) {
+      const range = document.createRange(); range.selectNodeContents(part);
+      const tr = range.getBoundingClientRect();
+      if (!inside(tr, cr)) issues.push('card text "' + part.textContent + '" spills out of its card');
+    }
+    const n = c.querySelector('.n'), t = c.querySelector('.c.t'), b = c.querySelector('.c.b');
+    const rn = document.createRange(); rn.selectNodeContents(n); const nr = rn.getBoundingClientRect();
+    for (const pip of [t, b]) { const rp = document.createRange(); rp.selectNodeContents(pip); if (overlap(nr, rp.getBoundingClientRect())) issues.push('corner number overlaps big number on card ' + n.textContent); }
+  }
+  if (mode === 'table') {
+    const pads = [...document.querySelectorAll('.pad')].filter(vis);
+    const side = [...document.querySelectorAll('.tb')].filter(vis);
+    const mid = ['#tCards', '#tMsg', '#tLv'].map(s => document.querySelector(s)).filter(vis);
+    const things = [...pads, ...side, ...mid];
+    for (const el of things) if (!inside(R(el), {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push(name(el) + ' is off screen');
+    for (let i = 0; i < things.length; i++) for (let j = i + 1; j < things.length; j++) {
+      const a = things[i], b = things[j];
+      if (a.id === 'tMsg' && !a.textContent.trim()) continue;
+      let ra = R(a), rb = R(b);
+      if (a.id === 'tMsg' || a.id === 'tLv') { const r = document.createRange(); r.selectNodeContents(a); ra = r.getBoundingClientRect(); }
+      if (b.id === 'tMsg' || b.id === 'tLv') { const r = document.createRange(); r.selectNodeContents(b); rb = r.getBoundingClientRect(); }
+      if (overlap(ra, rb)) issues.push(name(a) + ' overlaps ' + name(b) + (a.textContent ? ' (' + a.textContent.trim().slice(0, 20) + ')' : ''));
+    }
+    for (const p of pads) { const nm = p.querySelector('b'); if (nm.scrollWidth > nm.clientWidth + 1 && getComputedStyle(nm).textOverflow !== 'ellipsis') issues.push('name cut off: ' + nm.textContent); }
+  }
+  if (mode === 'solve' || mode === 'overlay') {
+    const box = document.querySelector(mode === 'solve' ? '#solve .sin' : '.ovl:not([hidden]) .obox');
+    const parts = mode === 'solve' ? ['#vWho', '#vClock', '#vCards', '#solve .ops', '#solve .sacts'] : ['.ovl:not([hidden]) h2', '.ovl:not([hidden]) .obtns', '.ovl:not([hidden]) .srow'];
+    for (const s of parts) { const el = document.querySelector(s); if (!el) continue; const bx = mode === 'solve' ? null : document.querySelector('.ovl:not([hidden]) .obox'); if (bx && !inside(R(el), R(bx), 1)) issues.push(s + ' is scrolled out of view'); if (!inside(R(el), {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push(s + ' is off screen'); }
+    if (mode === 'solve' && box.scrollHeight > box.clientHeight + 2 && R(box).height > H) issues.push('solve screen taller than the phone');
+  }
+  for (const b of document.querySelectorAll('button')) {
+    if (!vis(b) || b.closest('.sw')) continue;
+    const r = R(b); if (r.width < 40 || r.height < 40) issues.push('small tap target ' + name(b) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+  }
+  return [...new Set(issues)];
+}
+"""
+
+
+def check(pg, mode, label):
+    shot(pg, label)
+    issues = pg.evaluate(CHECK_JS, mode)
+    assert not issues, f"{label}: " + "; ".join(issues)
+
+
+def _tag(w, h):
+    return f"{w}x{h}"
+
+
+@pytest.mark.parametrize("w,h", SIZES, ids=[_tag(*s) for s in SIZES])
+def test_home(open_game, w, h):
+    pg = open_game(w, h)
+    pg.click('#count button[data-n="4"]')
+    for i, n in enumerate(LONG):
+        pg.fill(f"#pn{i}", n)
+    check(pg, "home", f"home-{_tag(w, h)}")
+
+
+@pytest.mark.parametrize("w,h", SIZES, ids=[_tag(*s) for s in SIZES])
+def test_solo(open_game, w, h):
+    pg = open_game(w, h)
+    setup_players(pg, ["Mark"])
+    pg.evaluate("""() => { const M = __m24; M.E.start([12, 13, 11, 10], M.E.els, M.E.onEnd); }""")
+    pg.wait_for_timeout(450)
+    check(pg, "solo", f"solo-{_tag(w, h)}")
+    pg.evaluate("__m24.E.pick(0); __m24.E.setOp('/'); __m24.E.pick(1)")   # leaves 12/13
+    check(pg, "solo", f"solo-fraction-{_tag(w, h)}")
+
+
+@pytest.mark.parametrize("n", [2, 3, 4])
+@pytest.mark.parametrize("w,h", SIZES, ids=[_tag(*s) for s in SIZES])
+def test_table(open_game, w, h, n):
+    pg = open_game(w, h)
+    setup_players(pg, LONG[:n])
+    pg.evaluate("() => { const T = __m24.table(); T.nums = [12, 12, 12, 3]; document.querySelector('#tCards').innerHTML = ''; }")
+    pg.evaluate("document.querySelector('#tSolve').click()")              # longest message line
+    pg.evaluate("() => { const T = __m24.table(); T.revealed = false; }")
+    pg.wait_for_timeout(450)
+    check(pg, "table", f"table{n}-{_tag(w, h)}")
+
+
+@pytest.mark.parametrize("w,h", SIZES, ids=[_tag(*s) for s in SIZES])
+def test_solve_screen(open_game, w, h):
+    pg = open_game(w, h)
+    setup_players(pg, LONG[:4])
+    pg.evaluate("() => { __m24.table().nums = [12, 12, 12, 3]; }")
+    pg.locator(".pad", has_text=LONG[0]).click()
+    pg.wait_for_timeout(450)
+    check(pg, "solve", f"solve-{_tag(w, h)}")
+    pg.click("#vGive")
+    pg.locator(".pad", has_text=LONG[2]).click()                            # a top-corner player: flipped
+    pg.wait_for_timeout(450)
+    check(pg, "solve", f"solve-flipped-{_tag(w, h)}")
+
+
+@pytest.mark.parametrize("w,h", SIZES, ids=[_tag(*s) for s in SIZES])
+def test_scoreboard_and_winner(open_game, w, h):
+    pg = open_game(w, h)
+    pg.click('#count button[data-n="4"]'); pg.click('#tgt button[data-t="9"]')
+    setup_players(pg, LONG[:4])
+    pg.evaluate("""() => { const G = __m24.game(), ps = __m24.players();
+      ps.forEach((p, i) => { p.score = [8, 5, 3, 0][i]; p.won = p.score; p.lost = i; });
+      for (let k = 1; k <= 16; k++) G.rounds.push({n: k, cards: '12 12 12 3', result: k % 4 ? 'solved' : 'nobody', who: ps[k % 3].name, color: ps[k % 3].color}); }""")
+    pg.click("#tScores")
+    check(pg, "overlay", f"scoreboard-{_tag(w, h)}")
+    pg.click("#scClose")
+    pg.evaluate("() => { const ps = __m24.players(); ps[0].score = 9; }")
+    pg.evaluate("__m24.win(__m24.players()[0])")
+    check(pg, "overlay", f"winner-{_tag(w, h)}")

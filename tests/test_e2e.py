@@ -1,0 +1,360 @@
+"""End-to-end QA: drives the real game in a phone-sized browser like a player would."""
+import json
+import re
+
+import pytest
+
+from conftest import setup_players, solve_hand, shot
+
+
+# ---------------- home / setup ----------------
+def test_home_loads_clean(open_game):
+    pg = open_game()
+    assert pg.inner_text("h1").replace("\n", " ").strip() == "Make 24"
+    assert pg.is_visible("#home") and pg.is_hidden("#solo") and pg.is_hidden("#table")
+    assert "saved on this device" in pg.inner_text("#syncT")      # no Claude connector here
+    assert "No games yet" in pg.inner_text("#lb")
+    assert pg.errors == []
+
+
+def test_player_count_rows_and_game_box(open_game):
+    pg = open_game()
+    for n in (1, 2, 3, 4):
+        pg.click(f'#count button[data-n="{n}"]')
+        assert pg.locator("#plist .prow").count() == n
+        assert pg.is_hidden("#gameBox") == (n == 1)
+        assert ("Solo" in pg.inner_text("#modeNote")) == (n == 1)
+
+
+def test_colours_cannot_be_shared(open_game):
+    pg = open_game()
+    pg.click('#count button[data-n="3"]')
+    taken = pg.get_attribute('#plist .sw button[data-p="0"][aria-pressed="true"]', "data-c")
+    assert pg.is_disabled(f'#plist .sw button[data-p="1"][data-c="{taken}"]')
+    colours = [pg.get_attribute(f'#plist .sw button[data-p="{i}"][aria-pressed="true"]', "data-c") for i in range(3)]
+    assert len(set(colours)) == 3
+
+
+def test_duplicate_names_blocked_and_blank_names_filled(open_game):
+    pg = open_game()
+    pg.click('#count button[data-n="2"]')
+    pg.fill("#pn0", "Sam"); pg.fill("#pn1", "sam ")
+    pg.click("#start")
+    assert pg.is_visible("#home") and "different name" in pg.inner_text("#modeNote")
+    pg.fill("#pn0", ""); pg.fill("#pn1", "")
+    pg.click("#start")
+    assert pg.is_visible("#table")
+    names = pg.locator(".pad b").all_inner_texts()
+    assert sorted(names) == ["Player 1", "Player 2"]
+
+
+def test_setup_is_remembered(open_game):
+    pg = open_game()
+    pg.click('#count button[data-n="3"]'); pg.fill("#pn0", "Mark"); pg.click('#lvl button[data-l="hard"]'); pg.click('#tgt button[data-t="5"]')
+    pg.reload(); pg.wait_for_function("window.__m24")
+    assert pg.locator("#plist .prow").count() == 3
+    assert pg.input_value("#pn0") == "Mark"
+    assert pg.get_attribute('#lvl button[data-l="hard"]', "aria-pressed") == "true"
+    assert pg.get_attribute('#tgt button[data-t="5"]', "aria-pressed") == "true"
+
+
+# ---------------- solo ----------------
+def test_solo_solve_by_tapping(open_game):
+    pg = open_game()
+    setup_players(pg, ["Mark"], level="easy")
+    assert pg.is_visible("#solo") and pg.inner_text("#soloWho span") == "Mark"
+    assert pg.locator("#sCards button.card").count() == 4
+    assert solve_hand(pg, "#solo") == "done"
+    assert "24! Solved in" in pg.inner_text("#sMsg")
+    assert pg.inner_text("#sStreak") == "1"
+    assert pg.inner_text("#sNext") == "Next"
+    assert pg.locator("#sTrail strong").count() == 3
+    pg.click("#sNext")
+    assert pg.locator("#sCards button.card").count() == 4 and pg.inner_text("#sMsg").startswith("Tap a card")
+    pg.click("#solo [data-home]")
+    assert "Mark" in pg.inner_text("#lb")
+    assert pg.errors == []
+
+
+def test_solo_cards_do_not_replay_animation_on_tap(open_game):
+    pg = open_game()
+    setup_players(pg, ["Mark"])
+    pg.wait_for_timeout(500)
+    pg.click("#sCards button.card >> nth=0")
+    anims = pg.eval_on_selector_all("#sCards .card", "els => els.map(e => getComputedStyle(e).animationName)")
+    assert all(a == "none" for a in anims), anims
+
+
+def test_solo_hint_answer_skip_streaks(open_game):
+    pg = open_game()
+    setup_players(pg, ["Kim"], level="easy")
+    solve_hand(pg, "#solo"); pg.click("#sNext")
+    solve_hand(pg, "#solo"); assert pg.inner_text("#sStreak") == "2"
+    pg.click("#sNext")
+    pg.click("#sHint")
+    assert pg.inner_text("#sMsg").startswith("Try ")
+    assert pg.inner_text("#sStreak") == "0" and pg.inner_text("#sBest") == "2"
+    solve_hand(pg, "#solo")
+    assert "Assisted" in pg.inner_text("#sMsg")
+    pg.click("#sNext"); pg.click("#sShow")
+    assert re.search(r"= 24$", pg.inner_text("#sMsg"))
+    assert pg.is_disabled("#sHint") and pg.is_disabled("#sShow")
+    stats = pg.evaluate("__m24.stat({name:'Kim'})")
+    assert (stats["solved"], stats["missed"], stats["best"]) == (2, 1, 2)
+    log = [r[5] for r in pg.evaluate("__m24.getLog()") if r[4] == "Kim"]
+    assert log == ["solved", "solved", "assisted", "missed"]
+
+
+def test_solo_undo_and_keyboard(open_game):
+    pg = open_game()
+    setup_players(pg, ["Key"])
+    pg.keyboard.press("1"); pg.keyboard.press("+"); pg.keyboard.press("2")
+    assert pg.locator("#sCards button.card").count() == 3
+    pg.click("#solo [data-undo]")
+    assert pg.locator("#sCards button.card").count() == 4
+    pg.keyboard.press("1"); pg.keyboard.press("x"); pg.keyboard.press("2"); pg.keyboard.press("u")
+    assert pg.locator("#sCards button.card").count() == 4
+
+
+# ---------------- table mode ----------------
+def corner_of(pg, name):
+    return pg.locator(".pad", has_text=name).get_attribute("class").split()[1]
+
+
+def test_table_corners_and_orientation(open_game):
+    pg = open_game(844, 390)
+    setup_players(pg, ["Ann", "Ben", "Cat", "Dan"])
+    assert [corner_of(pg, n) for n in ["Ann", "Ben", "Cat", "Dan"]] == ["bl", "br", "tr", "tl"]
+    for n, flipped in [("Ann", False), ("Ben", False), ("Cat", True), ("Dan", True)]:
+        t = pg.locator(".pad", has_text=n).evaluate("e => getComputedStyle(e).transform")
+        assert (t != "none" and t.startswith("matrix(-1")) == flipped, (n, t)
+    pg.locator(".pad", has_text="Cat").click()
+    assert pg.is_visible("#solve") and "flip" in pg.get_attribute("#solve", "class")
+    assert pg.inner_text("#vWho") == "Cat, make 24"
+
+
+def test_table_win_scores_and_deals_next(open_game):
+    pg = open_game(844, 390)
+    setup_players(pg, ["Ann", "Ben"])
+    first = pg.evaluate("__m24.table().nums.join()")
+    pg.locator(".pad", has_text="Ann").click()
+    assert pg.locator("#vCards button.card").count() == 4
+    assert solve_hand(pg, "#solve") == "done"
+    assert "Point to Ann" in pg.inner_text("#vMsg")
+    pg.wait_for_selector("#solve", state="hidden", timeout=4000)
+    assert "1 pts" in pg.locator(".pad", has_text="Ann").inner_text()
+    assert pg.evaluate("__m24.game().rounds.length") == 1
+    assert pg.evaluate("__m24.table().ended") is False      # a fresh hand was dealt
+    assert pg.errors == []
+
+
+def test_table_give_up_locks_out_then_nobody(open_game):
+    pg = open_game(844, 390)
+    setup_players(pg, ["Ann", "Ben"])
+    pg.locator(".pad", has_text="Ann").click(); pg.click("#vGive")
+    assert "locked" in pg.locator(".pad", has_text="Ann").get_attribute("class")
+    assert "Ann is out" in pg.inner_text("#tMsg")
+    pg.locator(".pad", has_text="Ann").click()
+    assert pg.is_hidden("#solve")                            # locked players can't buzz
+    pg.locator(".pad", has_text="Ben").click(); pg.click("#vGive")
+    assert pg.inner_text("#tMsg").startswith("Nobody got it")
+    assert pg.evaluate("__m24.game().rounds.map(r => r.result)") == ["nobody"]
+    pg.click("#tDeal")
+    assert "locked" not in pg.locator(".pad", has_text="Ann").get_attribute("class")
+
+
+def test_table_timeout(open_game):
+    pg = open_game(844, 390)
+    pg.clock.install()
+    setup_players(pg, ["Ann", "Ben"])
+    pg.locator(".pad", has_text="Ben").click()
+    pg.clock.run_for(30_000)
+    assert pg.inner_text("#vClock") == "30"
+    pg.clock.run_for(31_000)
+    assert pg.is_hidden("#solve")
+    assert "Time’s up" in pg.inner_text("#tMsg")
+    assert pg.evaluate("__m24.stat({name:'Ben'}).missed") == 1
+
+
+def test_table_solve_button_reveals(open_game):
+    pg = open_game(844, 390)
+    setup_players(pg, ["Ann", "Ben"])
+    pg.click("#tSolve")
+    assert re.search(r"= 24$", pg.inner_text("#tMsg"))
+    assert all("locked" in c for c in pg.eval_on_selector_all(".pad", "e => e.map(x => x.className)"))
+    pg.locator(".pad", has_text="Ann").click()
+    assert pg.is_hidden("#solve") and "Deal again" in pg.inner_text("#tMsg")
+    assert pg.evaluate("__m24.game().rounds.map(r => r.result)") == ["revealed"]
+
+
+def test_first_to_target_wins_and_rematch(open_game):
+    pg = open_game(844, 390)
+    pg.click('#count button[data-n="2"]'); pg.click('#tgt button[data-t="3"]')
+    setup_players(pg, ["Ann", "Ben"])
+    assert "0/3 pts" in pg.locator(".pad", has_text="Ann").inner_text()
+    for k, who in enumerate(["Ann", "Ben", "Ann", "Ann"]):
+        pg.locator(".pad", has_text=who).click()
+        solve_hand(pg, "#solve")
+        if k < 3:
+            pg.wait_for_selector("#solve", state="hidden", timeout=4000)
+            assert pg.is_hidden("#winner")
+    pg.wait_for_selector("#winner", state="visible", timeout=4000)
+    assert pg.inner_text("#wnT") == "Ann wins!"
+    rows = pg.locator("#wnStand .srow .nm").all_inner_texts()
+    assert rows == ["Ann", "Ben"]
+    assert pg.evaluate("__m24.stat({name:'Ann'}).matches") == 1
+    assert ["Ann", "match win"] == pg.evaluate("__m24.getLog()")[-1][4:6]
+    shot(pg, "winner-landscape")
+    pg.click("#wnAgain")
+    assert pg.is_hidden("#winner") and "0/3 pts" in pg.locator(".pad", has_text="Ann").inner_text()
+    assert pg.evaluate("__m24.game().rounds.length") == 0
+
+
+def test_scoreboard_standings_and_history(open_game):
+    pg = open_game(844, 390)
+    pg.click('#count button[data-n="3"]'); pg.click('#tgt button[data-t="0"]')
+    setup_players(pg, ["Ann", "Ben", "Cat"])
+    pg.locator(".pad", has_text="Cat").click(); solve_hand(pg, "#solve"); pg.wait_for_selector("#solve", state="hidden", timeout=4000)
+    pg.locator(".pad", has_text="Ann").click(); pg.click("#vGive")
+    pg.click("#tSolve")
+    pg.click("#tScores")
+    assert pg.is_visible("#scores")
+    assert pg.locator("#scStand .srow .nm").all_inner_texts()[0] == "Cat"
+    assert "Cat leads" in pg.inner_text("#scSub") and "2 hands played" in pg.inner_text("#scSub")
+    hist = pg.locator("#scRounds li").all_inner_texts()
+    assert "Answer shown" in hist[0] and "Cat solved it" in hist[1]
+    meta = pg.locator("#scStand .srow", has_text="Ann").inner_text()
+    assert "1 missed" in meta
+    shot(pg, "scoreboard-landscape")
+    pg.click("#scClose")
+    assert pg.is_hidden("#scores")
+
+
+def test_home_mid_win_does_not_redeal_in_background(open_game):
+    pg = open_game(844, 390)
+    setup_players(pg, ["Ann", "Ben"])
+    pg.locator(".pad", has_text="Ann").click(); solve_hand(pg, "#solve")
+    pg.evaluate("document.querySelector('#table [data-home]').click()")
+    pg.wait_for_timeout(2200)
+    assert pg.is_visible("#home") and pg.is_hidden("#table") and pg.is_hidden("#solve")
+
+
+def test_fullscreen_keeps_deal_and_hides_home(open_game):
+    pg = open_game(844, 390)
+    setup_players(pg, ["Ann", "Ben"])
+    pg.click("#tFull")
+    pg.wait_for_function("!!document.fullscreenElement", timeout=3000)
+    assert pg.is_visible("#tDeal") and pg.is_hidden("#table [data-home]")
+    assert pg.inner_text("#fsLbl") == "Exit"
+    before = pg.evaluate("__m24.table().nums.join()")
+    for _ in range(5):
+        pg.click("#tDeal")
+        if pg.evaluate("__m24.table().nums.join()") != before:
+            break
+    assert pg.evaluate("__m24.table().nums.join()") != before
+    pg.click("#tFull")
+    pg.wait_for_function("!document.fullscreenElement", timeout=3000)
+    assert pg.is_visible("#table [data-home]") and pg.inner_text("#fsLbl") == "Full"
+
+
+# ---------------- Google Sheets sync (fake connector) ----------------
+SHEET_ROWS = [["Grandma", "#2f9e44", 12, 3, 4, 6, 9.5, 180, "2026-12-01 18:00", 2]]
+
+
+def calls(pg, tool=None):
+    return [c for c in pg.evaluate("window.__mcpCalls") if tool is None or c["tool"] == tool]
+
+
+def test_sheets_load_and_save(open_game):
+    pg = open_game(sheets={"rows": SHEET_ROWS})
+    pg.wait_for_function("document.querySelector('#syncT').textContent.includes('Synced')")
+    assert "Grandma" in pg.inner_text("#lb")
+    g = calls(pg, "get_values")[0]
+    assert g["server"] == "Google Sheets" and g["input"]["range"] == "Players!A2:J500"
+    setup_players(pg, ["Mark"], level="easy")
+    solve_hand(pg, "#solo")
+    pg.wait_for_function("window.__mcpCalls.some(c => c.tool === 'append_values')")
+    pg.wait_for_function("document.querySelector('#syncT').textContent.includes('Saved')")
+    up = calls(pg, "update_values")[-1]["input"]
+    assert re.fullmatch(r"Players!A2:J\d+", up["range"]) and int(up["range"].split("J")[1]) == len(up["values"]) + 1
+    names = [r[0] for r in up["values"]]
+    assert "Grandma" in names and "Mark" in names
+    assert all(len(r) == 10 for r in up["values"])
+    grandma = next(r for r in up["values"] if r[0] == "Grandma")
+    assert grandma[2] == 12 and grandma[9] == 2                   # sheet data kept, not clobbered
+    ap = calls(pg, "append_values")[-1]["input"]
+    assert ap["range"] == "Games!A1" and ap["values"][0][4] == "Mark" and ap["values"][0][5] == "solved"
+    assert pg.evaluate("__m24.getLog().length") == 0
+
+
+@pytest.mark.parametrize("code,text", [
+    ("needs_reauth", "Reconnect Google Sheets"),
+    ("server_not_connected", "Add the Google Sheets connector"),
+    ("approval_required", "isn’t allowed"),
+    ("server_unavailable", "Couldn’t reach"),
+])
+def test_sheets_errors_show_the_fix(open_game, code, text):
+    pg = open_game(sheets={"fail": {"get_values": code}})
+    pg.wait_for_function(f"document.querySelector('#syncT').textContent.includes({json.dumps(text)})")
+    assert pg.is_visible("#syncBtn")
+    assert "err" in pg.get_attribute("#sync", "class")
+
+
+def test_sheets_retry_after_failure(open_game):
+    pg = open_game(sheets={"fail": {"get_values": "server_unavailable"}, "rows": SHEET_ROWS})
+    pg.wait_for_function("document.querySelector('#syncBtn') && !document.querySelector('#syncBtn').hidden")
+    pg.evaluate("window.__fakeCfg.fail = {}")
+    pg.click("#syncBtn")
+    pg.wait_for_function("document.querySelector('#syncT').textContent.includes('Synced')")
+    assert "Grandma" in pg.inner_text("#lb")
+
+
+def test_append_requeued_only_when_safe(open_game):
+    pg = open_game(sheets={"fail": {"append_values": "needs_reauth"}})
+    pg.wait_for_function("window.__mcpCalls.length > 0")
+    setup_players(pg, ["Mark"], level="easy"); solve_hand(pg, "#solo")
+    pg.wait_for_function("window.__mcpCalls.some(c => c.tool === 'append_values')")
+    pg.wait_for_timeout(200)
+    assert pg.evaluate("__m24.getLog().length") == 1           # kept: the write surely didn't happen
+    pg2 = open_game(sheets={"fail": {"append_values": "server_unavailable"}})
+    pg2.wait_for_function("window.__mcpCalls.length > 0")
+    setup_players(pg2, ["Mark"], level="easy"); solve_hand(pg2, "#solo")
+    pg2.wait_for_function("window.__mcpCalls.some(c => c.tool === 'append_values')")
+    pg2.wait_for_timeout(200)
+    assert pg2.evaluate("__m24.getLog().length") == 0          # dropped: it may already be in the sheet
+
+
+def test_local_scores_survive_reload_without_sheets(open_game):
+    pg = open_game()
+    setup_players(pg, ["Offline"], level="easy"); solve_hand(pg, "#solo")
+    pg.reload(); pg.wait_for_function("window.__m24")
+    assert "Offline" in pg.inner_text("#lb")
+
+
+def test_values_from_sheet_are_not_html(open_game):
+    pg = open_game(sheets={"rows": [["<img src=x onerror=window.__pwned=1>", "#e0313f", 1, 0, 0, 1, "", 0, "", 0]]})
+    pg.wait_for_function("document.querySelector('#syncT').textContent.includes('Synced')")
+    assert pg.locator("#lb img").count() == 0 and not pg.evaluate("window.__pwned")
+
+
+# ---------------- install / PWA ----------------
+def test_manifest_and_icons(open_game, server):
+    pg = open_game()
+    m = pg.evaluate("fetch('manifest.webmanifest').then(r => r.json())")
+    assert m["display"] == "standalone" and m["start_url"].startswith("./")
+    purposes = {i["purpose"] for i in m["icons"]}
+    assert purposes == {"any", "maskable"}
+    for icon in m["icons"]:
+        size = pg.evaluate("src => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth + 'x' + i.naturalHeight); i.src = src; })", icon["src"])
+        assert size == icon["sizes"]
+    assert pg.evaluate("fetch('apple-touch-icon.png').then(r => r.ok)")
+
+
+def test_service_worker_caches_app_shell(open_game):
+    pg = open_game()
+    cached = pg.evaluate("""async () => {
+      await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+      const keys = await caches.keys(); const c = await caches.open(keys[0]);
+      return (await c.keys()).map(k => k.url.split('/').pop()); }""")
+    for f in ["index.html", "manifest.webmanifest", "icon-512.png", "maskable-512.png"]:
+        assert f in cached
