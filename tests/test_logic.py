@@ -26,6 +26,7 @@ def ref_solvable(nums):
             a, b = vals[i], vals[j]
             rest = [v for k, v in enumerate(vals) if k not in (i, j)]
             outs = [a + b, a - b, a * b] + ([a / b] if b != 0 else [])
+            outs = [o for o in outs if o.denominator == 1 and o >= 0]   # whole numbers only
             if any(rec(rest + [o]) for o in outs):
                 return True
         return False
@@ -65,7 +66,9 @@ def test_format(page):
 
 # ---------- solver ----------
 @pytest.mark.parametrize("nums,ok", [
-    ([3, 3, 8, 8], True), ([1, 5, 5, 5], True), ([4, 4, 10, 10], True), ([1, 3, 4, 6], True),
+    ([1, 2, 3, 4], True), ([4, 4, 10, 10], True), ([6, 6, 6, 6], True), ([12, 12, 12, 3], True),
+    # these only work with fractions, so they are not dealt any more
+    ([3, 3, 8, 8], False), ([1, 5, 5, 5], False), ([1, 3, 4, 6], False),
     ([1, 1, 1, 1], False), ([1, 1, 1, 2], False), ([13, 13, 13, 13], False),
 ])
 def test_known_hands(page, nums, ok):
@@ -93,13 +96,14 @@ def test_solver_exhaustive(page):
 def test_solution_steps_replay_to_24(page):
     ok = page.evaluate("""() => {
       const M = __m24;
-      for (const h of [[3,3,8,8],[1,4,5,6],[2,7,7,10],[1,2,7,7]]) {
+      for (const h of [[1,2,3,4],[6,6,6,6],[12,12,12,3],[4,4,10,10]]) {
         let cards = h.map(x => M.F(x));
         while (cards.length > 1) {
           const st = M.solve(cards, 1)[0].steps[0];
           const ia = cards.findIndex(f => f[0]===st.a.f[0] && f[1]===st.a.f[1]);
           const ib = cards.findIndex((f,k) => k!==ia && f[0]===st.b.f[0] && f[1]===st.b.f[1]);
           const r = M.calc(cards[ia], cards[ib], st.op);
+          if (r[1] !== 1 || r[0] < 0) return 'not whole: ' + h;
           cards = cards.filter((_,k) => k!==ia && k!==ib).concat([r]);
         }
         if (!M.is24(cards[0])) return h;
@@ -131,6 +135,19 @@ def test_deals_follow_level_rules(page, level, maxn):
             assert r["sols"] <= 3, r
 
 
+def test_every_shown_answer_uses_whole_numbers(page):
+    bad = page.evaluate("""() => {
+      const M = __m24, out = [];
+      for (const lv of ['easy', 'medium', 'hard']) for (let i = 0; i < 60; i++) {
+        const n = M.deal(lv);
+        for (const sol of M.solve(n.map(x => M.F(x)), 20))
+          for (const st of sol.steps) { const r = M.calc(st.a.f, st.b.f, st.op); if (r[1] !== 1 || r[0] < 0) out.push([n, sol.expr]); }
+      }
+      return out;
+    }""")
+    assert bad == []
+
+
 def test_deals_are_varied(page):
     hands = page.evaluate("() => Array.from({length: 60}, () => __m24.deal('medium').slice().sort((a,b)=>a-b).join(','))")
     assert len(set(hands)) > 30
@@ -149,20 +166,31 @@ def _engine(page, nums):
 
 
 def test_engine_full_solve_and_undo(page):
-    _engine(page, [3, 3, 8, 8])
+    _engine(page, [1, 2, 3, 4])
     E = "__m24.E"
-    page.evaluate(f"{E}.pick(2); {E}.setOp('/'); {E}.pick(0)")          # 8 / 3
-    assert page.evaluate(f"{E}.cards.map(__m24.fs)") == ["8/3", "3", "8"]
+    page.evaluate(f"{E}.pick(0); {E}.setOp('+'); {E}.pick(1)")          # 1 + 2
+    assert page.evaluate(f"{E}.cards.map(__m24.fs)") == ["3", "3", "4"]
     page.evaluate(f"{E}.undo()")
-    assert page.evaluate(f"{E}.cards.map(__m24.fs)") == ["3", "3", "8", "8"]
-    page.evaluate(f"{E}.pick(2); {E}.setOp('/'); {E}.pick(0)")          # 8/3
-    page.evaluate(f"{E}.pick(1); {E}.setOp('-'); {E}.pick(0)")          # 3 - 8/3 = 1/3
-    assert sorted(page.evaluate(f"{E}.cards.map(__m24.fs)")) == ["1/3", "8"]
-    i8 = page.evaluate(f"{E}.cards.findIndex(f => f[0]===8)")
-    page.evaluate(f"{E}.pick({i8}); {E}.setOp('/'); {E}.pick({1 - i8})")  # 8 / (1/3)
+    assert page.evaluate(f"{E}.cards.map(__m24.fs)") == ["1", "2", "3", "4"]
+    page.evaluate(f"{E}.pick(0); {E}.setOp('+'); {E}.pick(1)")          # 3,3,4
+    page.evaluate(f"{E}.setOp('+'); {E}.pick(1)")                        # 6,4
+    page.evaluate(f"{E}.setOp('*'); {E}.pick(1)")                        # 24
     assert page.evaluate(f"{E}.done") is True
     assert page.evaluate("window.__ended") == 1
     assert "win" in page.inner_html("#tc")
+
+
+def test_engine_blocks_fractions_and_negatives(page):
+    _engine(page, [8, 3, 2, 1])
+    E = "__m24.E"
+    page.evaluate(f"{E}.pick(0); {E}.setOp('/'); {E}.pick(1)")          # 8 / 3
+    assert "doesn’t come out even" in page.inner_text("#tm")
+    assert len(page.evaluate(f"{E}.cards")) == 4
+    page.evaluate(f"{E}.pick(1); {E}.setOp('-'); {E}.pick(0)")          # 3 - 8
+    assert "below zero" in page.inner_text("#tm")
+    assert len(page.evaluate(f"{E}.cards")) == 4
+    page.evaluate(f"{E}.setOp('/'); {E}.pick(3)")                        # 3 / 1 is fine
+    assert page.evaluate(f"{E}.cards.map(__m24.fs)") == ["8", "3", "2"]
 
 
 def test_engine_wrong_final_and_guards(page):
@@ -192,9 +220,9 @@ def test_engine_divide_by_zero(page):
 
 
 def test_engine_hint_is_a_working_step(page):
-    _engine(page, [1, 5, 5, 5])
+    _engine(page, [4, 4, 10, 10])
     h = page.evaluate("__m24.E.hint()")
-    assert h and re.match(r"^-?\d+(/\d+)? [+−×÷] -?\d+(/\d+)?$", h)
+    assert h and re.match(r"^\d+ [+−×÷] \d+$", h)
 
 
 # ---------- scoring ----------
@@ -202,7 +230,7 @@ def test_record_streaks_and_log(page):
     page.evaluate("localStorage.clear()")
     rows = page.evaluate("""() => {
       const p = {name: 'Unit Tester', color: '#1c7ed6'}, M = __m24;
-      M.record(p, 'solved', 12300, [3,3,8,8], 'Solo', 'easy');
+      M.record(p, 'solved', 12300, [1,2,3,4], 'Solo', 'easy');
       M.record(p, 'solved', 8000, [1,2,3,4], 'Solo', 'easy');
       const a = {...M.stat(p)};
       M.record(p, 'missed', 60000, [1,5,5,5], 'Table', 'hard');
@@ -218,7 +246,7 @@ def test_record_streaks_and_log(page):
     assert (c["solved"], c["cur"], c["best"], c["fast"]) == (3, 0, 2, 5)
     assert [r[5] for r in log] == ["solved", "solved", "missed", "solved", "skipped"]
     assert all(len(r) == 8 for r in log)
-    assert log[0][1:5] == ["Solo", "Easy", "3 3 8 8", "Unit Tester"] and log[0][6] == 12.3
+    assert log[0][1:5] == ["Solo", "Easy", "1 2 3 4", "Unit Tester"] and log[0][6] == 12.3
     assert log[2][6] == "" and log[4][6] == ""
     assert eval_expr(log[0][7]) == 24
 

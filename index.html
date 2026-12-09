@@ -116,8 +116,8 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 <style>
 .card{position:relative;aspect-ratio:5/7;border:0;border-radius:clamp(10px,2vw,16px);background:var(--card);color:var(--cink);box-shadow:0 2px 0 #d9d2c0,0 10px 18px -8px rgba(0,0,0,.55);display:grid;place-items:center;transition:transform .18s ease,box-shadow .18s ease;animation:deal .35s ease both;padding:0}
 .card{container-type:inline-size}
-.card .n{font:800 52cqw/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.card .n.n2{font-size:38cqw}.card .n.fr{font-size:24cqw}
+.card .n{font:800 40cqw/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.card .n.n4{font-size:28cqw}
 .card .c{position:absolute;font:700 max(11px,13cqw)/1 Rubik,sans-serif;color:var(--red)}
 .card .u{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.1em;text-decoration-skip-ink:none}
 .card .c.t{top:7cqw;left:8cqw}.card .c.b{bottom:7cqw;right:8cqw;transform:rotate(180deg)}
@@ -142,7 +142,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 .bar{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;font-size:13px;color:#b9c4de;gap:4px 8px}
 .bar b{font:700 17px Rubik,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2.4vw,16px);align-items:center;min-height:clamp(130px,34vw,220px)}
-@media (orientation:portrait) and (min-height:640px) and (max-width:700px){#sCards{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,330px,calc((100vh - 440px) / 1.45));width:min(100%,330px,calc((100svh - 440px) / 1.45));justify-self:center;min-height:0}}
+@media (orientation:portrait) and (min-height:640px) and (max-width:700px){#sCards{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,330px,calc((100vh - 440px) / 1.45));width:min(100%,330px,calc((100svh - 440px) / 1.45));justify-self:center;min-height:0;aspect-ratio:5/7.2;align-content:center}}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .trail{padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font:500 15px/1.6 Rubik,sans-serif;color:var(--mute);min-height:44px;overflow-wrap:anywhere}
 .trail strong{color:var(--ink)}
@@ -322,6 +322,8 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
 const F=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return[n/g,d/g]};
 const calc=(a,b,op)=>op=='+'?F(a[0]*b[1]+b[0]*a[1],a[1]*b[1]):op=='-'?F(a[0]*b[1]-b[0]*a[1],a[1]*b[1]):op=='*'?F(a[0]*b[0],a[1]*b[1]):b[0]===0?null:F(a[0]*b[1],a[1]*b[0]);
+// whole-number step: no fractions, nothing below zero (null when the step isn't allowed)
+const step=(a,b,op)=>{const f=calc(a,b,op);return f&&f[1]===1&&f[0]>=0?f:null};
 const is24=f=>f[0]===24&&f[1]===1;
 const fs=f=>f[1]===1?String(f[0]):f[0]+'/'+f[1];
 const SYM={'+':'+','-':'−','*':'×','/':'÷'};
@@ -334,7 +336,7 @@ function solve(list,limit){
       if(i===j)continue;
       for(const op of['+','-','*','/']){
         if((op=='+'||op=='*')&&j<i)continue;
-        const f=calc(items[i].f,items[j].f,op);if(!f)continue;
+        const f=step(items[i].f,items[j].f,op);if(!f)continue;
         const rest=items.filter((_,k)=>k!==i&&k!==j);
         const e=rest.length?'('+items[i].e+' '+SYM[op]+' '+items[j].e+')':items[i].e+' '+SYM[op]+' '+items[j].e;
         rec([...rest,{f,e}],[...steps,{a:items[i],b:items[j],op}]);
@@ -355,7 +357,7 @@ function deal(level){
     if(!n||(L.minSol&&n<L.minSol)||(L.maxSol&&n>L.maxSol))continue;
     return nums;
   }
-  return[3,3,8,8];
+  return[1,2,3,4];
 }
 const pickLevel=()=>setup.level==='mixed'?['easy','medium','hard'][Math.floor(Math.random()*3)]:setup.level;
 const answer=nums=>{const s=solve(nums.map(x=>F(x)),1);return s.length?s[0].expr:'no solution'};
@@ -364,7 +366,7 @@ const answer=nums=>{const s=solve(nums.map(x=>F(x)),1);return s.length?s[0].expr
 const FLIP={'0':'0','1':'1','6':'9','8':'8','9':'6','/':'/'};
 // true when the number reads as a different number upside down (6/9, 16/91, 1/6...), so it gets the playing-card underline
 const confusable=t=>{if(![...t].every(c=>c in FLIP))return false;const r=[...t].reverse().map(c=>FLIP[c]).join('');return r!==t&&!/^0\d|\/0\d/.test(r)};
-const cardHTML=(f,i,pressed,cls,tag,anim=true)=>{const t=fs(f),u=confusable(t)?' u':'';return`<${tag} class="card${cls||''}" ${tag==='button'?`data-i="${i}" aria-pressed="${!!pressed}" aria-label="Card ${t}"`:`role="img" aria-label="${t}"`} style="${anim?`animation-delay:${i*60}ms`:'animation:none'}"><span class="c t${u}">${t}</span><span class="n${u}${f[1]!==1?' fr':t.length>1?' n2':''}">${t}</span><span class="c b${u}">${t}</span></${tag}>`};
+const cardHTML=(f,i,pressed,cls,tag,anim=true)=>{const t=fs(f),u=confusable(t)?' u':'';return`<${tag} class="card${cls||''}" ${tag==='button'?`data-i="${i}" aria-pressed="${!!pressed}" aria-label="Card ${t}"`:`role="img" aria-label="${t}"`} style="${anim?`animation-delay:${i*60}ms`:'animation:none'}"><span class="c t${u}">${t}</span><span class="n${u}${t.length>3?' n4':''}">${t}</span><span class="c b${u}">${t}</span></${tag}>`};
 const E={cards:[],hist:[],sel:null,op:null,steps:[],els:null,done:false,onEnd:null,
   start(nums,els,onEnd){this.cards=nums.map(n=>F(n));this.hist=[];this.sel=null;this.op=null;this.steps=[];this.els=els;this.done=false;this.onEnd=onEnd;this.fresh=true;this.say('Tap a card, an operator, then another card.');this.render()},
   say(t,c=''){if(!this.els)return;this.els.msg.textContent=t;this.els.msg.className='msg '+c},
@@ -381,6 +383,8 @@ const E={cards:[],hist:[],sel:null,op:null,steps:[],els:null,done:false,onEnd:nu
     if(i===this.sel){this.sel=null;this.op=null;this.render();return}
     const a=this.cards[this.sel],b=this.cards[i],f=calc(a,b,this.op);
     if(!f){this.say('Can’t divide by zero.','no');return}
+    if(f[1]!==1){this.op=null;this.render();this.say(fs(a)+' ÷ '+fs(b)+' doesn’t come out even. Try another way.','no');return}
+    if(f[0]<0){this.op=null;this.render();this.say('That goes below zero. Try the bigger number first.','no');return}
     this.hist.push({cards:this.cards.slice(),steps:this.steps.slice()});
     this.steps.push(`${fs(a)} ${SYM[this.op]} ${fs(b)} = <strong>${fs(f)}</strong>`);
     const lo=Math.min(this.sel,i);
@@ -644,7 +648,7 @@ function solveEnd(i,won,why){
 }
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-window.__m24={confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T};
+window.__m24={step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T};
 renderSetup();renderBoard();
 }
 </script>

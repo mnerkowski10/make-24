@@ -59,6 +59,9 @@ CHECK_JS = """
     for (const s of parts) { const el = document.querySelector(s); if (!el) continue; const bx = mode === 'solve' ? null : document.querySelector('.ovl:not([hidden]) .obox'); if (bx && !inside(R(el), R(bx), 1)) issues.push(s + ' is scrolled out of view'); if (!inside(R(el), {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push(s + ' is off screen'); }
     if (mode === 'solve' && box.scrollHeight > box.clientHeight + 2 && R(box).height > H) issues.push('solve screen taller than the phone');
   }
+  // every card number the same size (4-digit results may shrink to fit)
+  const sizes = new Set([...document.querySelectorAll('.card .n:not(.n4)')].filter(vis).map(n => Math.round(parseFloat(getComputedStyle(n).fontSize))));
+  if (mode !== 'home' && sizes.size > 1) { const byGroup = {}; document.querySelectorAll('.card .n:not(.n4)').forEach(n => { if (!vis(n)) return; const g = n.closest('.cards,.tcards,.vcards'); const k = g ? g.id : 'x'; (byGroup[k] = byGroup[k] || new Set()).add(Math.round(parseFloat(getComputedStyle(n).fontSize))); }); for (const [g, ss] of Object.entries(byGroup)) if (ss.size > 1) issues.push('card numbers differ in size in ' + g + ': ' + [...ss].join(', ')); }
   // design checks: labels that wrap onto two lines, lonely last words, and screens that leave half the phone empty
   for (const b of document.querySelectorAll('button.btn, button.go, .seg button, .tb, .op')) {
     if (!vis(b)) continue;
@@ -116,8 +119,11 @@ def test_solo(open_game, w, h):
     pg.evaluate("""() => { const M = __m24; M.E.start([12, 13, 11, 10], M.E.els, M.E.onEnd); }""")
     pg.wait_for_timeout(450)
     check(pg, "solo", f"solo-{_tag(w, h)}")
-    pg.evaluate("__m24.E.pick(0); __m24.E.setOp('/'); __m24.E.pick(1)")   # leaves 12/13
-    check(pg, "solo", f"solo-fraction-{_tag(w, h)}")
+    pg.evaluate("__m24.E.pick(0); __m24.E.setOp('/'); __m24.E.pick(1)")   # 12 ÷ 13: refused, message shown
+    check(pg, "solo", f"solo-uneven-{_tag(w, h)}")
+    pg.evaluate("__m24.E.start([13, 13, 13, 1], __m24.E.els, __m24.E.onEnd)")
+    pg.evaluate("__m24.E.pick(0); __m24.E.setOp('*'); __m24.E.pick(1); __m24.E.setOp('*'); __m24.E.pick(1)")   # 2197
+    check(pg, "solo", f"solo-bignumber-{_tag(w, h)}")
 
 
 @pytest.mark.parametrize("n", [2, 3, 4])
