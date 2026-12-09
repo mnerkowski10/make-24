@@ -49,6 +49,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 .sheet h2{font-size:19px;font-weight:700;margin-bottom:10px}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .seg button{min-height:56px;border:0;border-radius:14px;background:rgba(255,255,255,.08);font:700 22px Rubik,sans-serif}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .seg.five{grid-template-columns:1.6fr repeat(4,minmax(0,1fr))}
 .seg.small button{font:600 15px Inter,sans-serif;min-height:46px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--cink)}
@@ -98,7 +99,12 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
       <p class="note" id="lvlNote"></p>
     </div>
     <div id="gameBox">
-      <h2>Game</h2>
+      <h2>How to play</h2>
+      <div class="seg small two" id="sty" role="group" aria-label="How to play">
+        <button data-s="corner">Corner buzz</button><button data-s="flip">Flip &amp; tap</button>
+      </div>
+      <p class="note" id="styNote"></p>
+      <h2 style="margin-top:18px">Game</h2>
       <div class="seg small five" id="tgt" role="group" aria-label="Points to win">
         <button data-t="0">No limit</button><button data-t="3">3</button><button data-t="5">5</button><button data-t="7">7</button><button data-t="9">9</button>
       </div>
@@ -120,6 +126,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 .card .n.n4{font-size:28cqw}
 .card .c{position:absolute;font:700 max(11px,13cqw)/1 Rubik,sans-serif;color:var(--red)}
 .card .u{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.1em;text-decoration-skip-ink:none}
+.cdots{position:absolute;top:8cqw;right:8cqw;display:flex;gap:2.5cqw}.cdots i{width:5cqw;height:5cqw;min-width:4px;min-height:4px;border-radius:50%;background:var(--d)}
 .card .c.t{top:7cqw;left:8cqw}.card .c.b{bottom:7cqw;right:8cqw;transform:rotate(180deg)}
 .card[aria-pressed=true]{transform:translateY(-10px);box-shadow:0 0 0 4px var(--red),0 18px 24px -10px rgba(0,0,0,.6)}
 .card.win{background:#ffe066;animation:pop .5s ease}
@@ -147,6 +154,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 .trail{padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font:500 15px/1.6 Rubik,sans-serif;color:var(--mute);min-height:44px;overflow-wrap:anywhere}
 .trail strong{color:var(--ink)}
 .lvtag{font-size:13px;color:#b9c4de}
+.ldots{display:inline-flex;gap:3px;vertical-align:middle;margin-right:2px}.ldots i{width:8px;height:8px;border-radius:50%;background:var(--d);box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
 </style>
 <main id="solo" class="solo" hidden>
   <div class="shead">
@@ -213,6 +221,17 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
   <div class="tmid">
     <span class="ttag" id="tLv"></span>
     <div class="tcards" id="tCards"></div>
+    <div class="fbox" id="flipBox" hidden>
+      <div class="fcard" id="fCard">
+        <div class="fback" aria-hidden="true"><b>24</b></div>
+        <div class="ffront">
+          <span class="fn top"></span><span class="fn right"></span><span class="fn bottom"></span><span class="fn left"></span>
+          <span class="fdots tl" aria-hidden="true"></span><span class="fdots br" aria-hidden="true"></span>
+          <button class="ftap" id="fTap" aria-label="Tap to solve" disabled>TAP</button>
+        </div>
+      </div>
+      <div class="fcount" id="fCount" aria-live="assertive"></div>
+    </div>
     <p class="tmsg" id="tMsg" role="status" aria-live="polite"></p>
   </div>
 </div>
@@ -306,6 +325,42 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
   </div>
 </div>
 
+<style>
+.fbox{position:relative;width:min(calc(100vh - 200px),44vw,380px);aspect-ratio:1;container-type:inline-size;perspective:900px}
+@media (orientation:portrait){.fbox{width:min(76vw,340px,calc(100vh - 330px))}}
+.fcard{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.25,1)}
+.fcard.up{transform:rotateY(180deg)}
+.fback,.ffront{position:absolute;inset:0;border-radius:9cqw;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 2px 0 #d9d2c0,0 22px 34px -16px #000}
+.fback{background:repeating-linear-gradient(45deg,#1d3366 0 7cqw,#152a57 7cqw 14cqw);box-shadow:inset 0 0 0 3.5cqw #fbf7ee,inset 0 0 0 5cqw #e0313f,0 22px 34px -16px #000;display:grid;place-items:center}
+.fback b{width:34cqw;aspect-ratio:1;border-radius:50%;background:#fbf7ee;color:#14213d;display:grid;place-items:center;font:800 13cqw Rubik,sans-serif}
+.ffront{transform:rotateY(180deg);background:var(--card);color:var(--cink)}
+.ffront::before{content:"";position:absolute;inset:3.5cqw;border-radius:6cqw;border:2px solid #e6dcc5}
+.ffront::after{content:"";position:absolute;left:50%;top:50%;width:58cqw;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed #d9ccb0}
+.fn{position:absolute;font:800 19cqw/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;z-index:1}
+.fn.u{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.1em}
+.fn.top{top:7cqw;left:50%;transform:translateX(-50%) rotate(180deg)}
+.fn.bottom{bottom:7cqw;left:50%;transform:translateX(-50%)}
+.fn.left{left:7cqw;top:50%;transform:translateY(-50%) rotate(90deg)}
+.fn.right{right:7cqw;top:50%;transform:translateY(-50%) rotate(-90deg)}
+.fdots{position:absolute;display:flex;gap:1.6cqw}.fdots i{width:3.2cqw;height:3.2cqw;border-radius:50%;background:var(--d)}
+.fdots.tl{top:8cqw;left:8cqw}.fdots.br{bottom:8cqw;right:8cqw;transform:rotate(180deg)}
+.ftap{position:absolute;left:50%;top:50%;z-index:2;width:34cqw;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:#fff;color:var(--red);font:800 6.5cqw Rubik,sans-serif;letter-spacing:.06em;box-shadow:0 0 0 1.2cqw var(--red),0 10px 20px -8px rgba(0,0,0,.55);transition:transform .1s}
+.ftap:active{transform:translate(-50%,-50%) scale(.94)}
+.ftap:disabled{cursor:default;color:#bbb;box-shadow:0 0 0 1.2cqw #ddd}
+.fcount{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:800 42cqw/1 Rubik,sans-serif;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.6)}
+.fcount span{animation:cnt .9s ease both}
+@keyframes cnt{from{transform:scale(1.7);opacity:0}25%{opacity:1}to{transform:scale(.9);opacity:.15}}
+.whoList{display:grid;gap:10px}
+.whoList button{min-height:56px;border:0;border-radius:14px;background:var(--c);color:#fff;font:800 20px Rubik,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+</style>
+<div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
+  <div class="obox">
+    <h2 id="whoT">Who tapped first?</h2>
+    <div class="whoList" id="whoList"></div>
+    <button class="btn" id="whoCancel">Nobody, go back</button>
+  </div>
+</div>
+
 <script>
 {
 const SHEET='1UUfcV1Dyc-weSMeK1rH9NRkfC3RaZLeS8QrduddJUd0', SRV='Google Sheets', SOLVE_SECS=60;
@@ -366,7 +421,10 @@ const answer=nums=>{const s=solve(nums.map(x=>F(x)),1);return s.length?s[0].expr
 const FLIP={'0':'0','1':'1','6':'9','8':'8','9':'6','/':'/'};
 // true when the number reads as a different number upside down (6/9, 16/91, 1/6...), so it gets the playing-card underline
 const confusable=t=>{if(![...t].every(c=>c in FLIP))return false;const r=[...t].reverse().map(c=>FLIP[c]).join('');return r!==t&&!/^0\d|\/0\d/.test(r)};
-const cardHTML=(f,i,pressed,cls,tag,anim=true)=>{const t=fs(f),u=confusable(t)?' u':'';return`<${tag} class="card${cls||''}" ${tag==='button'?`data-i="${i}" aria-pressed="${!!pressed}" aria-label="Card ${t}"`:`role="img" aria-label="${t}"`} style="${anim?`animation-delay:${i*60}ms`:'animation:none'}"><span class="c t${u}">${t}</span><span class="n${u}${t.length>3?' n4':''}">${t}</span><span class="c b${u}">${t}</span></${tag}>`};
+const DOTS={easy:['#2f9e44',1],medium:['#e8930c',2],hard:['#e0313f',3]};
+let curLv='medium';
+const dotsHTML=lv=>{const [c,k]=DOTS[lv]||DOTS.medium;return`<span class="cdots" style="--d:${c}" aria-hidden="true">${'<i></i>'.repeat(k)}</span>`};
+const cardHTML=(f,i,pressed,cls,tag,anim=true)=>{const t=fs(f),u=confusable(t)?' u':'';return`<${tag} class="card${cls||''}" ${tag==='button'?`data-i="${i}" aria-pressed="${!!pressed}" aria-label="Card ${t}"`:`role="img" aria-label="${t}"`} style="${anim?`animation-delay:${i*60}ms`:'animation:none'}"><span class="c t${u}">${t}</span><span class="n${u}${t.length>3?' n4':''}">${t}</span><span class="c b${u}">${t}</span>${dotsHTML(curLv)}</${tag}>`};
 const E={cards:[],hist:[],sel:null,op:null,steps:[],els:null,done:false,onEnd:null,
   start(nums,els,onEnd){this.cards=nums.map(n=>F(n));this.hist=[];this.sel=null;this.op=null;this.steps=[];this.els=els;this.done=false;this.onEnd=onEnd;this.fresh=true;this.say('Tap a card, an operator, then another card.');this.render()},
   say(t,c=''){if(!this.els)return;this.els.msg.textContent=t;this.els.msg.className='msg '+c},
@@ -491,6 +549,8 @@ function renderSetup(){
   $$('#lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===setup.level));
   $('#modeNote').textContent=setup.n===1?'Solo: play in portrait, at your own pace.':'Table mode: lay the phone flat and sideways. Each player gets a corner to tap when they know it.';
   $('#gameBox').hidden=setup.n===1;
+  $$('#sty button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===(setup.style||'corner')));
+  $('#styNote').textContent=setup.style==='flip'?'The card flips after a 3-2-1 countdown. Slap the white circle first to solve it.':'Cards are dealt face up. Tap your own corner first to solve it.';
   $$('#tgt button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===(setup.target||0)));
   $('#tgtNote').textContent=setup.target?'First to '+setup.target+' points wins the game.':'Play as many hands as you like, and the scoreboard keeps count.';
   $('#lvlNote').textContent={mixed:'Each deal is a random level.',easy:'Numbers 1–9 with lots of ways to 24.',medium:'Numbers 1–13.',hard:'Numbers 1–13 with only a few ways to 24.'}[setup.level];
@@ -511,6 +571,7 @@ const saveSetup=()=>lsSet('make24setup',setup);
 $('#count').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.n=+b.dataset.n;
   const used=new Set();setup.players.forEach((p,i)=>{if(i<setup.n){if(used.has(p.color))p.color=COLORS.find(c=>!used.has(c));used.add(p.color)}});
   saveSetup();renderSetup()};
+$('#sty').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.style=b.dataset.s;saveSetup();renderSetup()};
 $('#tgt').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.target=+b.dataset.t;saveSetup();renderSetup()};
 $('#lvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.level=b.dataset.l;saveSetup();renderSetup()};
 $('#plist').addEventListener('input',e=>{const i=e.target.dataset.p;if(i==null||e.target.tagName!=='INPUT')return;setup.players[i].name=e.target.value;saveSetup()});
@@ -531,7 +592,7 @@ $('#start').onclick=()=>{
 };
 function alertMsg(t){$('#modeNote').textContent=t;$('#modeNote').style.color='#ffb3b9';setTimeout(()=>{$('#modeNote').style.color='';renderSetup()},2500)}
 let players=[];
-function show(id){clearInterval(vClock);if(T)clearTimeout(T.timer);$('#scores').hidden=true;$('#winner').hidden=true;['home','solo','table'].forEach(s=>$('#'+s).hidden=s!==id);$('#solve').hidden=true;clearInterval(clock);E.els=null;window.scrollTo(0,0)}
+function show(id){clearInterval(vClock);clearFlip();$('#scores').hidden=true;$('#winner').hidden=true;['home','solo','table'].forEach(s=>$('#'+s).hidden=s!==id);$('#solve').hidden=true;clearInterval(clock);E.els=null;window.scrollTo(0,0)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){if(soloState&&!E.done&&$('#solo').hidden===false){/* leaving mid-hand: no penalty */}show('home');renderSetup();renderBoard();try{document.fullscreenElement&&document.exitFullscreen()}catch(err){}}});
 
 /* ---------- solo ---------- */
@@ -539,8 +600,8 @@ let soloState=null,clock=null;
 function startSolo(){show('solo');const p=players[0];$('#soloWho').style.setProperty('--c',p.color);$('#soloWho span').textContent=p.name;soloDeal()}
 function soloDeal(){
   const lv=pickLevel(),nums=deal(lv);
-  soloState={nums,lv,start:Date.now(),helped:false};
-  $('#sLv').textContent=LVNAME[lv];
+  soloState={nums,lv,start:Date.now(),helped:false};curLv=lv;
+  $('#sLv').innerHTML=dotsHTML(lv).replace('cdots','ldots')+' '+LVNAME[lv];
   E.start(nums,{root:$('#solo'),cards:$('#sCards'),msg:$('#sMsg'),trail:$('#sTrail')},soloWin);
   soloButtons();soloStats();
   clearInterval(clock);clock=setInterval(()=>{if(!E.done)$('#sTime').textContent=fmt(Date.now()-soloState.start)},250);
@@ -590,13 +651,38 @@ function showWinner(p){
   $('#wnStand').innerHTML=standHTML();$('#winner').hidden=false;$('#winner .obox').scrollTop=0;$('#wnAgain').focus({preventScroll:true});
 }
 $('#wnAgain').onclick=()=>{$('#winner').hidden=true;startTable()};
+function clearFlip(){if(T){clearTimeout(T.timer);(T.cd||[]).forEach(clearTimeout)}$('#who').hidden=true}
 function tableDeal(){
-  clearTimeout(T&&T.timer);const lv=pickLevel();T={nums:deal(lv),lv,start:Date.now(),locked:new Set(),busy:false,revealed:false,ended:false,timer:null};
-  $('#tLv').textContent=LVNAME[lv]+' deal';
-  tMsg('First to tap their corner solves it.');renderTable(true);
+  clearFlip();const lv=pickLevel(),flip=setup.style==='flip'&&players.length>1;
+  curLv=lv;T={nums:deal(lv),lv,start:Date.now(),locked:new Set(),busy:false,revealed:false,ended:false,timer:null,flip,ready:!flip,cd:[]};
+  $('#tLv').innerHTML=dotsHTML(lv).replace('cdots','ldots')+' '+LVNAME[lv]+' deal';
+  $('#tCards').hidden=flip;$('#flipBox').hidden=!flip;$('#tLv').hidden=flip;
+  if(!flip){tMsg('First to tap their corner solves it.');renderTable(true);return}
+  renderTable(true);tMsg('Get ready…');
+  $('#fCard').classList.remove('up');$('#fTap').disabled=true;
+  const cnt=n=>{$('#fCount').innerHTML=n?`<span>${n}</span>`:''};
+  [3,2,1].forEach((n,k)=>T.cd.push(setTimeout(()=>cnt(n),k*1000)));
+  T.cd.push(setTimeout(()=>{cnt(0);$('#fCard').classList.add('up');T.ready=true;T.start=Date.now();$('#fTap').disabled=false;tMsg('Slap the white circle when you’ve got it.')},3000));
 }
+function renderFlip(){
+  const sides=['bottom','left','top','right'];
+  T.nums.forEach((n,i)=>{const el=$('#fCard .fn.'+sides[i]),t=String(n);el.textContent=t;el.classList.toggle('u',confusable(t))});
+  const [c,k]=DOTS[T.lv];$$('#fCard .fdots').forEach(d=>{d.style.setProperty('--d',c);d.innerHTML='<i></i>'.repeat(k)});
+  $('#fTap').setAttribute('aria-label','Tap to solve. Cards: '+T.nums.join(', '));
+}
+$('#fTap').onclick=()=>{
+  if(!T.ready||T.busy||T.revealed)return;
+  const open=players.map((p,i)=>({p,i})).filter(x=>!T.locked.has(x.i));
+  if(!open.length)return;
+  if(open.length===1){buzz(open[0].i);return}
+  $('#whoList').innerHTML='';
+  open.forEach(({p,i})=>{const b=document.createElement('button');b.style.setProperty('--c',p.color);b.textContent=p.name;b.onclick=()=>{$('#who').hidden=true;buzz(i)};$('#whoList').append(b)});
+  $('#who').hidden=false;
+};
+$('#whoCancel').onclick=()=>{$('#who').hidden=true};
 function tMsg(t){$('#tMsg').textContent=t}
 function renderTable(anim){
+  if(T.flip)renderFlip();
   $('#tCards').innerHTML=T.nums.map((n,i)=>cardHTML(F(n),i,false,'','div')).join('');
   if(!anim)$$('#tCards .card').forEach(c=>c.style.animation='none');
   const corners=CORNERS[players.length];
@@ -610,12 +696,12 @@ function renderTable(anim){
     b.append(nm,sm);$('#table').append(b);
   });
 }
-$('#table').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b||T.busy)return;const i=+b.dataset.pi;if(T.locked.has(i))return;if(T.revealed){tMsg('Answer shown. Tap Deal again for a new hand.');return}buzz(i)});
+$('#table').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b||T.busy)return;const i=+b.dataset.pi;if(T.locked.has(i))return;if(T.revealed){tMsg('Answer shown. Tap Deal again for a new hand.');return}if(T.flip){tMsg(T.ready?'Slap the white circle in the middle to solve.':'Wait for the flip…');return}buzz(i)});
 $('#tDeal').onclick=()=>{if(!T.busy)tableDeal()};
 $('#tFull').onclick=()=>{try{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);r&&r.catch&&r.catch(()=>tMsg('Full screen isn’t available here.'))}}catch(e){tMsg('Full screen isn’t available here.')}};
 const fsSync=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('#fsIcon').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');$('#tFull').setAttribute('aria-label',on?'Exit full screen':'Full screen');$('#fsLbl').textContent=on?'Exit':'Full';$('#table [data-home]').hidden=on};
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
-$('#tSolve').onclick=()=>{if(T.busy)return;T.revealed=true;endRound('revealed');tMsg(answer(T.nums)+' = 24');renderTable(false)};
+$('#tSolve').onclick=()=>{if(T.busy||!T.ready)return;T.revealed=true;endRound('revealed');tMsg(answer(T.nums)+' = 24');renderTable(false)};
 
 let vClock=null;
 function buzz(i){
@@ -648,7 +734,7 @@ function solveEnd(i,won,why){
 }
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-window.__m24={step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T};
+window.__m24={setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T};
 renderSetup();renderBoard();
 }
 </script>

@@ -53,6 +53,16 @@ CHECK_JS = """
     }
     for (const p of pads) { const nm = p.querySelector('b'); if (nm.scrollWidth > nm.clientWidth + 1 && getComputedStyle(nm).textOverflow !== 'ellipsis') issues.push('name cut off: ' + nm.textContent); }
   }
+  if (mode === 'flip') {
+    const pads = [...document.querySelectorAll('.pad')].filter(vis), side = [...document.querySelectorAll('.tb')].filter(vis);
+    const card = document.querySelector('#flipBox'), cr = R(card);
+    if (!inside(cr, {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push('flip card off screen');
+    for (const el of [...pads, ...side]) if (overlap(R(el), cr)) issues.push(name(el) + ' overlaps the flip card');
+    const msg = document.querySelector('#tMsg'); if (msg.textContent.trim()) { const r = document.createRange(); r.selectNodeContents(msg); const mr = r.getBoundingClientRect(); for (const el of [...pads, ...side]) if (overlap(R(el), mr)) issues.push(name(el) + ' overlaps the message'); }
+    const tap = document.querySelector('#fTap'), tr = R(tap); if (tr.width < 44) issues.push('tap circle too small: ' + Math.round(tr.width));
+    for (const n of document.querySelectorAll('#fCard .fn')) { const r = document.createRange(); r.selectNodeContents(n); const nr = r.getBoundingClientRect(); if (getComputedStyle(n.closest('.fcard')).transform !== 'none' && overlap(nr, tr)) issues.push('number ' + n.textContent + ' touches the tap circle'); if (!inside(nr, cr, 2)) issues.push('number ' + n.textContent + ' spills off the flip card'); }
+  }
+  if (mode === 'overlay-who') { const b = document.querySelector('#who .obox'); if (!inside(R(b), {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push('who-tapped box off screen'); }
   if (mode === 'solve' || mode === 'overlay') {
     const box = document.querySelector(mode === 'solve' ? '#solve .sin' : '.ovl:not([hidden]) .obox');
     const parts = mode === 'solve' ? ['#vWho', '#vClock', '#vCards', '#solve .ops', '#solve .sacts'] : ['.ovl:not([hidden]) h2', '.ovl:not([hidden]) .obtns', '.ovl:not([hidden]) .srow'];
@@ -136,6 +146,28 @@ def test_table(open_game, w, h, n):
     pg.evaluate("() => { const T = __m24.table(); T.revealed = false; }")
     pg.wait_for_timeout(450)
     check(pg, "table", f"table{n}-{_tag(w, h)}")
+
+
+@pytest.mark.parametrize("n", [2, 4])
+@pytest.mark.parametrize("w,h", SIZES, ids=[_tag(*s) for s in SIZES])
+def test_flip_table(open_game, w, h, n):
+    pg = open_game(w, h)
+    pg.clock.install()
+    pg.click(f'#count button[data-n="{n}"]'); pg.click('#sty button[data-s="flip"]')
+    setup_players(pg, LONG[:n])
+    pg.clock.run_for(1100)
+    check(pg, "flip", f"flip-countdown{n}-{_tag(w, h)}")
+    pg.evaluate("() => { const T = __m24.table(); T.nums = [12, 9, 6, 13]; }")
+    pg.clock.run_for(2200)
+    pg.evaluate("() => document.querySelector('#tDeal') && null")
+    pg.evaluate("() => { const T = __m24.table(); T.nums = [12, 9, 6, 13]; }")
+    pg.locator(".pad").first.click()   # refreshes the table render
+    pg.evaluate("() => { const t = __m24.table(); }")
+    pg.wait_for_timeout(800)
+    check(pg, "flip", f"flip-face{n}-{_tag(w, h)}")
+    pg.click("#fTap")
+    if n > 1:
+        check(pg, "overlay-who", f"flip-who{n}-{_tag(w, h)}")
 
 
 @pytest.mark.parametrize("w,h", SIZES, ids=[_tag(*s) for s in SIZES])

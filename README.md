@@ -7,9 +7,10 @@ The 24 math card game. Use all four cards once with + − × ÷ to make 24.
 ## How it plays
 
 - **Solo (1 player):** play upright with hints, undo and full answers. Streaks and best times are tracked.
-- **Table mode (2–4 players):** lay the phone flat and sideways. Each player gets a coloured corner. The first to tap solves the hand against a 60-second clock. Miss or give up and you sit out that hand.
+- **Flip & tap (2–4 players):** one square card is dealt face down, a 3-2-1 countdown flips it, and each number faces a different side of the table. Slap the white circle in the middle, pick your name, and solve.
+- **Corner buzz (2–4 players):** lay the phone flat and sideways. Each player gets a coloured corner. The first to tap solves the hand against a 60-second clock. Miss or give up and you sit out that hand.
 - **Games:** play with no limit, or first to 3, 5, 7 or 9 points. The scoreboard shows standings and every hand played; the winner screen offers a rematch.
-- **Deals:** Easy (1–9, many answers), Medium (1–13), Hard (1–13, at most 3 answers) or Mixed. Every hand dealt can be solved.
+- **Deals:** Easy (1–9, many answers), Medium (1–13), Hard (1–13, at most 3 answers) or Mixed, shown as 1, 2 or 3 dots on the cards. Every hand can be solved using whole numbers only.
 - **Scores:** played inside Claude, stats, streaks and match wins sync to a Google Sheet. Anywhere else they're kept on the device.
 
 ## Tests

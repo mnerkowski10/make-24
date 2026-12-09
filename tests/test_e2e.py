@@ -369,3 +369,104 @@ def test_six_and_nine_are_underlined_on_cards(open_game):
     deco = pg.eval_on_selector_all("#vCards .card", "cs => cs.map(c => [...c.querySelectorAll('.n,.c')].map(e => getComputedStyle(e).textDecorationLine))")
     assert deco[0] == ["underline"] * 3 and deco[1] == ["underline"] * 3      # 9 and 6
     assert deco[2] == ["none"] * 3 and deco[3] == ["none"] * 3                # 3 and 1
+
+
+# ---------------- Flip & tap mode ----------------
+def start_flip(pg, names, target=None):
+    pg.click(f'#count button[data-n="{len(names)}"]')
+    pg.click('#sty button[data-s="flip"]')
+    if target is not None:
+        pg.click(f'#tgt button[data-t="{target}"]')
+    setup_players(pg, names)
+
+
+def test_flip_countdown_then_reveal(open_game):
+    pg = open_game(844, 390)
+    pg.clock.install()
+    start_flip(pg, ["Ann", "Ben", "Cat"])
+    assert pg.is_visible("#flipBox") and pg.is_hidden("#tCards")
+    assert pg.is_disabled("#fTap") and "up" not in pg.get_attribute("#fCard", "class")
+    assert pg.inner_text("#fCount") == "3"
+    pg.clock.run_for(1000); assert pg.inner_text("#fCount") == "2"
+    pg.clock.run_for(1000); assert pg.inner_text("#fCount") == "1"
+    pg.click("#tSolve")                                   # no peeking before the flip
+    assert "= 24" not in pg.inner_text("#tMsg")
+    pg.clock.run_for(1000)
+    assert "up" in pg.get_attribute("#fCard", "class") and pg.is_enabled("#fTap")
+    assert pg.inner_text("#fCount") == ""
+    nums = pg.evaluate("__m24.table().nums.map(String)")
+    shown = [pg.inner_text(f"#fCard .fn.{s}") for s in ["bottom", "left", "top", "right"]]
+    assert shown == nums
+    assert pg.evaluate("__m24.table().ready") is True
+
+
+def test_flip_tap_who_solve_and_next_countdown(open_game):
+    pg = open_game(844, 390)
+    pg.clock.install()
+    start_flip(pg, ["Ann", "Ben", "Cat"])
+    pg.locator(".pad", has_text="Ann").click()            # corners don't buzz in this mode
+    assert pg.is_hidden("#solve") and "Wait for the flip" in pg.inner_text("#tMsg")
+    pg.clock.run_for(3100)
+    pg.click("#fTap")
+    assert pg.is_visible("#who") and pg.locator("#whoList button").all_inner_texts() == ["Ann", "Ben", "Cat"]
+    pg.click("#whoCancel"); assert pg.is_hidden("#who")
+    pg.click("#fTap"); pg.locator("#whoList button", has_text="Cat").click()
+    assert pg.is_visible("#solve") and "flip" in pg.get_attribute("#solve", "class")     # Cat sits at the top
+    assert solve_hand(pg, "#solve") == "done"
+    pg.clock.run_for(2000)
+    assert pg.is_hidden("#solve")
+    assert "1 pts" in pg.locator(".pad", has_text="Cat").inner_text()
+    assert pg.inner_text("#fCount") == "3" and pg.is_disabled("#fTap")                 # next hand counts down again
+
+
+def test_flip_lockout_skips_picker_for_last_player(open_game):
+    pg = open_game(844, 390)
+    pg.clock.install()
+    start_flip(pg, ["Ann", "Ben"])
+    pg.clock.run_for(3100)
+    pg.click("#fTap"); pg.locator("#whoList button", has_text="Ann").click()
+    pg.click("#vGive")
+    pg.click("#fTap")
+    assert pg.is_hidden("#who") and pg.inner_text("#vWho") == "Ben, make 24"           # only Ben left: straight in
+    pg.click("#vGive")
+    assert pg.inner_text("#tMsg").startswith("Nobody got it")
+    pg.click("#fTap"); assert pg.is_hidden("#who") and pg.is_hidden("#solve")
+
+
+def test_flip_home_mid_countdown_stops_timers(open_game):
+    pg = open_game(844, 390)
+    pg.clock.install()
+    start_flip(pg, ["Ann", "Ben"])
+    pg.click("#table [data-home]")
+    pg.clock.run_for(5000)
+    assert pg.is_visible("#home") and pg.errors == []
+
+
+def test_flip_setting_remembered_and_solo_unaffected(open_game):
+    pg = open_game()
+    pg.click('#count button[data-n="2"]'); pg.click('#sty button[data-s="flip"]')
+    assert "countdown" in pg.inner_text("#styNote")
+    pg.click('#count button[data-n="1"]'); pg.fill("#pn0", "Solo"); pg.click("#start")
+    assert pg.is_visible("#solo") and pg.locator("#sCards button.card").count() == 4
+
+
+def test_flip_solve_screen_fills_the_phone_for_top_players(open_game):
+    """Regression: a style clash once shrank the upside-down solve screen into a corner in Flip mode."""
+    pg = open_game(844, 390)
+    pg.clock.install()
+    start_flip(pg, ["Ann", "Ben"])
+    pg.clock.run_for(3100)
+    pg.click("#fTap"); pg.locator("#whoList button", has_text="Ben").click()
+    box = pg.locator("#solve").bounding_box()
+    assert box["width"] == 844 and box["height"] == 390
+    give = pg.locator("#vGive").bounding_box()
+    assert give["width"] > 100 and give["height"] >= 44
+
+
+@pytest.mark.parametrize("level,dots", [("easy", 1), ("medium", 2), ("hard", 3)])
+def test_difficulty_dots_on_cards(open_game, level, dots):
+    pg = open_game()
+    setup_players(pg, ["Dot"], level=level)
+    counts = pg.eval_on_selector_all("#sCards .card", "cs => cs.map(c => c.querySelectorAll('.cdots i').length)")
+    assert counts == [dots] * 4
+    assert pg.locator("#sLv .ldots i").count() == dots
