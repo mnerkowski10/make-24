@@ -59,6 +59,28 @@ CHECK_JS = """
     for (const s of parts) { const el = document.querySelector(s); if (!el) continue; const bx = mode === 'solve' ? null : document.querySelector('.ovl:not([hidden]) .obox'); if (bx && !inside(R(el), R(bx), 1)) issues.push(s + ' is scrolled out of view'); if (!inside(R(el), {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push(s + ' is off screen'); }
     if (mode === 'solve' && box.scrollHeight > box.clientHeight + 2 && R(box).height > H) issues.push('solve screen taller than the phone');
   }
+  // design checks: labels that wrap onto two lines, lonely last words, and screens that leave half the phone empty
+  for (const b of document.querySelectorAll('button.btn, button.go, .seg button, .tb, .op')) {
+    if (!vis(b)) continue;
+    const r = document.createRange(); r.selectNodeContents(b);
+    const lines = new Set([...r.getClientRects()].filter(x => x.width > 2).map(x => Math.round(x.top)));
+    if (b.classList.contains('tb')) continue;
+    if (lines.size > 1) issues.push('button label wraps: "' + b.textContent.trim() + '"');
+  }
+  if ((mode === 'solo' || mode === 'home') && H > W && W <= 500) {
+    const main = document.querySelector(mode === 'solo' ? '#solo' : '#home');
+    const kids = [...main.children].filter(vis);
+    const bottom = Math.max(...kids.map(k => R(k).bottom));
+    if (mode === 'solo' && bottom < H * 0.8) issues.push('solo screen leaves ' + Math.round(100 - bottom / H * 100) + '% of the phone empty');
+  }
+  for (const m of document.querySelectorAll('.msg, .tmsg, .note')) {
+    if (!vis(m) || !m.textContent.trim()) continue;
+    const r = document.createRange(); r.selectNodeContents(m);
+    const rects = [...r.getClientRects()].filter(x => x.width > 2);
+    const rows = {}; rects.forEach(x => { const k = Math.round(x.top); rows[k] = (rows[k] || 0) + x.width; });
+    const ws = Object.values(rows);
+    if (ws.length > 1 && ws[ws.length - 1] < 0.25 * Math.max(...ws)) issues.push('lonely last word in "' + m.textContent.trim().slice(0, 30) + '"');
+  }
   for (const b of document.querySelectorAll('button')) {
     if (!vis(b) || b.closest('.sw')) continue;
     const r = R(b); if (r.width < 40 || r.height < 40) issues.push('small tap target ' + name(b) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));

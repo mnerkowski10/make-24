@@ -358,3 +358,14 @@ def test_service_worker_caches_app_shell(open_game):
       return (await c.keys()).map(k => k.url.split('/').pop()); }""")
     for f in ["index.html", "manifest.webmanifest", "icon-512.png", "maskable-512.png"]:
         assert f in cached
+
+
+def test_six_and_nine_are_underlined_on_cards(open_game):
+    pg = open_game(844, 390)
+    setup_players(pg, ["Ann", "Ben"])
+    pg.evaluate("() => { const T = __m24.table(); T.nums = [9, 6, 3, 1]; document.querySelector('#tDeal'); }")
+    pg.evaluate("() => { const T = __m24.table(); document.querySelector('#tCards').innerHTML = ''; }")
+    pg.locator(".pad", has_text="Ann").click()
+    deco = pg.eval_on_selector_all("#vCards .card", "cs => cs.map(c => [...c.querySelectorAll('.n,.c')].map(e => getComputedStyle(e).textDecorationLine))")
+    assert deco[0] == ["underline"] * 3 and deco[1] == ["underline"] * 3      # 9 and 6
+    assert deco[2] == ["none"] * 3 and deco[3] == ["none"] * 3                # 3 and 1

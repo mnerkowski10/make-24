@@ -59,7 +59,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 .sw button{width:32px;height:32px;border-radius:50%;border:3px solid transparent;background:var(--c);padding:0}
 .sw button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--c)}
 .sw button:disabled{opacity:.18;cursor:default}
-.note{font-size:14px;color:#c6cfe4;margin:8px 0 0}
+.note{font-size:14px;color:#c6cfe4;margin:8px 0 0;text-wrap:balance}
 .go{min-height:58px;width:100%;border:0;border-radius:16px;background:var(--red);color:#fff;font:700 20px Rubik,sans-serif;box-shadow:0 4px 0 #8f1c26}
 .board{margin-top:26px}
 .board h2{font-size:19px;margin-bottom:8px}
@@ -119,6 +119,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 .card .n{font:800 52cqw/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .card .n.n2{font-size:38cqw}.card .n.fr{font-size:24cqw}
 .card .c{position:absolute;font:700 max(11px,13cqw)/1 Rubik,sans-serif;color:var(--red)}
+.card .u{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.1em;text-decoration-skip-ink:none}
 .card .c.t{top:7cqw;left:8cqw}.card .c.b{bottom:7cqw;right:8cqw;transform:rotate(180deg)}
 .card[aria-pressed=true]{transform:translateY(-10px);box-shadow:0 0 0 4px var(--red),0 18px 24px -10px rgba(0,0,0,.6)}
 .card.win{background:#ffe066;animation:pop .5s ease}
@@ -128,7 +129,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 .ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .op{min-height:58px;border:0;border-radius:14px;background:var(--card);color:var(--cink);font:700 28px Rubik,sans-serif;box-shadow:0 3px 0 #b8b2a3}
 .op[aria-pressed=true]{background:var(--red);color:#fff;box-shadow:0 3px 0 #8f1c26}
-.msg{min-height:24px;text-align:center;font-weight:600;color:#fff;margin:0}
+.msg{min-height:24px;text-align:center;font-weight:600;color:#fff;margin:0;text-wrap:balance}
 .msg.ok{color:#ffe066}.msg.no{color:#ff9aa3}
 </style>
 
@@ -138,9 +139,10 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 .chip{display:flex;align-items:center;gap:8px;font:700 18px Rubik,sans-serif}
 .chip i{width:14px;height:14px;border-radius:50%;background:var(--c)}
 .felt{background:var(--felt);border-radius:22px;padding:16px 14px 18px;box-shadow:inset 0 0 0 6px rgba(255,255,255,.06),0 18px 30px -18px #000;display:grid;gap:14px}
-.bar{display:flex;justify-content:space-between;font-size:13px;color:#b9c4de;gap:8px}
+.bar{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;font-size:13px;color:#b9c4de;gap:4px 8px}
 .bar b{font:700 17px Rubik,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2.4vw,16px);align-items:center;min-height:clamp(130px,34vw,220px)}
+@media (orientation:portrait) and (min-height:640px) and (max-width:700px){#sCards{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,330px,calc((100vh - 440px) / 1.45));width:min(100%,330px,calc((100svh - 440px) / 1.45));justify-self:center;min-height:0}}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .trail{padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font:500 15px/1.6 Rubik,sans-serif;color:var(--mute);min-height:44px;overflow-wrap:anywhere}
 .trail strong{color:var(--ink)}
@@ -160,7 +162,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
     <button class="op" data-op="+" aria-label="add">+</button><button class="op" data-op="-" aria-label="subtract">−</button><button class="op" data-op="*" aria-label="multiply">×</button><button class="op" data-op="/" aria-label="divide">÷</button>
   </div>
   <div class="acts">
-    <button class="btn" data-undo>Undo</button><button class="btn" id="sHint">Hint</button><button class="btn" id="sShow">Answer</button><button class="btn main" id="sNext">New deal</button>
+    <button class="btn" data-undo>Undo</button><button class="btn" id="sHint">Hint</button><button class="btn" id="sShow">Answer</button><button class="btn main" id="sNext">Deal</button>
   </div>
   <div class="trail" id="sTrail"></div>
 </main>
@@ -194,7 +196,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 .tb.main{background:var(--card);color:var(--cink);border-color:var(--card)}
 @media (orientation:portrait){.tbl{padding:150px 12px}.tside{top:auto;transform:none;flex-direction:row;left:50%!important;right:auto!important;translate:-50% 0}.tside.left{top:calc(max(12px,env(safe-area-inset-top)) + 80px)}.tside.right{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 80px)}.tside.left .tb{rotate:180deg}.tb{width:46px}.pad{min-width:96px;padding:8px 10px}}
 @media (max-height:340px){.tb{min-height:44px}.tb span{display:none}}
-.tmsg{font-weight:600;color:#fff;text-align:center;min-height:24px;margin:0;font-size:15px}
+.tmsg{text-wrap:balance;font-weight:600;color:#fff;text-align:center;min-height:24px;margin:0;font-size:15px}
 .ttag{font-size:13px;color:#c6cfe4}
 @media (orientation:portrait){.tcards{grid-template-columns:repeat(2,minmax(0,1fr));width:min(78vw,340px,calc((100vh - 380px) / 1.4))}}
 </style>
@@ -359,7 +361,10 @@ const pickLevel=()=>setup.level==='mixed'?['easy','medium','hard'][Math.floor(Ma
 const answer=nums=>{const s=solve(nums.map(x=>F(x)),1);return s.length?s[0].expr:'no solution'};
 
 /* ---------- card engine (used by solo and the solve overlay) ---------- */
-const cardHTML=(f,i,pressed,cls,tag,anim=true)=>{const t=fs(f);return`<${tag} class="card${cls||''}" ${tag==='button'?`data-i="${i}" aria-pressed="${!!pressed}" aria-label="Card ${t}"`:`role="img" aria-label="${t}"`} style="${anim?`animation-delay:${i*60}ms`:'animation:none'}"><span class="c t">${t}</span><span class="n${f[1]!==1?' fr':t.length>1?' n2':''}">${t}</span><span class="c b">${t}</span></${tag}>`};
+const FLIP={'0':'0','1':'1','6':'9','8':'8','9':'6','/':'/'};
+// true when the number reads as a different number upside down (6/9, 16/91, 1/6...), so it gets the playing-card underline
+const confusable=t=>{if(![...t].every(c=>c in FLIP))return false;const r=[...t].reverse().map(c=>FLIP[c]).join('');return r!==t&&!/^0\d|\/0\d/.test(r)};
+const cardHTML=(f,i,pressed,cls,tag,anim=true)=>{const t=fs(f),u=confusable(t)?' u':'';return`<${tag} class="card${cls||''}" ${tag==='button'?`data-i="${i}" aria-pressed="${!!pressed}" aria-label="Card ${t}"`:`role="img" aria-label="${t}"`} style="${anim?`animation-delay:${i*60}ms`:'animation:none'}"><span class="c t${u}">${t}</span><span class="n${u}${f[1]!==1?' fr':t.length>1?' n2':''}">${t}</span><span class="c b${u}">${t}</span></${tag}>`};
 const E={cards:[],hist:[],sel:null,op:null,steps:[],els:null,done:false,onEnd:null,
   start(nums,els,onEnd){this.cards=nums.map(n=>F(n));this.hist=[];this.sel=null;this.op=null;this.steps=[];this.els=els;this.done=false;this.onEnd=onEnd;this.fresh=true;this.say('Tap a card, an operator, then another card.');this.render()},
   say(t,c=''){if(!this.els)return;this.els.msg.textContent=t;this.els.msg.className='msg '+c},
@@ -480,10 +485,10 @@ if(window.claude&&typeof window.claude.use==='function'){
 function renderSetup(){
   $$('#count button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===setup.n));
   $$('#lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===setup.level));
-  $('#modeNote').textContent=setup.n===1?'Solo: play in portrait, at your own pace.':'Table mode: lay the phone flat in landscape. Each player gets a corner. Tap yours when you know it.';
+  $('#modeNote').textContent=setup.n===1?'Solo: play in portrait, at your own pace.':'Table mode: lay the phone flat and sideways. Each player gets a corner to tap when they know it.';
   $('#gameBox').hidden=setup.n===1;
   $$('#tgt button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===(setup.target||0)));
-  $('#tgtNote').textContent=setup.target?'First to '+setup.target+' points wins the game.':'Play as many hands as you like. The scoreboard keeps count.';
+  $('#tgtNote').textContent=setup.target?'First to '+setup.target+' points wins the game.':'Play as many hands as you like, and the scoreboard keeps count.';
   $('#lvlNote').textContent={mixed:'Each deal is a random level.',easy:'Numbers 1–9 with lots of ways to 24.',medium:'Numbers 1–13.',hard:'Numbers 1–13 with only a few ways to 24.'}[setup.level];
   const used=setup.players.slice(0,setup.n).map(p=>p.color);
   $('#plist').innerHTML=setup.players.slice(0,setup.n).map((p,i)=>`
@@ -537,7 +542,7 @@ function soloDeal(){
   clearInterval(clock);clock=setInterval(()=>{if(!E.done)$('#sTime').textContent=fmt(Date.now()-soloState.start)},250);
 }
 function soloStats(){const s=stat(players[0]);$('#sStreak').textContent=s.cur;$('#sBest').textContent=s.best}
-function soloButtons(){$('#sHint').disabled=$('#sShow').disabled=E.done;$('#sNext').textContent=E.done?'Next':'New deal'}
+function soloButtons(){$('#sHint').disabled=$('#sShow').disabled=E.done;$('#sNext').textContent=E.done?'Next':'Deal'}
 function soloWin(){
   const t=Date.now()-soloState.start,p=players[0];
   if(soloState.helped){record(p,'assisted',t,soloState.nums,'Solo',soloState.lv);E.say('24! Assisted, so it doesn’t add to your streak.','ok')}
@@ -639,7 +644,7 @@ function solveEnd(i,won,why){
 }
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-window.__m24={game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T};
+window.__m24={confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T};
 renderSetup();renderBoard();
 }
 </script>

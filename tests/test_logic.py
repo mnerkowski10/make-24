@@ -228,3 +228,14 @@ def test_names_are_case_insensitive(page):
       M.stat({name: 'Ava', color: '#e0313f'}).solved = 7;
       return M.stat({name: '  ava ', color: '#e0313f'}).solved; }""")
     assert same == 7
+
+
+# ---------- 6 / 9 marking ----------
+@pytest.mark.parametrize("text,marked", [
+    ("6", True), ("9", True), ("16", True), ("19", True), ("18", True), ("1/6", True), ("66", True), ("96", False),
+    ("8", False), ("1", False), ("11", False), ("69", False), ("88", False), ("10", False), ("61", True), ("100", False),
+    ("2", False), ("7", False), ("12", False), ("24", False), ("13", False),
+])
+def test_upside_down_numbers_are_marked(page, text, marked):
+    """Numbers that read as a different number upside down get the playing-card underline."""
+    assert page.evaluate("t => __m24.confusable(t)", text) is marked
