@@ -42,7 +42,7 @@ CHECK_JS = """
     const side = [...document.querySelectorAll('.tb')].filter(vis);
     const mid = ['#tCards', '#tMsg', '#tLv'].map(s => document.querySelector(s)).filter(vis);
     const things = [...pads, ...side, ...mid];
-    for (const el of things) if (!inside(R(el), {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push(name(el) + ' is off screen');
+    for (const el of things) { let r = R(el); if (el.id === 'tMsg' || el.id === 'tLv') { const g = document.createRange(); g.selectNodeContents(el); r = g.getBoundingClientRect(); } if (!inside(r, {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push(name(el) + ' is off screen'); }
     for (let i = 0; i < things.length; i++) for (let j = i + 1; j < things.length; j++) {
       const a = things[i], b = things[j];
       if (a.id === 'tMsg' && !a.textContent.trim()) continue;
@@ -55,12 +55,12 @@ CHECK_JS = """
   }
   if (mode === 'flip') {
     const pads = [...document.querySelectorAll('.pad')].filter(vis), side = [...document.querySelectorAll('.tb')].filter(vis);
-    const card = document.querySelector('#flipBox'), cr = R(card);
-    if (!inside(cr, {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push('flip card off screen');
-    for (const el of [...pads, ...side]) if (overlap(R(el), cr)) issues.push(name(el) + ' overlaps the flip card');
-    const msg = document.querySelector('#tMsg'); if (msg.textContent.trim()) { const r = document.createRange(); r.selectNodeContents(msg); const mr = r.getBoundingClientRect(); for (const el of [...pads, ...side]) if (overlap(R(el), mr)) issues.push(name(el) + ' overlaps the message'); }
-    const tap = document.querySelector('#fTap'), tr = R(tap); if (tr.width < 44) issues.push('tap circle too small: ' + Math.round(tr.width));
-    for (const n of document.querySelectorAll('#fCard .fn')) { const r = document.createRange(); r.selectNodeContents(n); const nr = r.getBoundingClientRect(); if (getComputedStyle(n.closest('.fcard')).transform !== 'none' && overlap(nr, tr)) issues.push('number ' + n.textContent + ' touches the tap circle'); if (!inside(nr, cr, 2)) issues.push('number ' + n.textContent + ' spills off the flip card'); }
+    const cards = [...document.querySelectorAll('#flipBox .ncard')], tap = document.querySelector('#fTap'), tr = R(tap);
+    for (const el of [...cards, tap]) { const r = R(el); if (!inside(r, {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push(name(el) + ' off screen'); for (const o of [...pads, ...side]) if (overlap(R(o), r)) issues.push(name(o) + ' overlaps ' + name(el)); }
+    for (let i = 0; i < cards.length; i++) { if (overlap(R(cards[i]), tr)) issues.push('a card touches the tap circle'); for (let j = i + 1; j < cards.length; j++) if (overlap(R(cards[i]), R(cards[j]))) issues.push('cards overlap'); }
+    const msg = document.querySelector('#tMsg'); if (msg.textContent.trim()) { const r = document.createRange(); r.selectNodeContents(msg); const mr = r.getBoundingClientRect(); if (!inside(mr, {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push('message runs off screen'); for (const el of [...pads, ...side, ...cards]) if (overlap(R(el), mr)) issues.push(name(el) + ' overlaps the message'); }
+    if (tr.width < 56) issues.push('tap circle too small: ' + Math.round(tr.width));
+    for (const n of document.querySelectorAll('#flipBox .nbig')) { const fs = parseFloat(getComputedStyle(n).fontSize); if (fs < 22) issues.push('card numbers too small: ' + Math.round(fs) + 'px'); }
   }
   if (mode === 'overlay-who') { const b = document.querySelector('#who .obox'); if (!inside(R(b), {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push('who-tapped box off screen'); }
   if (mode === 'solve' || mode === 'overlay') {

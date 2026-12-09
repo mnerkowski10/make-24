@@ -222,15 +222,11 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
     <span class="ttag" id="tLv"></span>
     <div class="tcards" id="tCards"></div>
     <div class="fbox" id="flipBox" hidden>
-      <div class="fcard" id="fCard">
-        <div class="fback" aria-hidden="true"><b>24</b></div>
-        <div class="ffront">
-          <span class="fn top"></span><span class="fn right"></span><span class="fn bottom"></span><span class="fn left"></span>
-          <span class="fdots tl" aria-hidden="true"></span><span class="fdots br" aria-hidden="true"></span>
-          <button class="ftap" id="fTap" aria-label="Tap to solve" disabled>TAP</button>
-        </div>
-      </div>
-      <div class="fcount" id="fCount" aria-live="assertive"></div>
+      <div class="ncard n"><div class="nin"><div class="nback" aria-hidden="true"></div><div class="nfront"><span class="np t"></span><span class="nbig"></span><span class="np b"></span><span class="nd" aria-hidden="true"></span></div></div></div>
+      <div class="ncard e"><div class="nin"><div class="nback" aria-hidden="true"></div><div class="nfront"><span class="np t"></span><span class="nbig"></span><span class="np b"></span><span class="nd" aria-hidden="true"></span></div></div></div>
+      <div class="ncard s"><div class="nin"><div class="nback" aria-hidden="true"></div><div class="nfront"><span class="np t"></span><span class="nbig"></span><span class="np b"></span><span class="nd" aria-hidden="true"></span></div></div></div>
+      <div class="ncard w"><div class="nin"><div class="nback" aria-hidden="true"></div><div class="nfront"><span class="np t"></span><span class="nbig"></span><span class="np b"></span><span class="nd" aria-hidden="true"></span></div></div></div>
+      <button class="ftap count" id="fTap" aria-label="Tap to solve" disabled>3</button>
     </div>
     <p class="tmsg" id="tMsg" role="status" aria-live="polite"></p>
   </div>
@@ -326,30 +322,29 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 </div>
 
 <style>
-.fbox{position:relative;width:min(calc(100vh - 200px),44vw,380px);aspect-ratio:1;container-type:inline-size;perspective:900px}
-@media (orientation:portrait){.fbox{width:min(76vw,340px,calc(100vh - 330px))}}
-.fcard{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.25,1)}
-.fcard.up{transform:rotateY(180deg)}
-.fback,.ffront{position:absolute;inset:0;border-radius:9cqw;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 2px 0 #d9d2c0,0 22px 34px -16px #000}
-.fback{background:repeating-linear-gradient(45deg,#1d3366 0 7cqw,#152a57 7cqw 14cqw);box-shadow:inset 0 0 0 3.5cqw #fbf7ee,inset 0 0 0 5cqw #e0313f,0 22px 34px -16px #000;display:grid;place-items:center}
-.fback b{width:34cqw;aspect-ratio:1;border-radius:50%;background:#fbf7ee;color:#14213d;display:grid;place-items:center;font:800 13cqw Rubik,sans-serif}
-.ffront{transform:rotateY(180deg);background:var(--card);color:var(--cink)}
-.ffront::before{content:"";position:absolute;inset:3.5cqw;border-radius:6cqw;border:2px solid #e6dcc5}
-.ffront::after{content:"";position:absolute;left:50%;top:50%;width:58cqw;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed #d9ccb0}
-.fn{position:absolute;font:800 19cqw/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;z-index:1}
-.fn.u{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.1em}
-.fn.top{top:7cqw;left:50%;transform:translateX(-50%) rotate(180deg)}
-.fn.bottom{bottom:7cqw;left:50%;transform:translateX(-50%)}
-.fn.left{left:7cqw;top:50%;transform:translateY(-50%) rotate(90deg)}
-.fn.right{right:7cqw;top:50%;transform:translateY(-50%) rotate(-90deg)}
-.fdots{position:absolute;display:flex;gap:1.6cqw}.fdots i{width:3.2cqw;height:3.2cqw;border-radius:50%;background:var(--d)}
-.fdots.tl{top:8cqw;left:8cqw}.fdots.br{bottom:8cqw;right:8cqw;transform:rotate(180deg)}
-.ftap{position:absolute;left:50%;top:50%;z-index:2;width:34cqw;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:#fff;color:var(--red);font:800 6.5cqw Rubik,sans-serif;letter-spacing:.06em;box-shadow:0 0 0 1.2cqw var(--red),0 10px 20px -8px rgba(0,0,0,.55);transition:transform .1s}
+@media (orientation:landscape){.tbl.flipmode{padding-block:14px}.tbl.flipmode .tmsg{max-width:calc(100vw - 2 * (min(170px,28vw) + 30px));font-size:14px}}
+.fbox{position:relative;width:min(calc(100vh - 80px),50vw,480px);aspect-ratio:1;container-type:inline-size}
+@media (orientation:portrait){.fbox{width:min(94vw,440px,calc(100vh - 360px))}}
+.ncard{position:absolute;left:50%;top:50%;width:24cqw;height:33.6cqw;margin:-16.8cqw 0 0 -12cqw;perspective:600px}
+.ncard.n{transform:translateY(-31cqw) rotate(180deg)}.ncard.s{transform:translateY(31cqw)}
+.ncard.e{transform:translateX(31cqw) rotate(-90deg)}.ncard.w{transform:translateX(-31cqw) rotate(90deg)}
+.nin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.25,1)}
+.fbox.up .nin{transform:rotateY(180deg)}
+.ncard.e .nin{transition-delay:.12s}.ncard.s .nin{transition-delay:.24s}.ncard.w .nin{transition-delay:.36s}
+.nback,.nfront{position:absolute;inset:0;border-radius:3cqw;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 2px 0 #d9d2c0,0 10px 16px -8px rgba(0,0,0,.6)}
+.nback{background:repeating-linear-gradient(45deg,#1d3366 0 2cqw,#152a57 2cqw 4cqw);box-shadow:inset 0 0 0 1.2cqw #fbf7ee,inset 0 0 0 1.7cqw #e0313f,0 10px 16px -8px rgba(0,0,0,.6)}
+.nfront{transform:rotateY(180deg);background:var(--card);color:var(--cink)}
+.nbig{position:absolute;inset:0;display:grid;place-items:center;font:800 9.6cqw/1 Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.np{position:absolute;font:700 3.6cqw/1 Rubik,sans-serif;color:var(--red)}.np.t{top:2cqw;left:2.2cqw}.np.b{bottom:2cqw;right:2.2cqw;transform:rotate(180deg)}
+.nd{position:absolute;top:2.3cqw;right:2.2cqw;display:flex;gap:.7cqw}.nd i{width:1.6cqw;height:1.6cqw;border-radius:50%;background:var(--d)}
+.nbig.u,.np.u{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.1em;text-decoration-skip-ink:none}
+.ftap{position:absolute;left:50%;top:50%;z-index:2;width:24cqw;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:#fff;color:var(--red);font:800 5cqw Rubik,sans-serif;letter-spacing:.06em;box-shadow:0 0 0 1.4cqw var(--red),0 10px 22px -8px rgba(0,0,0,.6);transition:transform .1s}
 .ftap:active{transform:translate(-50%,-50%) scale(.94)}
-.ftap:disabled{cursor:default;color:#bbb;box-shadow:0 0 0 1.2cqw #ddd}
-.fcount{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:800 42cqw/1 Rubik,sans-serif;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.6)}
-.fcount span{animation:cnt .9s ease both}
-@keyframes cnt{from{transform:scale(1.7);opacity:0}25%{opacity:1}to{transform:scale(.9);opacity:.15}}
+.ftap.count{font-size:12cqw;letter-spacing:0;color:#14213d;box-shadow:0 0 0 1.4cqw #c9d2e8,0 10px 22px -8px rgba(0,0,0,.6)}
+.ftap.count span{display:inline-block;animation:cnt .9s ease both}
+@keyframes cnt{from{transform:scale(1.5);opacity:.5}20%{opacity:1}to{transform:scale(.92)}}
+.pad.quiet{max-width:min(170px,28vw);min-width:0;min-height:44px;padding:6px 12px 6px 14px;border-radius:12px;background:rgba(5,12,30,.5);box-shadow:inset 4px 0 0 var(--c);gap:0}
+.pad.quiet b{font-size:15px;text-shadow:none}.pad.quiet small{font-size:12px;font-weight:600;color:#c6cfe4}
 .whoList{display:grid;gap:10px}
 .whoList button{min-height:56px;border:0;border-radius:14px;background:var(--c);color:#fff;font:800 20px Rubik,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 </style>
@@ -656,18 +651,19 @@ function tableDeal(){
   clearFlip();const lv=pickLevel(),flip=setup.style==='flip'&&players.length>1;
   curLv=lv;T={nums:deal(lv),lv,start:Date.now(),locked:new Set(),busy:false,revealed:false,ended:false,timer:null,flip,ready:!flip,cd:[]};
   $('#tLv').innerHTML=dotsHTML(lv).replace('cdots','ldots')+' '+LVNAME[lv]+' deal';
-  $('#tCards').hidden=flip;$('#flipBox').hidden=!flip;$('#tLv').hidden=flip;
+  $('#tCards').hidden=flip;$('#flipBox').hidden=!flip;$('#tLv').hidden=flip;$('#table').classList.toggle('flipmode',flip);
   if(!flip){tMsg('First to tap their corner solves it.');renderTable(true);return}
   renderTable(true);tMsg('Get ready…');
-  $('#fCard').classList.remove('up');$('#fTap').disabled=true;
-  const cnt=n=>{$('#fCount').innerHTML=n?`<span>${n}</span>`:''};
+  $('#flipBox').classList.remove('up');const tap=$('#fTap');tap.disabled=true;tap.classList.add('count');
+  const cnt=n=>{tap.innerHTML=`<span>${n}</span>`};
   [3,2,1].forEach((n,k)=>T.cd.push(setTimeout(()=>cnt(n),k*1000)));
-  T.cd.push(setTimeout(()=>{cnt(0);$('#fCard').classList.add('up');T.ready=true;T.start=Date.now();$('#fTap').disabled=false;tMsg('Slap the white circle when you’ve got it.')},3000));
+  T.cd.push(setTimeout(()=>{tap.classList.remove('count');tap.textContent='TAP';$('#flipBox').classList.add('up');T.ready=true;T.start=Date.now();tap.disabled=false;tMsg('Slap the white circle when you’ve got it.')},3000));
 }
 function renderFlip(){
-  const sides=['bottom','left','top','right'];
-  T.nums.forEach((n,i)=>{const el=$('#fCard .fn.'+sides[i]),t=String(n);el.textContent=t;el.classList.toggle('u',confusable(t))});
-  const [c,k]=DOTS[T.lv];$$('#fCard .fdots').forEach(d=>{d.style.setProperty('--d',c);d.innerHTML='<i></i>'.repeat(k)});
+  const sides=['s','w','n','e'],[c,k]=DOTS[T.lv];
+  T.nums.forEach((n,i)=>{const t=String(n),cd=$('#flipBox .ncard.'+sides[i]);
+    cd.querySelectorAll('.nbig,.np').forEach(el=>{el.textContent=t;el.classList.toggle('u',confusable(t))});
+    const d=cd.querySelector('.nd');d.style.setProperty('--d',c);d.innerHTML='<i></i>'.repeat(k)});
   $('#fTap').setAttribute('aria-label','Tap to solve. Cards: '+T.nums.join(', '));
 }
 $('#fTap').onclick=()=>{
@@ -689,7 +685,7 @@ function renderTable(anim){
   $$('#table .pad').forEach(p=>p.remove());
   players.forEach((p,i)=>{
     const s=stat(p),b=document.createElement('button');
-    b.className='pad '+corners[i]+(T.locked.has(i)||T.revealed?' locked':'');b.style.setProperty('--c',p.color);b.dataset.pi=i;
+    b.className='pad '+corners[i]+(T.flip?' quiet':'')+(T.locked.has(i)||T.revealed?' locked':'');b.style.setProperty('--c',p.color);b.dataset.pi=i;
     b.setAttribute('aria-label',p.name+', '+p.score+' points this game, streak '+s.cur+(T.locked.has(i)?', out this round':''));
     const nm=document.createElement('b');nm.textContent=p.name;
     const sm=document.createElement('small');sm.textContent=p.score+(G.target?'/'+G.target:'')+' pts · streak '+s.cur+(T.locked.has(i)?' · out':'');

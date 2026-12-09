@@ -385,18 +385,19 @@ def test_flip_countdown_then_reveal(open_game):
     pg.clock.install()
     start_flip(pg, ["Ann", "Ben", "Cat"])
     assert pg.is_visible("#flipBox") and pg.is_hidden("#tCards")
-    assert pg.is_disabled("#fTap") and "up" not in pg.get_attribute("#fCard", "class")
-    assert pg.inner_text("#fCount") == "3"
-    pg.clock.run_for(1000); assert pg.inner_text("#fCount") == "2"
-    pg.clock.run_for(1000); assert pg.inner_text("#fCount") == "1"
+    assert pg.is_disabled("#fTap") and "up" not in pg.get_attribute("#flipBox", "class")
+    assert pg.inner_text("#fTap") == "3"
+    pg.clock.run_for(1000); assert pg.inner_text("#fTap") == "2"
+    pg.clock.run_for(1000); assert pg.inner_text("#fTap") == "1"
     pg.click("#tSolve")                                   # no peeking before the flip
     assert "= 24" not in pg.inner_text("#tMsg")
     pg.clock.run_for(1000)
-    assert "up" in pg.get_attribute("#fCard", "class") and pg.is_enabled("#fTap")
-    assert pg.inner_text("#fCount") == ""
+    assert "up" in pg.get_attribute("#flipBox", "class") and pg.is_enabled("#fTap")
+    assert pg.inner_text("#fTap") == "TAP"
     nums = pg.evaluate("__m24.table().nums.map(String)")
-    shown = [pg.inner_text(f"#fCard .fn.{s}") for s in ["bottom", "left", "top", "right"]]
+    shown = [pg.inner_text(f"#flipBox .ncard.{s} .nbig") for s in ["s", "w", "n", "e"]]
     assert shown == nums
+    assert all("quiet" in c for c in pg.eval_on_selector_all(".pad", "e => e.map(x => x.className)"))
     assert pg.evaluate("__m24.table().ready") is True
 
 
@@ -416,7 +417,7 @@ def test_flip_tap_who_solve_and_next_countdown(open_game):
     pg.clock.run_for(2000)
     assert pg.is_hidden("#solve")
     assert "1 pts" in pg.locator(".pad", has_text="Cat").inner_text()
-    assert pg.inner_text("#fCount") == "3" and pg.is_disabled("#fTap")                 # next hand counts down again
+    assert pg.inner_text("#fTap") == "3" and pg.is_disabled("#fTap")                   # next hand counts down again
 
 
 def test_flip_lockout_skips_picker_for_last_player(open_game):
