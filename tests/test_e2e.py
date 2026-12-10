@@ -554,3 +554,22 @@ def test_flip_solve_cards_stay_in_one_row(open_game, who):
     for sel in ["#vCards", "#solve .ops", "#vGive"]:
         b = pg.locator(sel).bounding_box()
         assert b["x"] >= 0 and b["y"] >= 0 and b["x"] + b["width"] <= 844 and b["y"] + b["height"] <= 390, sel
+
+
+def test_selected_card_stays_in_place_and_turns_red(open_game):
+    """Mark: tapping a card shouldn't lift it; it just gets a red outline."""
+    pg = open_game()
+    hclick(pg, '#count button[data-n="2"]')
+    before = pg.locator('#count button[data-n="2"]').bounding_box()
+    hclick(pg, '#count button[data-n="1"]'); hclick(pg, '#count button[data-n="2"]')
+    assert pg.locator('#count button[data-n="2"]').bounding_box()["y"] == before["y"]
+    setup_players(pg, ["Mark"])
+    pg.wait_for_timeout(700)                       # let the deal animation finish
+    card = pg.locator("#sCards button.card").first
+    y0 = card.bounding_box()["y"]
+    card.click()
+    pg.wait_for_timeout(300)
+    assert card.get_attribute("aria-pressed") == "true"
+    assert card.bounding_box()["y"] == y0
+    assert pg.evaluate("getComputedStyle(document.querySelector('#sCards .card[aria-pressed=true]')).transform") == "none"
+    assert "224, 49, 63" in pg.evaluate("getComputedStyle(document.querySelector('#sCards .card[aria-pressed=true]')).boxShadow")
