@@ -44,7 +44,7 @@ def test_daily_play_posts_time_and_ranks_everyone(open_game):
     k = today(pg)
     fb.put(f"daily/{k}/times/zAnn", {"name": "Ann", "color": "#2f9e44", "ms": 61000, "solved": True, "at": 1})
     fb.put(f"daily/{k}/times/zBen", {"name": "Ben", "color": "#1c7ed6", "ms": 30000, "solved": False, "at": 2})
-    assert "#" in pg.inner_text("#dailySub")
+    assert pg.inner_text("#dailySub") == "Today’s hand"
     pg.click("#dailyBtn")
     wait_panel(pg, "one try")
     pg.fill("#dmN", "")
@@ -84,7 +84,7 @@ def test_daily_clock_keeps_running_if_you_leave(open_game):
     start = pg.evaluate("JSON.parse(localStorage.make24daily)")[today(pg)]["start"]
     pg.wait_for_timeout(300)
     pg.click("#solo [data-home]")
-    assert "Clock is running" in pg.inner_text("#dailySub")
+    assert "Clock running" in pg.inner_text("#dailySub")
     pg.click("#dailyBtn")
     assert pg.inner_text("#dGo") == "Keep going"
     pg.click("#dGo")
@@ -151,7 +151,7 @@ def test_take_turns_challenge_two_players(open_game):
     a = open_game(fb=fb)
     cid = make_chal(a, "turns", 5)
     d = fb.data(f"challenges/{cid}")
-    assert d["mode"] == "turns" and d["n"] == 5 and len(d["hands"]) == 5 and len(d["players"]) == 1
+    assert d["mode"] == "turns" and d["n"] == 5 and d["bestOf"] == 5 and len(d["hands"]) == 5 and len(d["players"]) == 1
     wait_panel(a, "not started")
     assert a.is_visible("#cInvite") and a.is_visible("#cPlay")
 
@@ -194,7 +194,7 @@ def test_live_race_two_phones(open_game):
     a.click("#cStart")
 
     def ready(pg, r):
-        pg.wait_for_function("r => __m24.race() && __m24.race().round === r && __m24.E.els && !__m24.E.done && document.querySelector('#soloWho').innerText === `Hand ${r + 1} of 5`", arg=r, timeout=10000)
+        pg.wait_for_function("r => __m24.race() && __m24.race().round === r && __m24.E.els && !__m24.E.done && document.querySelector('#soloWho').innerText === `Hand ${r + 1} · best of 5`", arg=r, timeout=10000)
 
     def score(uid_pg):
         return fb.data(f"challenges/{cid}")["scores"].get(uid_pg.evaluate("__m24.FB.uid()"), 0)
@@ -220,10 +220,15 @@ def test_live_race_two_phones(open_game):
     a.click("#oGive"); b.click("#oGive")
     a.wait_for_function("document.querySelector('#sMsg').innerText.includes('Nobody got it')", timeout=8000)
     assert fb.data(f"challenges/{cid}")["wins"]["r2"] == "none"
-    # rounds 4-5: Mark
-    for r in (3, 4):
+    # then Mark solves until someone has 3 (best of 5)
+    r = 3
+    while fb.data(f"challenges/{cid}")["status"] != "done":
         ready(a, r)
         solve_hand(a, "#solo")
+        a.wait_for_function("r => __m24.race() === null || __m24.race().round > r", arg=r, timeout=8000)
+        r += 1
+    d = fb.data(f"challenges/{cid}")
+    assert max(d["scores"].values()) == 3 and d["n"] == 10 and d["bestOf"] == 5
     for pg in (a, b):
         wait_panel(pg, "wins the race", timeout=10000)
     shot(b, "race-done-390x844")
@@ -286,3 +291,21 @@ def test_online_screens_layout(open_game, w, h):
     wait_panel(pg, "Waiting for at least one friend")
     check(pg, "overlay", f"online-lobby-{_tag(w, h)}")
     assert pg.errors == []
+
+
+@pytest.mark.parametrize("w,h", [(360, 740), (360, 780), (390, 844), (430, 932)])
+def test_online_panels_fit_without_scrolling(open_game, w, h):
+    fb = FakeFB()
+    pg = open_game(w, h, fb=fb)
+    k = today(pg)
+    for i in range(6):
+        fb.put(f"daily/{k}/times/z{i}", {"name": f"Player {i}", "color": "#2f9e44", "ms": 30000 + i * 1000, "solved": True, "at": i})
+    fits = "(() => { const b = document.querySelector('#olo .obox'); return b.scrollHeight - b.clientHeight; })()"
+    out = {}
+    pg.click("#dailyBtn"); out["daily intro"] = pg.evaluate(fits)
+    name_me(pg, "dm", "Mark"); pg.click("#dGo"); solve_hand(pg, "#solo")
+    wait_panel(pg, "Player 5"); out["daily board (7 players)"] = pg.evaluate(fits)
+    pg.click("[data-olclose]"); pg.click("#chalBtn"); out["challenge list"] = pg.evaluate(fits)
+    pg.click("#cNew"); out["new challenge"] = pg.evaluate(fits)
+    pg.click("#ncGo"); wait_panel(pg, "Waiting for at least one friend"); out["lobby"] = pg.evaluate(fits)
+    assert all(v <= 1 for v in out.values()), out

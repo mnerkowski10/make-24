@@ -188,9 +188,10 @@ def test_table_solve_button_reveals(open_game):
     assert pg.evaluate("__m24.game().rounds.map(r => r.result)") == ["revealed"]
 
 
-def test_first_to_target_wins_and_rematch(open_game):
+def test_best_of_five_first_to_three_wins_and_rematch(open_game):
     pg = open_game(844, 390)
-    hclick(pg, '#count button[data-n="2"]'); hclick(pg, '#tgt button[data-t="3"]')
+    hclick(pg, '#count button[data-n="2"]'); hclick(pg, '#tgt button[data-t="5"]')
+    assert "first to 3" in pg.inner_text("#tgtNote")
     setup_players(pg, ["Ann", "Ben"])
     assert "0/3 pts" in pg.locator(".pad", has_text="Ann").inner_text()
     for k, who in enumerate(["Ann", "Ben", "Ann", "Ann"]):

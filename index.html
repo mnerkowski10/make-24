@@ -120,7 +120,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
   <button class="ribbon" id="ribbon" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg><span></span></button>
   <div class="online" id="online">
     <button class="otile" id="dailyBtn"><span class="oic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><em id="dailyStreak" hidden></em></span><span><b>Daily 24</b><small id="dailySub">Today’s hand</small></span></button>
-    <button class="otile" id="chalBtn"><span class="oic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z"/></svg></span><span><b>Challenge</b><small id="chalSub">Play with friends</small></span></button>
+    <button class="otile" id="chalBtn"><span class="oic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z"/></svg></span><span><b>Challenge</b><small id="chalSub">With friends</small></span></button>
   </div>
   <button class="salert" id="syncAlert" hidden><i></i><span>Scores aren’t saving to Google Sheets</span><b>Fix</b></button>
   <div>
@@ -154,15 +154,15 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
         <button data-s="corner">Corner buzz<small>Tap your own corner</small></button><button data-s="flip">Flip &amp; tap<small>3-2-1, slap the circle</small></button>
       </div>
       <p class="note" id="styNote"></p>
-      <h2 style="margin-top:6px">First to</h2>
-      <div class="seg five" id="tgt" role="group" aria-label="Points to win">
+      <h2 style="margin-top:6px">Best of</h2>
+      <div class="seg five" id="tgt" role="group" aria-label="Best of">
         <button data-t="0" aria-label="No limit">∞</button><button data-t="3">3</button><button data-t="5">5</button><button data-t="7">7</button><button data-t="9">9</button>
       </div>
       <p class="note" id="tgtNote"></p>
     </div>
     <div class="opt">
-      <h2>Deal</h2>
-      <div class="seg" id="lvl" role="group" aria-label="Deal level">
+      <h2>Difficulty</h2>
+      <div class="seg" id="lvl" role="group" aria-label="Difficulty">
         <button data-l="mixed">Mixed</button><button data-l="easy" aria-label="Easy"><i class="dt" style="--d:#2f9e44"></i></button><button data-l="medium" aria-label="Medium"><i class="dt" style="--d:#e8930c"></i><i class="dt" style="--d:#e8930c"></i></button><button data-l="hard" aria-label="Hard"><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i></button>
       </div>
       <p class="note" id="lvlNote"></p>
@@ -191,7 +191,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 
 /* online: home tiles, panel, daily board, challenges */
 .online{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.otile{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 10px;border-radius:16px;border:0;background:rgba(5,14,36,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);text-align:left;color:var(--ink);min-width:0}
+.otile{display:flex;align-items:center;gap:clamp(7px,2.4vw,10px);min-height:60px;padding:8px clamp(8px,2.6vw,12px);border-radius:16px;border:0;background:rgba(5,14,36,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);text-align:left;color:var(--ink);min-width:0}
 .otile>span:last-child{min-width:0;display:grid;gap:1px}
 .otile b{font:700 15px/1.15 Rubik,sans-serif}
 .otile small{font:500 12px/1.25 Inter,sans-serif;color:#b9c4de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -237,6 +237,41 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 .rchip{display:inline-flex;align-items:center;gap:6px;color:#c6cfe4}.rchip i{width:8px;height:8px;border-radius:50%;background:var(--c)}.rchip b{color:#fff}.rchip.me b{color:#ffd27a}
 .cdown{grid-column:1/-1;grid-row:1/-1;display:grid;place-items:center;min-height:180px;font:800 110px/1 Rubik,sans-serif;color:#fff;animation:pop .7s ease both}
 @keyframes pop{from{transform:scale(1.5);opacity:0}30%{transform:scale(1);opacity:1}}
+
+/* phones held upright: the home screen is exactly one screen tall, nothing to scroll */
+@media (orientation:portrait){
+  .home{height:100vh;height:100svh;min-height:0;overflow:clip}
+  .home .step{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin:-8px -6px;padding:8px 6px}
+  .home .step[data-step="1"]:not([hidden]){display:flex;flex-direction:column}
+  .pick{flex:1;min-height:0;max-height:640px;grid-template-rows:repeat(2,minmax(0,1fr))}
+  .pick button{aspect-ratio:auto;min-height:0;container-type:size}
+  .pick button b{font-size:clamp(34px,min(16vw,44cqh),72px)}
+  .pick button small{font-size:clamp(12px,9cqh,14px)}
+}
+@media (orientation:portrait) and (max-height:820px){
+  .home{gap:10px}
+  .hhead{padding-top:2px}
+  .step{gap:10px}
+  .step h1{font-size:26px}
+  .otile{min-height:52px}
+  .seg.two button{min-height:62px}
+  .opt{padding:10px 12px;gap:6px}
+  .prow{padding:8px 10px}
+  .hnav .go,.hnav .btn{min-height:52px}
+  .hnav{padding-top:6px}
+  .pl{gap:8px}
+}
+@media (orientation:portrait) and (max-height:700px){
+  .step h1{font-size:23px}
+  #styNote,#tgtNote,#lvlNote,#modeNote{display:none}
+  .ribbon{min-height:40px;padding:4px 12px}
+  #nameNote:not(.err){display:none}
+  .pl{gap:6px}
+  .prow{padding:6px 10px;gap:6px 10px}
+  .prow input{min-height:40px}
+  .pchip{width:40px;height:40px;font-size:15px}
+}
+@media (orientation:portrait) and (max-height:660px){.home{gap:8px}.step h1{font-size:21px}}
 @keyframes deal{from{opacity:0;transform:translateY(-24px) rotate(-6deg)}}
 @keyframes pop{50%{transform:scale(1.12)}}
 .ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -710,8 +745,8 @@ function renderSetup(){
   $$('#sty button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===(setup.style||'corner')));
   $('#styNote').textContent=setup.style==='flip'?'Each player gets their own row of cards. After the 3-2-1 flip, slap the white circle first.':'Cards are dealt face up in the middle. Tap your own corner first to solve.';
   $$('#tgt button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===(setup.target||0)));
-  $('#tgtNote').textContent=setup.target?'First to '+setup.target+' points wins the game.':'Play as many hands as you like, and the scoreboard keeps count.';
-  $('#lvlNote').textContent={mixed:'Each deal is a random level.',easy:'Numbers 1–9 with lots of ways to 24.',medium:'Numbers 1–13.',hard:'Numbers 1–13 with only a few ways to 24.'}[setup.level];
+  $('#tgtNote').textContent=setup.target?'Best of '+setup.target+': first to '+(Math.floor(setup.target/2)+1)+' points wins.':'Play as many hands as you like, and the scoreboard keeps count.';
+  $('#lvlNote').textContent={mixed:'Each hand is a random level.',easy:'Numbers 1–9 with lots of ways to 24.',medium:'Numbers 1–13.',hard:'Numbers 1–13 with only a few ways to 24.'}[setup.level];
   const used=setup.players.slice(0,setup.n).map(p=>p.color);
   $('#plist').innerHTML=setup.players.slice(0,setup.n).map((p,i)=>`
     <div class="prow" style="--c:${p.color}">
@@ -797,7 +832,7 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- table mode ---------- */
 let T=null,G=null;
-function startTable(){players.forEach(p=>{p.score=0;p.won=0;p.lost=0});G={target:setup.target||0,rounds:[],over:false};show('table');tableDeal()}
+function startTable(){players.forEach(p=>{p.score=0;p.won=0;p.lost=0});G={bestOf:setup.target||0,target:setup.target?Math.floor(setup.target/2)+1:0,rounds:[],over:false};show('table');tableDeal()}
 function endRound(result,who){if(T.ended)return;T.ended=true;G.rounds.push({n:G.rounds.length+1,cards:T.nums.join(' '),result,who:who?who.name:'',color:who?who.color:''})}
 const ranked=()=>players.map((p,i)=>({p,i})).sort((a,b)=>b.p.score-a.p.score||a.p.lost-b.p.lost||a.i-b.i);
 function standHTML(){
@@ -808,7 +843,7 @@ function standHTML(){
 }
 function openScores(){
   const lead=ranked()[0];
-  $('#scSub').textContent=(G.target?'First to '+G.target+' wins':'No limit')+' · '+G.rounds.length+' hand'+(G.rounds.length===1?'':'s')+' played'+(G.rounds.length&&lead.p.score>0&&ranked().filter(x=>x.p.score===lead.p.score).length===1?' · '+lead.p.name+' leads':'');
+  $('#scSub').textContent=(G.target?'Best of '+G.bestOf:'No limit')+' · '+G.rounds.length+' hand'+(G.rounds.length===1?'':'s')+' played'+(G.rounds.length&&lead.p.score>0&&ranked().filter(x=>x.p.score===lead.p.score).length===1?' · '+lead.p.name+' leads':'');
   $('#scStand').innerHTML=standHTML();
   $('#scRounds').innerHTML=G.rounds.length?G.rounds.slice().reverse().map(r=>`<li><span class="rn">#${r.n}</span><span class="cd">${esc(r.cards)}</span><span>${r.result==='solved'?`<span class="dot" style="background:${r.color}"></span><b>${esc(r.who)}</b> solved it`:r.result==='nobody'?'Nobody got it':'Answer shown'}</span></li>`).join(''):'<li>No hands finished yet.</li>';
   $('#scores').hidden=false;$('#scores .obody').scrollTop=0;$('#scores .obox').scrollTop=0;$('#scClose').focus({preventScroll:true});
@@ -817,9 +852,9 @@ $('#tScores').onclick=()=>{if(!T.busy)openScores()};
 $('#scClose').onclick=()=>{$('#scores').hidden=true};
 function showWinner(p){
   G.over=true;const s=stat(p);s.matches=(+s.matches||0)+1;
-  pendingLog.push([now(),'Table','','',s.name,'match win','','First to '+G.target]);persist();
+  pendingLog.push([now(),'Table','','',s.name,'match win','','Best of '+G.bestOf]);persist();
   $('#winner').style.setProperty('--c',p.color);$('#wnT').textContent=p.name+' wins!';
-  $('#wnSub').textContent='First to '+G.target+' · '+G.rounds.length+' hands';
+  $('#wnSub').textContent='Best of '+G.bestOf+' · '+G.rounds.length+' hands';
   $('#wnStand').innerHTML=standHTML();$('#winner').hidden=false;$('#winner .obox').scrollTop=0;$('#wnAgain').focus({preventScroll:true});
 }
 $('#wnAgain').onclick=()=>{$('#winner').hidden=true;startTable()};
@@ -1012,9 +1047,9 @@ const saveD=()=>lsSet('make24daily',D);
 function dailyStreak(){let n=0;const d=new Date();if(!(D[dayKey(d)]||{}).solved)d.setDate(d.getDate()-1);while((D[dayKey(d)]||{}).solved){n++;d.setDate(d.getDate()-1)}return n}
 function renderOnline(){
   const k=dayKey(),r=D[k],s=dailyStreak();
-  $('#dailySub').textContent=r&&r.done?(r.solved?'Solved · '+fmtT(r.ms):'Gave up today'):r&&r.start?'Clock is running':'#'+dayNum(k)+' · today’s hand';
+  $('#dailySub').textContent=r&&r.done?(r.solved?'Solved '+fmtT(r.ms):'Gave up'):r&&r.start?'Clock running':'Today’s hand';
   $('#dailyStreak').hidden=!s;$('#dailyStreak').textContent=s;
-  const live=CHS.length;$('#chalSub').textContent=live?live+' challenge'+(live>1?'s':''):'Play with friends';
+  const live=CHS.length;$('#chalSub').textContent=live?live+' active':'With friends';
 }
 $('#dailyBtn').onclick=()=>{const k=dayKey(),r=D[k];if(r&&r.done)dailyBoard(k);else dailyIntro(k)};
 function dailyIntro(k){
@@ -1083,20 +1118,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b
 function newChal(){
   olOpen('cnew','New challenge','Up to 4 players',
     `${meFields('nc')}<h3 class="olh">How to play</h3><div class="seg two" id="ncMode" role="group" aria-label="Challenge type"><button data-m="live" aria-pressed="true">Live race<small>All at once</small></button><button data-m="turns" aria-pressed="false">Take turns<small>Anytime today</small></button></div>
-     <h3 class="olh">Hands</h3><div class="seg" id="ncN" role="group" aria-label="Number of hands"><button data-v="5" aria-pressed="true">5</button><button data-v="7" aria-pressed="false">7</button><button data-v="10" aria-pressed="false">10</button><button data-v="15" aria-pressed="false">15</button></div>
-     <h3 class="olh">Deal</h3><div class="seg" id="ncLv" role="group" aria-label="Deal level"><button data-l="mixed" aria-pressed="true">Mixed</button><button data-l="easy" aria-label="Easy" aria-pressed="false"><i class="dt" style="--d:#2f9e44"></i></button><button data-l="medium" aria-label="Medium" aria-pressed="false"><i class="dt" style="--d:#e8930c"></i><i class="dt" style="--d:#e8930c"></i></button><button data-l="hard" aria-label="Hard" aria-pressed="false"><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i></button></div>`,
+     <h3 class="olh">Best of</h3><div class="seg" id="ncN" role="group" aria-label="Best of"><button data-v="3" aria-pressed="false">3</button><button data-v="5" aria-pressed="true">5</button><button data-v="7" aria-pressed="false">7</button><button data-v="9" aria-pressed="false">9</button></div>
+     <h3 class="olh">Difficulty</h3><div class="seg" id="ncLv" role="group" aria-label="Difficulty"><button data-l="mixed" aria-pressed="true">Mixed</button><button data-l="easy" aria-label="Easy" aria-pressed="false"><i class="dt" style="--d:#2f9e44"></i></button><button data-l="medium" aria-label="Medium" aria-pressed="false"><i class="dt" style="--d:#e8930c"></i><i class="dt" style="--d:#e8930c"></i></button><button data-l="hard" aria-label="Hard" aria-pressed="false"><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i></button></div>`,
     `<button class="btn main" id="ncGo">Create &amp; invite</button>`);
   ['#ncMode','#ncN','#ncLv'].forEach(s=>$(s).onclick=e=>{const b=e.target.closest('button');if(b)$(s).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $('#ncGo').onclick=createChal;
 }
 async function createChal(){
   const m=meRead('nc');if(!m)return;
-  const pick=s=>$(s+' [aria-pressed="true"]').dataset,mode=pick('#ncMode').m,n=+pick('#ncN').v,lv=pick('#ncLv').l;
+  const pick=s=>$(s+' [aria-pressed="true"]').dataset,mode=pick('#ncMode').m,bestOf=+pick('#ncN').v,lv=pick('#ncLv').l,n=mode==='live'?bestOf*2:bestOf;   // a race keeps spare hands for rounds nobody wins
   const btn=$('#ncGo');busy(btn,true,'Creating…');
   try{
     await FB.token();const uid=FB.uid(),id=rid(),hands=[],lvs=[];
     for(let i=0;i<n;i++){const l=lv==='mixed'?['easy','medium','hard'][i%3]:lv;lvs.push(l);hands.push(deal(l).join(','))}
-    await FB.create('/challenges',id,{host:uid,hostName:m.name,mode,n,hands,lvs,players:{[uid]:{name:m.name,color:m.color,at:Date.now()}},
+    await FB.create('/challenges',id,{host:uid,hostName:m.name,mode,n,bestOf,hands,lvs,players:{[uid]:{name:m.name,color:m.color,at:Date.now()}},
       status:mode==='live'?'lobby':'open',round:0,wins:{},scores:{},pass:{},created:Date.now()});
     remember(id,mode,m.name);await openChal(id);
     shareChal();
@@ -1104,7 +1139,7 @@ async function createChal(){
 }
 function remember(id,mode,host){CHS=[{id,mode,host,at:Date.now()},...CHS.filter(c=>c.id!==id)];saveCHS()}
 let CC=null;   // the challenge being viewed: {id,d,ut,res}
-function shareChal(){if(!CC||!CC.d)return;const d=CC.d;shareText(`${d.hostName} challenged you to Make 24 (${MODE[d.mode]}, ${d.n} hands). Tap to join:`,chLink(CC.id))}
+function shareChal(){if(!CC||!CC.d)return;const d=CC.d;shareText(`${d.hostName} challenged you to Make 24 (${MODE[d.mode]}, best of ${d.bestOf||d.n}). Tap to join:`,chLink(CC.id))}
 async function openChal(id){
   CC={id};olOpen('chal','Challenge','',`<p class="olp wait">Loading…</p>`,'');
   await chRefresh();
@@ -1132,7 +1167,7 @@ function renderChal(){
   const d=CC.d,uid=FB.uid(),inIt=!!(uid&&d.players[uid]),ps=playersOf(d),full=ps.length>=4,open=d.status==='lobby'||d.status==='open';
   if(!inIt&&open&&!full&&$('#jcN'))return;   // don't wipe a name being typed
   $('#olT').textContent=MODE[d.mode]||'Challenge';
-  $('#olS').hidden=false;$('#olS').textContent=`${d.hostName}’s challenge · ${d.n} hands`;
+  $('#olS').hidden=false;$('#olS').textContent=`${d.hostName}’s challenge · best of ${d.bestOf||d.n}`;
   let body='',btns='';
   if(!inIt){
     if(!open)body=`<p class="olp">This race has already started.</p>`;
@@ -1226,11 +1261,11 @@ function raceDoc(d,ut){
 }
 function countdown(r){
   const L=LR;if(!L)return;OL=null;E.els=null;
-  $('#soloWho span').textContent=`Hand ${r+1} of ${L.d.n}`;$('#soloWho').style.setProperty('--c',(me||meNow()).color);
+  $('#soloWho span').textContent=`Hand ${r+1} · best of ${L.d.bestOf||L.d.n}`;$('#soloWho').style.setProperty('--c',(me||meNow()).color);
   $('#oGive').disabled=true;$('#sMsg').textContent='';$('#sMsg').className='msg';$('#sTime').textContent='0:00';
   [3,2,1].forEach((n,k)=>L.t.push(setTimeout(()=>{if(LR===L)$('#sCards').innerHTML=`<div class="cdown" aria-live="assertive">${n}</div>`},k*700)));
   L.t.push(setTimeout(()=>{if(LR!==L||L.round!==r)return;
-    playOnline({title:`Hand ${r+1} of ${L.d.n}`,nums:handOf(L.d,r),lv:(L.d.lvs||[])[r],start:Date.now(),give:'Pass',reveal:false,bar:raceBar(L.d),
+    playOnline({title:`Hand ${r+1} · best of ${L.d.bestOf||L.d.n}`,nums:handOf(L.d,r),lv:(L.d.lvs||[])[r],start:Date.now(),give:'Pass',reveal:false,bar:raceBar(L.d),
       onEnd:(solved)=>solved?claim(r):pass(r)});
   },2100));
 }
@@ -1240,8 +1275,8 @@ async function claim(r){
     for(let t=0;t<6&&LR===L;t++){
       const d=L.d,uid=FB.uid();
       if(d.round!==r||(d.wins||{})['r'+r])break;
-      const last=r+1>=d.n;
-      try{const res=await FB.patch('/challenges/'+L.id,{wins:{['r'+r]:uid},scores:{[uid]:((d.scores||{})[uid]||0)+1},round:r+1,status:last?'done':'live'},[fp('wins','r'+r),fp('scores',uid),'round','status'],L.ut);
+      const sc=((d.scores||{})[uid]||0)+1,last=r+1>=d.n||sc>=Math.floor((d.bestOf||d.n)/2)+1;
+      try{const res=await FB.patch('/challenges/'+L.id,{wins:{['r'+r]:uid},scores:{[uid]:sc},round:r+1,status:last?'done':'live'},[fp('wins','r'+r),fp('scores',uid),'round','status'],L.ut);
         L.busy=false;raceDoc(res.data,res.ut);return}
       catch(e){if(!conflict(e)){E.say('Connection problem. Trying again…','no');await new Promise(z=>setTimeout(z,600))}
         const g=await FB.get('/challenges/'+L.id).catch(()=>null);if(g){L.d=g.data;L.ut=g.ut}}

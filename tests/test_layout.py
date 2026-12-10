@@ -219,3 +219,33 @@ def test_scoreboard_and_winner(open_game, w, h):
     pg.evaluate("() => { const ps = __m24.players(); ps[0].score = 9; }")
     pg.evaluate("__m24.win(__m24.players()[0])")
     check(pg, "overlay", f"winner-{_tag(w, h)}")
+
+
+FIT_JS = """
+() => {
+  const out = [], H = innerHeight;
+  if (document.documentElement.scrollHeight > H + 1) out.push('page scrolls: ' + document.documentElement.scrollHeight + 'px tall');
+  for (const s of document.querySelectorAll('#home .step:not([hidden])')) if (s.scrollHeight > s.clientHeight + 1) out.push('step ' + s.dataset.step + ' needs scrolling (' + (s.scrollHeight - s.clientHeight) + 'px)');
+  for (const el of document.querySelectorAll('.otile b, .otile small')) if (el.offsetParent && el.scrollWidth > el.clientWidth + 1) out.push('tile text cut off: ' + el.textContent);
+  const nav = document.querySelector('.hnav').getBoundingClientRect(); if (nav.bottom > H + 1) out.push('buttons below the screen');
+  return out;
+}
+"""
+UPRIGHT = [(360, 640), (375, 667), (360, 740), (360, 780), (390, 844), (412, 915), (430, 932), (768, 1024)]
+
+
+@pytest.mark.parametrize("w,h", UPRIGHT)
+def test_home_fits_on_one_screen(open_game, w, h):
+    """Mark: 'The user should never have to scroll down.' Every setup step, 1 to 4 players, with the leader ribbon showing."""
+    pg = open_game(w, h, storage={"make24players": {"a": {"name": "Test1", "color": "#e0313f", "solved": 33, "missed": 1, "cur": 2, "best": 5, "fast": "", "total": 0, "last": ""}}})
+    assert pg.is_visible("#ribbon")
+    problems = []
+    for n in (1, 2, 3, 4):
+        hclick(pg, f'#count button[data-n="{n}"]')
+        for step in (1, 2, 3):
+            goto_step(pg, step)
+            problems += [f"{n} players, step {step}: {p}" for p in pg.evaluate(FIT_JS)]
+    shot(pg, f"fit-step3-4p-{_tag(w, h)}")
+    goto_step(pg, 2); shot(pg, f"fit-step2-4p-{_tag(w, h)}")
+    goto_step(pg, 1); shot(pg, f"fit-step1-{_tag(w, h)}")
+    assert not problems, problems
