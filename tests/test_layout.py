@@ -6,7 +6,7 @@ Saves a screenshot of every case to tests/screenshots/ for a human look.
 """
 import pytest
 
-from conftest import setup_players, shot
+from conftest import setup_players, hclick, hfill, goto_step, shot
 
 SIZES = [
     (360, 640), (375, 667), (390, 844), (412, 915), (430, 932),          # phones, upright
@@ -78,15 +78,20 @@ CHECK_JS = """
   // design checks: labels that wrap onto two lines, lonely last words, and screens that leave half the phone empty
   for (const b of document.querySelectorAll('button.btn, button.go, .seg button, .tb, .op')) {
     if (!vis(b)) continue;
-    const r = document.createRange(); r.selectNodeContents(b);
-    const lines = new Set([...r.getClientRects()].filter(x => x.width > 2).map(x => Math.round(x.top)));
     if (b.classList.contains('tb')) continue;
-    if (lines.size > 1) issues.push('button label wraps: "' + b.textContent.trim() + '"');
+    const parts = b.querySelector('small') ? [...b.childNodes] : [b];   // titled tiles: each line on its own
+    for (const part of parts) {
+      if (part.nodeType === 3 && !part.textContent.trim()) continue;
+      const r = document.createRange(); r.selectNodeContents(part);
+      const lines = new Set([...r.getClientRects()].filter(x => x.width > 2).map(x => Math.round(x.top)));
+      if (lines.size > 1) issues.push('button label wraps: "' + part.textContent.trim() + '"');
+    }
   }
   if ((mode === 'solo' || mode === 'home') && H > W && W <= 500) {
     const main = document.querySelector(mode === 'solo' ? '#solo' : '#home');
     const kids = [...main.children].filter(vis);
     const bottom = Math.max(...kids.map(k => R(k).bottom));
+    if (mode === 'home' && document.documentElement.scrollWidth > W + 1) issues.push('home scrolls sideways');
     if (mode === 'solo' && document.documentElement.scrollHeight > H + 1) issues.push('solo screen scrolls: ' + document.documentElement.scrollHeight + 'px tall');
     if (mode === 'solo' && bottom < H * 0.8) issues.push('solo screen leaves ' + Math.round(100 - bottom / H * 100) + '% of the phone empty');
   }
@@ -119,11 +124,16 @@ def _tag(w, h):
 
 @pytest.mark.parametrize("w,h", SIZES, ids=[_tag(*s) for s in SIZES])
 def test_home(open_game, w, h):
-    pg = open_game(w, h)
-    pg.click('#count button[data-n="4"]')
+    pg = open_game(w, h, storage={"make24players": {"ava": {"name": "Ava", "color": "#1c7ed6", "solved": 41, "missed": 2, "cur": 3, "best": 9, "fast": 7.5, "total": 400, "last": "", "matches": 2}}})
+    hclick(pg, '#count button[data-n="4"]')
+    check(pg, "home", f"home1-{_tag(w, h)}")
     for i, n in enumerate(LONG):
-        pg.fill(f"#pn{i}", n)
-    check(pg, "home", f"home-{_tag(w, h)}")
+        hfill(pg, f"#pn{i}", n)
+    check(pg, "home", f"home2-{_tag(w, h)}")
+    hclick(pg, '#sty button[data-s="flip"]')
+    check(pg, "home", f"home3-{_tag(w, h)}")
+    pg.click("#lbBtn")
+    check(pg, "overlay", f"home-leaderboard-{_tag(w, h)}")
 
 
 @pytest.mark.parametrize("w,h", SIZES, ids=[_tag(*s) for s in SIZES])
@@ -157,7 +167,7 @@ def test_table(open_game, w, h, n):
 def test_flip_table(open_game, w, h, n):
     pg = open_game(w, h)
     pg.clock.install()
-    pg.click(f'#count button[data-n="{n}"]'); pg.click('#sty button[data-s="flip"]')
+    hclick(pg, f'#count button[data-n="{n}"]'); hclick(pg, '#sty button[data-s="flip"]')
     setup_players(pg, LONG[:n])
     if h > w and n > 2:                       # upright phone, 3-4 players: asks to turn sideways
         assert pg.is_visible("#fRotate")
@@ -194,7 +204,7 @@ def test_solve_screen(open_game, w, h):
 @pytest.mark.parametrize("w,h", SIZES, ids=[_tag(*s) for s in SIZES])
 def test_scoreboard_and_winner(open_game, w, h):
     pg = open_game(w, h)
-    pg.click('#count button[data-n="4"]'); pg.click('#tgt button[data-t="9"]')
+    hclick(pg, '#count button[data-n="4"]'); hclick(pg, '#tgt button[data-t="9"]')
     setup_players(pg, LONG[:4])
     pg.evaluate("""() => { const G = __m24.game(), ps = __m24.players();
       ps.forEach((p, i) => { p.score = [8, 5, 3, 0][i]; p.won = p.score; p.lost = i; });

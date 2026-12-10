@@ -119,15 +119,43 @@ def open_game(browser, server):
         c.close()
 
 
+def _step_for(sel):
+    if sel.startswith("#count"):
+        return 1
+    if sel.startswith(("#plist", "#pn")):
+        return 2
+    if sel.startswith(("#lvl", "#sty", "#tgt", "#start")):
+        return 3
+    return None
+
+
+def goto_step(page, n):
+    if not page.is_visible(f'#home .step[data-step="{n}"]'):
+        page.click(f'#steps button[data-step="{n}"]')
+
+
+def hclick(page, sel):
+    """Click a home-screen control, moving to its setup step first, as a person would."""
+    n = _step_for(sel)
+    if n:
+        goto_step(page, n)
+    page.click(sel)
+
+
+def hfill(page, sel, value):
+    goto_step(page, 2)
+    page.fill(sel, value)
+
+
 def setup_players(page, names, level="mixed", colors=None):
-    page.click(f'#count button[data-n="{len(names)}"]')
+    hclick(page, f'#count button[data-n="{len(names)}"]')
     for i, n in enumerate(names):
-        page.fill(f"#pn{i}", n)
+        hfill(page, f"#pn{i}", n)
     if colors:
         for i, c in enumerate(colors):
-            page.click(f'#plist .sw button[data-p="{i}"][data-c="{c}"]')
-    page.click(f'#lvl button[data-l="{level}"]')
-    page.click("#start")
+            hclick(page, f'#plist .sw button[data-p="{i}"][data-c="{c}"]')
+    hclick(page, f'#lvl button[data-l="{level}"]')
+    hclick(page, "#start")
 
 
 SOLVE_JS = """

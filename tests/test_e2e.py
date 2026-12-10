@@ -4,13 +4,14 @@ import re
 
 import pytest
 
-from conftest import setup_players, solve_hand, shot
+from conftest import setup_players, hclick, hfill, goto_step, solve_hand, shot
 
 
 # ---------------- home / setup ----------------
 def test_home_loads_clean(open_game):
     pg = open_game()
-    assert pg.inner_text("h1").replace("\n", " ").strip() == "Make 24"
+    assert pg.inner_text(".logo").replace("\n", " ").strip().endswith("MAKE 24")
+    assert pg.is_hidden("#syncAlert")
     assert pg.is_visible("#home") and pg.is_hidden("#solo") and pg.is_hidden("#table")
     assert "saved on this device" in pg.inner_text("#syncT")      # no Claude connector here
     assert "No games yet" in pg.inner_text("#lb")
@@ -20,15 +21,15 @@ def test_home_loads_clean(open_game):
 def test_player_count_rows_and_game_box(open_game):
     pg = open_game()
     for n in (1, 2, 3, 4):
-        pg.click(f'#count button[data-n="{n}"]')
+        hclick(pg, f'#count button[data-n="{n}"]')
         assert pg.locator("#plist .prow").count() == n
-        assert pg.is_hidden("#gameBox") == (n == 1)
+        assert pg.evaluate("document.querySelector('#gameBox').hidden") == (n == 1)
         assert ("Solo" in pg.inner_text("#modeNote")) == (n == 1)
 
 
 def test_colours_cannot_be_shared(open_game):
     pg = open_game()
-    pg.click('#count button[data-n="3"]')
+    hclick(pg, '#count button[data-n="3"]')
     taken = pg.get_attribute('#plist .sw button[data-p="0"][aria-pressed="true"]', "data-c")
     assert pg.is_disabled(f'#plist .sw button[data-p="1"][data-c="{taken}"]')
     colours = [pg.get_attribute(f'#plist .sw button[data-p="{i}"][aria-pressed="true"]', "data-c") for i in range(3)]
@@ -37,12 +38,13 @@ def test_colours_cannot_be_shared(open_game):
 
 def test_duplicate_names_blocked_and_blank_names_filled(open_game):
     pg = open_game()
-    pg.click('#count button[data-n="2"]')
-    pg.fill("#pn0", "Sam"); pg.fill("#pn1", "sam ")
-    pg.click("#start")
-    assert pg.is_visible("#home") and "different name" in pg.inner_text("#modeNote")
-    pg.fill("#pn0", ""); pg.fill("#pn1", "")
-    pg.click("#start")
+    hclick(pg, '#count button[data-n="2"]')
+    hfill(pg, "#pn0", "Sam"); hfill(pg, "#pn1", "sam ")
+    hclick(pg, "#start")
+    assert pg.is_visible("#home") and "different name" in pg.inner_text("#nameNote")
+    assert pg.is_visible('#home .step[data-step="2"]')          # sent back to fix the names
+    hfill(pg, "#pn0", ""); hfill(pg, "#pn1", "")
+    hclick(pg, "#start")
     assert pg.is_visible("#table")
     names = pg.locator(".pad b").all_inner_texts()
     assert sorted(names) == ["Player 1", "Player 2"]
@@ -50,7 +52,7 @@ def test_duplicate_names_blocked_and_blank_names_filled(open_game):
 
 def test_setup_is_remembered(open_game):
     pg = open_game()
-    pg.click('#count button[data-n="3"]'); pg.fill("#pn0", "Mark"); pg.click('#lvl button[data-l="hard"]'); pg.click('#tgt button[data-t="5"]')
+    hclick(pg, '#count button[data-n="3"]'); hfill(pg, "#pn0", "Mark"); hclick(pg, '#lvl button[data-l="hard"]'); hclick(pg, '#tgt button[data-t="5"]')
     pg.reload(); pg.wait_for_function("window.__m24")
     assert pg.locator("#plist .prow").count() == 3
     assert pg.input_value("#pn0") == "Mark"
@@ -188,7 +190,7 @@ def test_table_solve_button_reveals(open_game):
 
 def test_first_to_target_wins_and_rematch(open_game):
     pg = open_game(844, 390)
-    pg.click('#count button[data-n="2"]'); pg.click('#tgt button[data-t="3"]')
+    hclick(pg, '#count button[data-n="2"]'); hclick(pg, '#tgt button[data-t="3"]')
     setup_players(pg, ["Ann", "Ben"])
     assert "0/3 pts" in pg.locator(".pad", has_text="Ann").inner_text()
     for k, who in enumerate(["Ann", "Ben", "Ann", "Ann"]):
@@ -211,7 +213,7 @@ def test_first_to_target_wins_and_rematch(open_game):
 
 def test_scoreboard_standings_and_history(open_game):
     pg = open_game(844, 390)
-    pg.click('#count button[data-n="3"]'); pg.click('#tgt button[data-t="0"]')
+    hclick(pg, '#count button[data-n="3"]'); hclick(pg, '#tgt button[data-t="0"]')
     setup_players(pg, ["Ann", "Ben", "Cat"])
     pg.locator(".pad", has_text="Cat").click(); solve_hand(pg, "#solve"); pg.wait_for_selector("#solve", state="hidden", timeout=4000)
     pg.locator(".pad", has_text="Ann").click(); pg.click("#vGive")
@@ -295,6 +297,8 @@ def test_sheets_load_and_save(open_game):
 def test_sheets_errors_show_the_fix(open_game, code, text):
     pg = open_game(sheets={"fail": {"get_values": code}})
     pg.wait_for_function(f"document.querySelector('#syncT').textContent.includes({json.dumps(text)})")
+    assert pg.is_visible("#syncAlert")                     # the problem shows on the home screen
+    pg.click("#syncAlert")
     assert pg.is_visible("#syncBtn")
     assert "err" in pg.get_attribute("#sync", "class")
 
@@ -303,6 +307,7 @@ def test_sheets_retry_after_failure(open_game):
     pg = open_game(sheets={"fail": {"get_values": "server_unavailable"}, "rows": SHEET_ROWS})
     pg.wait_for_function("document.querySelector('#syncBtn') && !document.querySelector('#syncBtn').hidden")
     pg.evaluate("window.__fakeCfg.fail = {}")
+    pg.click("#syncAlert")
     pg.click("#syncBtn")
     pg.wait_for_function("document.querySelector('#syncT').textContent.includes('Synced')")
     assert "Grandma" in pg.inner_text("#lb")
@@ -372,10 +377,10 @@ def test_six_and_nine_are_underlined_on_cards(open_game):
 
 # ---------------- Flip & tap mode ----------------
 def start_flip(pg, names, target=None):
-    pg.click(f'#count button[data-n="{len(names)}"]')
-    pg.click('#sty button[data-s="flip"]')
+    hclick(pg, f'#count button[data-n="{len(names)}"]')
+    hclick(pg, '#sty button[data-s="flip"]')
     if target is not None:
-        pg.click(f'#tgt button[data-t="{target}"]')
+        hclick(pg, f'#tgt button[data-t="{target}"]')
     setup_players(pg, names)
 
 
@@ -445,9 +450,9 @@ def test_flip_home_mid_countdown_stops_timers(open_game):
 
 def test_flip_setting_remembered_and_solo_unaffected(open_game):
     pg = open_game()
-    pg.click('#count button[data-n="2"]'); pg.click('#sty button[data-s="flip"]')
-    assert "countdown" in pg.inner_text("#styNote")
-    pg.click('#count button[data-n="1"]'); pg.fill("#pn0", "Solo"); pg.click("#start")
+    hclick(pg, '#count button[data-n="2"]'); hclick(pg, '#sty button[data-s="flip"]')
+    assert "3-2-1" in pg.inner_text("#styNote")
+    hclick(pg, '#count button[data-n="1"]'); hfill(pg, "#pn0", "Solo"); hclick(pg, "#start")
     assert pg.is_visible("#solo") and pg.locator("#sCards button.card").count() == 4
 
 
@@ -502,3 +507,27 @@ def test_flip_banner_mirrors_and_fades(open_game):
     pg.click("#tSolve")
     pg.clock.run_for(5000)
     assert pg.is_visible("#fBanner") and "= 24" in pg.inner_text("#fBanner .dn")   # the answer stays up
+
+
+def test_setup_steps_flow(open_game):
+    pg = open_game()
+    assert pg.is_visible('#home .step[data-step="1"]') and pg.is_hidden("#back") and pg.inner_text("#stepLbl") == "Step 1 of 3"
+    pg.click('#count button[data-n="2"]'); pg.click("#next")
+    assert pg.is_visible('#home .step[data-step="2"]') and pg.locator("#plist .prow").count() == 2
+    pg.fill("#pn0", "Zed"); assert pg.inner_text("#plist .prow >> nth=0 >> .pchip") == "Z"
+    pg.fill("#pn1", "zed"); pg.click("#next")
+    assert pg.is_visible('#home .step[data-step="2"]') and "different name" in pg.inner_text("#nameNote")
+    pg.fill("#pn1", "Amy"); pg.click("#next")
+    assert pg.is_visible('#home .step[data-step="3"]') and pg.is_visible("#start") and pg.is_hidden("#next")
+    pg.click("#back"); assert pg.is_visible('#home .step[data-step="2"]')
+    pg.click('#steps button[data-step="3"]'); pg.click("#start")
+    assert pg.is_visible("#table")
+
+
+def test_leaderboard_and_help_panels(open_game):
+    pg = open_game(storage={"make24players": {"ava": {"name": "Ava", "color": "#1c7ed6", "solved": 41, "missed": 2, "cur": 3, "best": 9, "fast": 7.5, "total": 400, "last": "", "matches": 2}}})
+    assert pg.is_visible("#ribbon") and "Ava leads with 41 solved" in pg.inner_text("#ribbon")
+    pg.click("#lbBtn"); assert pg.is_visible("#lbo") and "Ava" in pg.inner_text("#lb")
+    pg.click("#lbClose"); assert pg.is_hidden("#lbo")
+    pg.click("#helpBtn"); assert pg.is_visible("#helpo") and "Flip" in pg.inner_text("#helpo")
+    pg.click("#helpClose"); assert pg.is_hidden("#helpo")
