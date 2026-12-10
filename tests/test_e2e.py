@@ -383,7 +383,7 @@ def test_flip_countdown_then_reveal(open_game):
     pg = open_game(844, 390)
     pg.clock.install()
     start_flip(pg, ["Ann", "Ben", "Cat"])
-    assert pg.is_visible("#flipBox") and pg.is_hidden("#tCards")
+    assert pg.is_visible("#fStrips .strip") and pg.is_hidden("#tCards")
     assert pg.is_disabled("#fTap") and "up" not in pg.get_attribute("#flipBox", "class")
     assert pg.inner_text("#fTap") == "3"
     pg.clock.run_for(1000); assert pg.inner_text("#fTap") == "2"
@@ -394,9 +394,11 @@ def test_flip_countdown_then_reveal(open_game):
     assert "up" in pg.get_attribute("#flipBox", "class") and pg.is_enabled("#fTap")
     assert pg.inner_text("#fTap") == "TAP"
     nums = pg.evaluate("__m24.table().nums.map(String)")
-    shown = [pg.inner_text(f"#flipBox .ncard.{s} .nbig") for s in ["s", "w", "n", "e"]]
-    assert shown == nums
-    assert all("quiet" in c for c in pg.eval_on_selector_all(".pad", "e => e.map(x => x.className)"))
+    strips = pg.eval_on_selector_all("#fStrips .strip", "ss => ss.map(s => [s.className, [...s.querySelectorAll('.nbig')].map(n => n.textContent)])")
+    assert sorted(c for c, _ in strips) == ["strip seat-n", "strip seat-s", "strip seat-w"]      # one strip per player
+    assert all(ns == nums for _, ns in strips)                                                     # same order for everyone
+    labels = pg.locator("#fStrips .slab span").all_inner_texts()
+    assert sorted(labels) == ["Ann", "Ben", "Cat"]
     assert pg.evaluate("__m24.table().ready") is True
 
 
@@ -404,8 +406,7 @@ def test_flip_tap_who_solve_and_next_countdown(open_game):
     pg = open_game(844, 390)
     pg.clock.install()
     start_flip(pg, ["Ann", "Ben", "Cat"])
-    pg.locator(".pad", has_text="Ann").click()            # corners don't buzz in this mode
-    assert pg.is_hidden("#solve") and "Wait for the flip" in pg.inner_text("#tMsg")
+    assert pg.locator(".pad").first.is_hidden()           # names live on the strips; no corner buzzers
     pg.clock.run_for(3100)
     pg.click("#fTap")
     assert pg.is_visible("#who") and pg.locator("#whoList button").all_inner_texts() == ["Ann", "Ben", "Cat"]
@@ -415,7 +416,7 @@ def test_flip_tap_who_solve_and_next_countdown(open_game):
     assert solve_hand(pg, "#solve") == "done"
     pg.clock.run_for(2000)
     assert pg.is_hidden("#solve")
-    assert "1 pts" in pg.locator(".pad", has_text="Cat").inner_text()
+    assert "1 pts" in pg.locator("#fStrips .strip", has_text="Cat").locator(".slab").inner_text()
     assert pg.inner_text("#fTap") == "3" and pg.is_disabled("#fTap")                   # next hand counts down again
 
 
@@ -470,3 +471,34 @@ def test_difficulty_dots_on_cards(open_game, level, dots):
     counts = pg.eval_on_selector_all("#sCards .card", "cs => cs.map(c => c.querySelectorAll('.cdots i').length)")
     assert counts == [dots] * 4
     assert pg.locator("#sLv .ldots i").count() == dots
+
+
+def test_flip_side_seat_gets_turned_solve_screen(open_game):
+    pg = open_game(844, 390)
+    pg.clock.install()
+    start_flip(pg, ["Ann", "Ben", "Cat", "Dan"])
+    assert pg.evaluate("[0,1,2,3].map(__m24.seatOf)") == ["s", "w", "n", "e"]
+    pg.clock.run_for(3100)
+    for who, cls in [("Ben", "r90"), ("Dan", "r270")]:
+        pg.click("#fTap"); pg.locator("#whoList button", has_text=who).click()
+        assert cls in pg.get_attribute("#solve", "class")
+        for sel in ["#vWho", "#vCards", "#solve .ops", "#vGive"]:
+            b = pg.locator(sel).bounding_box()
+            assert b["x"] >= 0 and b["y"] >= 0 and b["x"] + b["width"] <= 844 and b["y"] + b["height"] <= 390, sel
+        pg.click("#vGive")
+    assert "Dan is out" in pg.inner_text("#tMsg") and pg.is_visible("#fBanner")
+
+
+def test_flip_banner_mirrors_and_fades(open_game):
+    pg = open_game(844, 390)
+    pg.clock.install()
+    start_flip(pg, ["Ann", "Ben"])
+    pg.clock.run_for(3100)
+    assert pg.is_hidden("#fBanner")                        # no nagging instructions
+    pg.click("#fTap"); pg.locator("#whoList button", has_text="Ann").click(); pg.click("#vGive")
+    assert pg.inner_text("#fBanner .up") == pg.inner_text("#fBanner .dn") and "Ann is out" in pg.inner_text("#fBanner .dn")
+    pg.clock.run_for(3000)
+    assert pg.is_hidden("#fBanner")
+    pg.click("#tSolve")
+    pg.clock.run_for(5000)
+    assert pg.is_visible("#fBanner") and "= 24" in pg.inner_text("#fBanner .dn")   # the answer stays up

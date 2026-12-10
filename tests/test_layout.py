@@ -54,13 +54,16 @@ CHECK_JS = """
     for (const p of pads) { const nm = p.querySelector('b'); if (nm.scrollWidth > nm.clientWidth + 1 && getComputedStyle(nm).textOverflow !== 'ellipsis') issues.push('name cut off: ' + nm.textContent); }
   }
   if (mode === 'flip') {
-    const pads = [...document.querySelectorAll('.pad')].filter(vis), side = [...document.querySelectorAll('.tb')].filter(vis);
-    const cards = [...document.querySelectorAll('#flipBox .ncard')], tap = document.querySelector('#fTap'), tr = R(tap);
-    for (const el of [...cards, tap]) { const r = R(el); if (!inside(r, {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push(name(el) + ' off screen'); for (const o of [...pads, ...side]) if (overlap(R(o), r)) issues.push(name(o) + ' overlaps ' + name(el)); }
-    for (let i = 0; i < cards.length; i++) { if (overlap(R(cards[i]), tr)) issues.push('a card touches the tap circle'); for (let j = i + 1; j < cards.length; j++) if (overlap(R(cards[i]), R(cards[j]))) issues.push('cards overlap'); }
-    const msg = document.querySelector('#tMsg'); if (msg.textContent.trim()) { const r = document.createRange(); r.selectNodeContents(msg); const mr = r.getBoundingClientRect(); if (!inside(mr, {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push('message runs off screen'); for (const el of [...pads, ...side, ...cards]) if (overlap(R(el), mr)) issues.push(name(el) + ' overlaps the message'); }
+    const pads = [...document.querySelectorAll('#fStrips .slab')].filter(vis), side = [...document.querySelectorAll('.tb')].filter(vis);
+    const strips = [...document.querySelectorAll('#fStrips .strip')], cards = [...document.querySelectorAll('#fStrips .scard')], tap = document.querySelector('#fTap'), tr = R(tap);
+    for (const el of [...cards, tap, ...pads, ...side]) if (!inside(R(el), {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push(name(el) + ' off screen');
+    for (const el of [...cards, tap]) for (const o of [...pads, ...side]) if (overlap(R(o), R(el))) issues.push(name(o) + ' overlaps ' + name(el));
+    for (const p of pads) for (const o of side) if (overlap(R(p), R(o))) issues.push(name(p) + ' overlaps ' + name(o));
+    for (const o of side) for (const st of strips) if (overlap(R(o), R(st))) issues.push(name(o) + ' overlaps a strip');
+    for (let i = 0; i < strips.length; i++) { if (overlap(R(strips[i]), tr)) issues.push('a strip touches the tap circle'); for (let j = i + 1; j < strips.length; j++) if (overlap(R(strips[i]), R(strips[j]))) issues.push('strips overlap: ' + strips[i].className + ' / ' + strips[j].className); }
+    const bn = document.querySelector('#fBanner'); if (vis(bn) && !inside(R(bn), {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push('banner off screen');
     if (tr.width < 56) issues.push('tap circle too small: ' + Math.round(tr.width));
-    for (const n of document.querySelectorAll('#flipBox .nbig')) { const fs = parseFloat(getComputedStyle(n).fontSize); if (fs < (Math.min(W, H) >= 360 ? 36 : 28)) issues.push('card numbers too small: ' + Math.round(fs) + 'px'); }
+    for (const n of document.querySelectorAll('#fStrips .nbig')) { const fs = parseFloat(getComputedStyle(n).fontSize); if (fs < (Math.min(W, H) >= 360 ? 32 : 26)) issues.push('card numbers too small: ' + Math.round(fs) + 'px'); }
   }
   if (mode === 'overlay-who') { const b = document.querySelector('#who .obox'); if (!inside(R(b), {left: 0, top: 0, right: W, bottom: H}, 0.5)) issues.push('who-tapped box off screen'); }
   if (mode === 'solve' || mode === 'overlay') {
@@ -149,20 +152,23 @@ def test_table(open_game, w, h, n):
     check(pg, "table", f"table{n}-{_tag(w, h)}")
 
 
-@pytest.mark.parametrize("n", [2, 4])
+@pytest.mark.parametrize("n", [2, 3, 4])
 @pytest.mark.parametrize("w,h", SIZES, ids=[_tag(*s) for s in SIZES])
 def test_flip_table(open_game, w, h, n):
     pg = open_game(w, h)
     pg.clock.install()
     pg.click(f'#count button[data-n="{n}"]'); pg.click('#sty button[data-s="flip"]')
     setup_players(pg, LONG[:n])
+    if h > w and n > 2:                       # upright phone, 3-4 players: asks to turn sideways
+        assert pg.is_visible("#fRotate")
+        check(pg, "plain", f"flip-rotate{n}-{_tag(w, h)}")
+        return
+    assert pg.is_hidden("#fRotate")
     pg.clock.run_for(1100)
     check(pg, "flip", f"flip-countdown{n}-{_tag(w, h)}")
     pg.evaluate("() => { const T = __m24.table(); T.nums = [12, 9, 6, 13]; }")
     pg.clock.run_for(2200)
-    pg.evaluate("() => document.querySelector('#tDeal') && null")
-    pg.evaluate("() => { const T = __m24.table(); T.nums = [12, 9, 6, 13]; }")
-    pg.locator(".pad").first.click()   # refreshes the table render
+    pg.evaluate("() => document.querySelector('#tScores') && null")
     pg.evaluate("() => { const t = __m24.table(); }")
     pg.wait_for_timeout(800)
     check(pg, "flip", f"flip-face{n}-{_tag(w, h)}")

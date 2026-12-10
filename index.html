@@ -224,11 +224,10 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
     <span class="ttag" id="tLv"></span>
     <div class="tcards" id="tCards"></div>
     <div class="fbox" id="flipBox" hidden>
-      <div class="ncard n"><div class="nin"><div class="nback" aria-hidden="true"></div><div class="nfront"><span class="np t"></span><span class="nbig"></span><span class="np b"></span><span class="nd" aria-hidden="true"></span></div></div></div>
-      <div class="ncard e"><div class="nin"><div class="nback" aria-hidden="true"></div><div class="nfront"><span class="np t"></span><span class="nbig"></span><span class="np b"></span><span class="nd" aria-hidden="true"></span></div></div></div>
-      <div class="ncard s"><div class="nin"><div class="nback" aria-hidden="true"></div><div class="nfront"><span class="np t"></span><span class="nbig"></span><span class="np b"></span><span class="nd" aria-hidden="true"></span></div></div></div>
-      <div class="ncard w"><div class="nin"><div class="nback" aria-hidden="true"></div><div class="nfront"><span class="np t"></span><span class="nbig"></span><span class="np b"></span><span class="nd" aria-hidden="true"></span></div></div></div>
+      <div id="fStrips"></div>
       <button class="ftap count" id="fTap" aria-label="Tap to solve" disabled>3</button>
+      <div class="rot" id="fRotate"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M2 14a8 8 0 0 0 6 7M19 6l2 2-2 2M21 8h-4"/></svg><b>Turn the phone sideways</b><p>With 3 or 4 players, lay the phone flat and sideways so everyone gets their own row of cards.</p><button class="btn" data-home>Home</button></div></div>
+      <div class="fbanner" id="fBanner" hidden role="status" aria-live="polite"><span class="up" aria-hidden="true"></span><span class="dn"></span></div>
     </div>
     <p class="tmsg" id="tMsg" role="status" aria-live="polite"></p>
   </div>
@@ -237,6 +236,9 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 <style>
 .solve{position:fixed;inset:0;background:#0d1f45;border:3px solid var(--c);display:grid;place-items:center;padding:14px;z-index:5}
 .solve.flip .sin{transform:rotate(180deg)}
+.solve.r90 .sin,.solve.r270 .sin{position:absolute;left:50%;top:50%;width:min(calc(100vh - 30px),560px);max-width:none;grid-template-columns:1fr!important;transform:translate(-50%,-50%) rotate(90deg)}
+.solve.r270 .sin{transform:translate(-50%,-50%) rotate(-90deg)}
+.solve.r90 .vcards,.solve.r270 .vcards{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,calc((100vw - 330px) / 1.45))}
 .sin{width:min(100%,720px);display:grid;gap:12px}
 .shd{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .shd b{display:flex;align-items:center;gap:8px;font:600 15px/1.2 Inter,sans-serif;color:#c6cfe4}.shd b::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
@@ -324,16 +326,23 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 </div>
 
 <style>
-@media (orientation:landscape){.tbl.flipmode{padding:10px}.tbl.flipmode .tmsg{position:absolute;left:80px;width:calc(50% - var(--w) / 2 - 96px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 58px);font-size:14px;text-align:center}}
-.tbl.flipmode{--g:6px;--half:min(calc((100vh - 28px) / 2),calc((100vw - 170px) / 2),270px);--h:calc((var(--half) - var(--g)) / 1.4);--w:calc(var(--h) / 1.25);--r:calc(var(--w) / 2 + 2px);--o:calc(var(--r) + var(--g) + var(--h) / 2)}
-@media (orientation:portrait){.tbl.flipmode{--half:min(calc((100vw - 32px) / 2),calc((100vh - 330px) / 2),270px)}}
-.fbox{position:relative;width:calc(2 * var(--half));height:calc(2 * var(--half))}
-.ncard{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);margin:calc(var(--h) / -2) 0 0 calc(var(--w) / -2);perspective:700px;container-type:inline-size}
-.ncard.n{transform:translateY(calc(-1 * var(--o))) rotate(180deg)}.ncard.s{transform:translateY(var(--o))}
-.ncard.e{transform:translateX(var(--o)) rotate(-90deg)}.ncard.w{transform:translateX(calc(-1 * var(--o))) rotate(90deg)}
+.tbl.flipmode{--m:12px;--g:6px;--lab:20px;--cw:min(calc((100vh - 42px) / 4),calc((100vh - 152px) / 2.8),calc((50vw - 47px) / 3.4),120px);--ch:calc(var(--cw) * 1.4);--T:calc(var(--ch) + var(--lab));--d:min(calc(100vh - 2 * var(--m) - 2 * var(--T) - 12px),110px);--L:calc(4 * var(--cw) + 3 * var(--g))}
+@media (orientation:portrait){.tbl.flipmode{--cw:min(calc((100vw - 42px) / 4),calc((100vh - 200px) / 2.8),120px);--d:min(calc(100vw - 2 * var(--m) - 2 * 64px),120px)}}
+.tbl.flipmode .tmid{display:contents}.tbl.flipmode .tmsg{display:none}
+.fbox{position:static}
+.strip{position:absolute;display:flex;flex-direction:column;width:var(--L);height:var(--T)}
+.scards{display:flex;gap:var(--g);height:var(--ch)}
+.slab{height:var(--lab);display:flex;align-items:center;gap:6px;font:600 12px/1 Inter,sans-serif;color:#c6cfe4;white-space:nowrap;overflow:hidden}
+.slab i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}.slab span{overflow:hidden;text-overflow:ellipsis}.slab small{font-size:11px;color:#9aa6c2;flex:none}
+.strip.out .slab{opacity:.5}.strip.out .scards{opacity:.55}
+.strip.seat-s{left:50%;bottom:var(--m);transform:translateX(-50%)}
+.strip.seat-n{left:50%;top:var(--m);transform:translateX(-50%) rotate(180deg)}
+.strip.seat-w{left:calc(var(--m) + var(--T) / 2 - var(--L) / 2);top:calc(50% - var(--T) / 2);transform:rotate(90deg)}
+.strip.seat-e{right:calc(var(--m) + var(--T) / 2 - var(--L) / 2);top:calc(50% - var(--T) / 2);transform:rotate(-90deg)}
+.scard{position:relative;flex:none;width:var(--cw);height:var(--ch);perspective:700px;container-type:inline-size}
+.scard:nth-child(2) .nin{transition-delay:.08s}.scard:nth-child(3) .nin{transition-delay:.16s}.scard:nth-child(4) .nin{transition-delay:.24s}
 .nin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.25,1)}
 .fbox.up .nin{transform:rotateY(180deg)}
-.ncard.e .nin{transition-delay:.12s}.ncard.s .nin{transition-delay:.24s}.ncard.w .nin{transition-delay:.36s}
 .nback,.nfront{position:absolute;inset:0;border-radius:12cqw;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 2px 0 #d9d2c0,0 10px 16px -8px rgba(0,0,0,.6)}
 .nback{background:repeating-linear-gradient(45deg,#1d3366 0 8cqw,#152a57 8cqw 16cqw);box-shadow:inset 0 0 0 5cqw #fbf7ee,inset 0 0 0 7cqw #e0313f,0 10px 16px -8px rgba(0,0,0,.6)}
 .nfront{transform:rotateY(180deg);background:var(--card);color:var(--cink)}
@@ -341,11 +350,24 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 .np{position:absolute;font:700 14cqw/1 Rubik,sans-serif;color:var(--red)}.np.t{top:8cqw;left:9cqw}.np.b{bottom:8cqw;right:9cqw;transform:rotate(180deg)}
 .nd{position:absolute;top:9cqw;right:9cqw;display:flex;gap:3cqw}.nd i{width:6.5cqw;height:6.5cqw;border-radius:50%;background:var(--d)}
 .nbig.u,.np.u{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.1em;text-decoration-skip-ink:none}
-.ftap{position:absolute;left:50%;top:50%;z-index:2;width:calc(2 * var(--r) - 8px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:#fff;color:var(--red);font:800 calc(var(--r) * .42) Rubik,sans-serif;letter-spacing:.06em;box-shadow:0 0 0 5px var(--red),0 10px 22px -8px rgba(0,0,0,.6);transition:transform .1s}
+.ftap{position:absolute;left:50%;top:50%;z-index:2;width:var(--d);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:#fff;color:var(--red);font:800 calc(var(--d) * .2) Rubik,sans-serif;letter-spacing:.06em;box-shadow:0 0 0 5px var(--red),0 10px 22px -8px rgba(0,0,0,.6);transition:transform .1s}
 .ftap:active{transform:translate(-50%,-50%) scale(.94)}
-.ftap.count{font-size:calc(var(--r) * 1.05);letter-spacing:0;color:#14213d;box-shadow:0 0 0 5px #c9d2e8,0 10px 22px -8px rgba(0,0,0,.6)}
+.ftap.count{font-size:calc(var(--d) * .5);letter-spacing:0;color:#14213d;box-shadow:0 0 0 5px #c9d2e8,0 10px 22px -8px rgba(0,0,0,.6)}
 .ftap.count span{display:inline-block;animation:cnt .9s ease both}
 @keyframes cnt{from{transform:scale(1.5);opacity:.5}20%{opacity:1}to{transform:scale(.92)}}
+.fbanner{position:absolute;left:50%;top:50%;z-index:4;transform:translate(-50%,-50%);width:min(64vw,520px);display:grid;gap:6px;padding:10px 16px;border-radius:14px;background:rgba(5,12,30,.9);box-shadow:0 10px 30px -8px #000;text-align:center;font:600 15px/1.3 Inter,sans-serif;color:#fff;pointer-events:none}
+.fbanner .up{transform:rotate(180deg);color:#c6cfe4}
+@media (orientation:portrait){.fbanner{width:min(calc(100vw - 2 * var(--m) - 2 * var(--ch) - 8px),300px);font-size:13px}}
+.tbl.flipmode .pad{display:none}
+.tbl.flipmode .tside{top:50%!important;bottom:auto!important;translate:none!important;transform:translateY(-50%)!important;flex-direction:row;gap:6px}
+.tbl.flipmode .tside.left{left:auto!important;right:calc(50% + var(--d) / 2 + 12px)!important}
+.tbl.flipmode .tside.right{right:auto!important;left:calc(50% + var(--d) / 2 + 12px)!important}
+.tbl.flipmode .tb{width:40px;min-height:40px;height:40px;border-radius:50%;padding:0;rotate:none!important}.tbl.flipmode .tb span{display:none}.tbl.flipmode .tb svg{width:18px;height:18px}
+@media (orientation:portrait){.tbl.flipmode .tside{flex-direction:column}}
+.rot{position:fixed;inset:0;z-index:8;display:none;place-items:center;padding:24px;background:rgba(4,10,28,.92);text-align:center}
+.rot svg{width:64px;height:64px;color:#ffe066;margin:0 auto 12px;display:block}
+.rot b{display:block;font:700 20px/1.3 Rubik,sans-serif;margin-bottom:6px}.rot p{margin:0 auto 16px;color:#c6cfe4;max-width:280px}
+@media (orientation:portrait){.tbl.flipmode.many .rot{display:grid}}
 .pad.quiet{max-width:min(150px,26vw);min-width:0;min-height:40px;padding:5px 10px 5px 12px;border-radius:10px;background:rgba(5,12,30,.32);box-shadow:inset 3px 0 0 var(--c);gap:0}
 .pad.quiet b{font:600 13px/1.2 Inter,sans-serif;color:#dfe5f2;text-shadow:none}.pad.quiet small{font-size:11px;font-weight:500;color:#9aa6c2}
 .whoList{display:grid;gap:10px}
@@ -649,24 +671,30 @@ function showWinner(p){
   $('#wnStand').innerHTML=standHTML();$('#winner').hidden=false;$('#winner .obox').scrollTop=0;$('#wnAgain').focus({preventScroll:true});
 }
 $('#wnAgain').onclick=()=>{$('#winner').hidden=true;startTable()};
-function clearFlip(){if(T){clearTimeout(T.timer);(T.cd||[]).forEach(clearTimeout)}$('#who').hidden=true}
+const SEATS={2:['s','n'],3:['s','w','n'],4:['s','w','n','e']};
+const seatOf=i=>SEATS[players.length][i];
+let bannerT=null;
+function banner(t,sticky){clearTimeout(bannerT);const b=$('#fBanner');if(!t){b.hidden=true;return}b.querySelector('.up').textContent=t;b.querySelector('.dn').textContent=t;b.hidden=false;if(!sticky)bannerT=setTimeout(()=>{b.hidden=true},2800)}
+function clearFlip(){banner('');if(T){clearTimeout(T.timer);(T.cd||[]).forEach(clearTimeout)}$('#who').hidden=true}
 function tableDeal(){
   clearFlip();const lv=pickLevel(),flip=setup.style==='flip'&&players.length>1;
   curLv=lv;T={nums:deal(lv),lv,start:Date.now(),locked:new Set(),busy:false,revealed:false,ended:false,timer:null,flip,ready:!flip,cd:[]};
   $('#tLv').innerHTML=dotsHTML(lv).replace('cdots','ldots')+' '+LVNAME[lv]+' deal';
-  $('#tCards').hidden=flip;$('#flipBox').hidden=!flip;$('#tLv').hidden=flip;$('#table').classList.toggle('flipmode',flip);
+  $('#tCards').hidden=flip;$('#flipBox').hidden=!flip;$('#tLv').hidden=flip;$('#table').classList.toggle('flipmode',flip);$('#table').classList.toggle('many',flip&&players.length>2);
   if(!flip){tMsg('First to tap their corner solves it.');renderTable(true);return}
-  renderTable(true);tMsg('Get ready…');
+  renderTable(true);tMsg('Get ready…',{quiet:true});
+  $('#fStrips').innerHTML=players.map((p,i)=>`<div class="strip seat-${seatOf(i)}" data-pi="${i}" style="--c:${p.color}"><div class="slab"><i></i><span></span><small></small></div><div class="scards">`+'<div class="scard"><div class="nin"><div class="nback" aria-hidden="true"></div><div class="nfront"><span class="np t"></span><span class="nbig"></span><span class="np b"></span><span class="nd" aria-hidden="true"></span></div></div></div>'.repeat(4)+'</div></div>').join('');renderFlip();renderLabels();
   $('#flipBox').classList.remove('up');const tap=$('#fTap');tap.disabled=true;tap.classList.add('count');
   const cnt=n=>{tap.innerHTML=`<span>${n}</span>`};
   [3,2,1].forEach((n,k)=>T.cd.push(setTimeout(()=>cnt(n),k*1000)));
-  T.cd.push(setTimeout(()=>{tap.classList.remove('count');tap.textContent='TAP';$('#flipBox').classList.add('up');T.ready=true;T.start=Date.now();tap.disabled=false;tMsg('Slap the white circle when you’ve got it.')},3000));
+  T.cd.push(setTimeout(()=>{tap.classList.remove('count');tap.textContent='TAP';$('#flipBox').classList.add('up');T.ready=true;T.start=Date.now();tap.disabled=false;tMsg('Slap the white circle when you’ve got it.',{quiet:true})},3000));
 }
+function renderLabels(){$$('#fStrips .strip').forEach(st=>{const i=+st.dataset.pi,p=players[i],out=T.locked.has(i);st.classList.toggle('out',out);st.querySelector('.slab span').textContent=p.name;st.querySelector('.slab small').textContent='· '+p.score+(G.target?'/'+G.target:'')+' pts'+(out?' · out':'')})}
 function renderFlip(){
-  const sides=['s','w','n','e'],[c,k]=DOTS[T.lv];
-  T.nums.forEach((n,i)=>{const t=String(n),cd=$('#flipBox .ncard.'+sides[i]);
+  const [c,k]=DOTS[T.lv];
+  $$('#fStrips .strip').forEach(st=>st.querySelectorAll('.scard').forEach((cd,i)=>{const t=String(T.nums[i]);
     cd.querySelectorAll('.nbig,.np').forEach(el=>{el.textContent=t;el.classList.toggle('u',confusable(t))});
-    const d=cd.querySelector('.nd');d.style.setProperty('--d',c);d.innerHTML='<i></i>'.repeat(k)});
+    const d=cd.querySelector('.nd');d.style.setProperty('--d',c);d.innerHTML='<i></i>'.repeat(k)}));
   $('#fTap').setAttribute('aria-label','Tap to solve. Cards: '+T.nums.join(', '));
 }
 $('#fTap').onclick=()=>{
@@ -679,34 +707,35 @@ $('#fTap').onclick=()=>{
   $('#who').hidden=false;
 };
 $('#whoCancel').onclick=()=>{$('#who').hidden=true};
-function tMsg(t){$('#tMsg').textContent=t}
+function tMsg(t,o={}){$('#tMsg').textContent=t;if(T&&T.flip&&!o.quiet)banner(t,o.sticky)}
 function renderTable(anim){
-  if(T.flip)renderFlip();
+  if(T.flip&&$('#fStrips .strip')){renderFlip();renderLabels()}
   $('#tCards').innerHTML=T.nums.map((n,i)=>cardHTML(F(n),i,false,'','div')).join('');
   if(!anim)$$('#tCards .card').forEach(c=>c.style.animation='none');
   const corners=CORNERS[players.length];
   $$('#table .pad').forEach(p=>p.remove());
   players.forEach((p,i)=>{
     const s=stat(p),b=document.createElement('button');
-    b.className='pad '+corners[i]+(T.flip?' quiet':'')+(T.locked.has(i)||T.revealed?' locked':'');b.style.setProperty('--c',p.color);b.dataset.pi=i;
+    b.className='pad '+(T.flip?'quiet seat-'+seatOf(i):corners[i])+(T.locked.has(i)||T.revealed?' locked':'');b.style.setProperty('--c',p.color);b.dataset.pi=i;
     b.setAttribute('aria-label',p.name+', '+p.score+' points this game, streak '+s.cur+(T.locked.has(i)?', out this round':''));
     const nm=document.createElement('b');nm.textContent=p.name;
     const sm=document.createElement('small');sm.textContent=p.score+(G.target?'/'+G.target:'')+' pts · streak '+s.cur+(T.locked.has(i)?' · out':'');
     b.append(nm,sm);$('#table').append(b);
   });
 }
-$('#table').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b||T.busy)return;const i=+b.dataset.pi;if(T.locked.has(i))return;if(T.revealed){tMsg('Answer shown. Tap Deal again for a new hand.');return}if(T.flip){tMsg(T.ready?'Slap the white circle in the middle to solve.':'Wait for the flip…');return}buzz(i)});
+$('#table').addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b||T.busy)return;const i=+b.dataset.pi;if(T.locked.has(i))return;if(T.revealed){tMsg('Answer shown. Tap Deal again for a new hand.',{sticky:true});return}if(T.flip){tMsg(T.ready?'Slap the white circle in the middle to solve.':'Wait for the flip…');return}buzz(i)});
 $('#tDeal').onclick=()=>{if(!T.busy)tableDeal()};
 $('#tFull').onclick=()=>{try{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);r&&r.catch&&r.catch(()=>tMsg('Full screen isn’t available here.'))}}catch(e){tMsg('Full screen isn’t available here.')}};
 const fsSync=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('#fsIcon').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');$('#tFull').setAttribute('aria-label',on?'Exit full screen':'Full screen');$('#fsLbl').textContent=on?'Exit':'Full';$('#table [data-home]').hidden=on};
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
-$('#tSolve').onclick=()=>{if(T.busy||!T.ready)return;T.revealed=true;endRound('revealed');tMsg(answer(T.nums)+' = 24');renderTable(false)};
+$('#tSolve').onclick=()=>{if(T.busy||!T.ready)return;T.revealed=true;endRound('revealed');tMsg(answer(T.nums)+' = 24',{sticky:true});renderTable(false)};
 
 let vClock=null;
 function buzz(i){
   const p=players[i],corner=CORNERS[players.length][i],sv=$('#solve');
   T.busy=true;
-  sv.style.setProperty('--c',p.color);sv.classList.toggle('flip',corner[0]==='t');
+  const seat=T.flip?seatOf(i):(corner[0]==='t'?'n':'s');
+  sv.style.setProperty('--c',p.color);sv.classList.toggle('flip',seat==='n');sv.classList.toggle('r90',seat==='w');sv.classList.toggle('r270',seat==='e');
   $('#vWho').textContent=p.name+', make 24';
   sv.hidden=false;
   E.start(T.nums,{root:sv,cards:$('#vCards'),msg:$('#vMsg'),trail:null},()=>solveEnd(i,true));
@@ -726,14 +755,14 @@ function solveEnd(i,won,why){
   }else{
     E.done=true;p.lost++;record(p,'missed',Date.now()-T.start,T.nums,'Table',T.lv);
     T.locked.add(i);E.els=null;$('#solve').hidden=true;T.busy=false;
-    if(T.locked.size===players.length){endRound('nobody');tMsg('Nobody got it: '+answer(T.nums)+' = 24');}
+    if(T.locked.size===players.length){endRound('nobody');tMsg('Nobody got it: '+answer(T.nums)+' = 24',{sticky:true});}
     else tMsg((why?why+' ':'')+p.name+' is out this round. Anyone else?');
     renderTable(false);
   }
 }
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-window.__m24={setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T};
+window.__m24={seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T};
 renderSetup();renderBoard();
 }
 </script>
