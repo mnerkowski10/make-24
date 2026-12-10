@@ -236,9 +236,9 @@ UPRIGHT = [(360, 640), (375, 667), (360, 740), (360, 780), (390, 844), (412, 915
 
 @pytest.mark.parametrize("w,h", UPRIGHT)
 def test_home_fits_on_one_screen(open_game, w, h):
-    """Mark: 'The user should never have to scroll down.' Every setup step, 1 to 4 players, with the leader ribbon showing."""
+    """Mark: 'The user should never have to scroll down.' Every setup step, 1 to 4 players."""
     pg = open_game(w, h, storage={"make24players": {"a": {"name": "Test1", "color": "#e0313f", "solved": 33, "missed": 1, "cur": 2, "best": 5, "fast": "", "total": 0, "last": ""}}})
-    assert pg.is_visible("#ribbon")
+    assert pg.is_hidden("#ribbon")
     problems = []
     for n in (1, 2, 3, 4):
         hclick(pg, f'#count button[data-n="{n}"]')

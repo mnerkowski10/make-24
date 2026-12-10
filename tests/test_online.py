@@ -15,6 +15,10 @@ def wait_panel(pg, text, timeout=8000):
 
 
 def name_me(pg, prefix, name, color=None):
+    """With a profile there's no name box, just 'Playing as …'; without one, type it in."""
+    if pg.query_selector(f"#{prefix}N") is None:
+        assert name in pg.inner_text(".asme")
+        return
     pg.fill(f"#{prefix}N", name)
     if color:
         pg.click(f'#{prefix}C button[data-c="{color}"]')
@@ -47,10 +51,7 @@ def test_daily_play_posts_time_and_ranks_everyone(open_game):
     assert pg.inner_text("#dailySub") == "Today’s hand"
     pg.click("#dailyBtn")
     wait_panel(pg, "one try")
-    pg.fill("#dmN", "")
-    pg.click("#dGo")
-    assert pg.is_visible("#olo") and "name" in pg.inner_text("#olN")        # name is required
-    name_me(pg, "dm", "Mark", "#7048e8")
+    assert "Playing as" in pg.inner_text("#olB")              # profile: no name to type
     pg.click("#dGo")
     assert pg.is_hidden("#olo") and pg.is_visible("#solo .omode, #solo.omode")
     assert pg.inner_text("#soloWho").startswith("Daily 24 #")
@@ -134,7 +135,7 @@ def make_chal(pg, mode, hands=5, name="Mark"):
     pg.click("#cNew")
     name_me(pg, "nc", name)
     pg.click(f'#ncMode button[data-m="{mode}"]')
-    pg.click(f'#ncN button[data-v="{hands}"]')
+    pg.click(f'#ncBo button[data-v="{hands}"]')
     pg.click("#ncGo")
     pg.wait_for_function("() => window.__m24.chal() && window.__m24.chal().d")
     return pg.evaluate("__m24.chal().id")
@@ -155,7 +156,7 @@ def test_take_turns_challenge_two_players(open_game):
     wait_panel(a, "not started")
     assert a.is_visible("#cInvite") and a.is_visible("#cPlay")
 
-    b = open_game(fb=fb, path=f"/index.html?c={cid}")
+    b = open_game(fb=fb, path=f"/index.html?c={cid}", me={"name": "Ben", "color": "#1c7ed6"})
     join(b, "Ben", "#1c7ed6")
     wait_panel(b, "Ben")
     assert b.url.endswith("/index.html")                       # link cleaned from the address bar
@@ -187,7 +188,7 @@ def test_live_race_two_phones(open_game):
     cid = make_chal(a, "live", 5)
     wait_panel(a, "Waiting for at least one friend")
     assert a.is_disabled("#cStart")
-    b = open_game(fb=fb, path=f"/index.html?c={cid}")
+    b = open_game(fb=fb, path=f"/index.html?c={cid}", me={"name": "Ben", "color": "#1c7ed6"})
     join(b, "Ben")
     wait_panel(b, "Waiting for Mark to start")
     a.wait_for_function("!document.querySelector('#cStart').disabled", timeout=8000)
@@ -309,3 +310,55 @@ def test_online_panels_fit_without_scrolling(open_game, w, h):
     pg.click("#cNew"); out["new challenge"] = pg.evaluate(fits)
     pg.click("#ncGo"); wait_panel(pg, "Waiting for at least one friend"); out["lobby"] = pg.evaluate(fits)
     assert all(v <= 1 for v in out.values()), out
+
+
+def test_join_link_without_a_profile_asks_for_one_first(open_game):
+    fb = FakeFB()
+    a = open_game(fb=fb)
+    cid = make_chal(a, "turns", 3)
+    b = open_game(fb=fb, path=f"/index.html?c={cid}", me=None)
+    b.wait_for_selector("#profo", state="visible")
+    b.fill("#pfN", "Cat"); b.click("#pfGo")
+    wait_panel(b, "Playing as")
+    b.click("#cJoin")
+    wait_panel(b, "Cat")
+    assert any(p["name"] == "Cat" for p in fb.data(f"challenges/{cid}")["players"].values())
+
+
+def test_end_challenge_then_rematch(open_game):
+    fb = FakeFB()
+    a = open_game(fb=fb)
+    cid = make_chal(a, "turns", 3)
+    b = open_game(fb=fb, path=f"/index.html?c={cid}", me={"name": "Ben", "color": "#1c7ed6"})
+    join(b, "Ben")
+    wait_panel(b, "Ben")
+    # Ben plays one hand, then Mark ends it
+    b.click("#cPlay")
+    b.wait_for_function("document.querySelector('#soloWho').innerText === 'Hand 1 of 3' && !__m24.E.done")
+    solve_hand(b, "#solo")
+    b.wait_for_function("document.querySelector('#soloWho').innerText === 'Hand 2 of 3'", timeout=6000)
+    b.click("#solo [data-home]")
+    a.wait_for_selector("#cEnd")
+    a.click("#cEnd")
+    assert "for everyone" in a.inner_text("#olN")
+    a.click("#cEnd")
+    wait_panel(a, "You ended this challenge")
+    wait_panel(a, "Ben wins")
+    assert fb.data(f"challenges/{cid}")["status"] == "done"
+    assert a.query_selector("#cEnd") is None and a.query_selector("#cPlay") is None
+    # rematch: same settings, and the old challenge points to it
+    a.click("#cRe")
+    a.wait_for_function("cid => __m24.chal() && __m24.chal().id !== cid && __m24.chal().d", arg=cid)
+    new = a.evaluate("__m24.chal().id")
+    old, nd = fb.data(f"challenges/{cid}"), fb.data(f"challenges/{new}")
+    assert old["rematch"] == new and nd["mode"] == "turns" and nd["bestOf"] == 3 and nd["status"] == "open"
+    # Ben sees "Join the rematch"
+    b.click("#chalBtn")
+    b.click(f'[data-ch="{cid}"]')
+    wait_panel(b, "Ben wins")
+    b.wait_for_selector("#cRe")
+    assert b.inner_text("#cRe") == "Join the rematch"
+    b.click("#cRe")
+    wait_panel(b, "invited you")
+    b.click("#cJoin")
+    b.wait_for_function("n => __m24.chal().id === n && Object.keys(__m24.chal().d.players).length === 2", arg=new, timeout=6000)

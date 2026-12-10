@@ -92,14 +92,21 @@ FAKE_MCP = """
 """
 
 
+DEFAULT_ME = {"name": "Mark", "color": "#7048e8"}   # a profile already set up, like a returning player
+
+
 @pytest.fixture
 def open_game(browser, server):
     """open_game(w, h, sheets=None|dict) -> page. sheets dict switches on the fake Google Sheets connector."""
     ctxs = []
 
-    def _open(w=390, h=844, sheets=None, storage=None, fb=None, path="/index.html"):
+    def _open(w=390, h=844, sheets=None, storage=None, fb=None, path="/index.html", me=DEFAULT_ME, boot=False):
         ctx = browser.new_context(viewport={"width": w, "height": h}, has_touch=True, device_scale_factor=2)
         _route_fonts(ctx)
+        if not boot:
+            ctx.add_init_script("window.__noBoot = 1;")
+        if me:
+            ctx.add_init_script(f"if (!localStorage.getItem('make24me')) localStorage.setItem('make24me', {json.dumps(json.dumps(me))});")
         if fb is not None:
             fb.attach(ctx)
         else:   # never reach the real Firebase from tests

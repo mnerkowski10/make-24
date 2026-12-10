@@ -36,18 +36,22 @@ def test_colours_cannot_be_shared(open_game):
     assert len(set(colours)) == 3
 
 
-def test_duplicate_names_blocked_and_blank_names_filled(open_game):
+def test_duplicate_and_blank_names_blocked(open_game):
     pg = open_game()
     hclick(pg, '#count button[data-n="2"]')
     hfill(pg, "#pn0", "Sam"); hfill(pg, "#pn1", "sam ")
     hclick(pg, "#start")
     assert pg.is_visible("#home") and "different name" in pg.inner_text("#nameNote")
     assert pg.is_visible('#home .step[data-step="2"]')          # sent back to fix the names
-    hfill(pg, "#pn0", ""); hfill(pg, "#pn1", "")
+    hfill(pg, "#pn0", ""); hfill(pg, "#pn1", "Ben")
+    hclick(pg, "#start")
+    assert pg.is_visible("#home") and "needs a name" in pg.inner_text("#nameNote")
+    goto_step(pg, 2); pg.click("#next")                                   # Next is blocked too
+    assert pg.is_visible('#home .step[data-step="2"]') and pg.evaluate("document.activeElement.id") == "pn0"
+    hfill(pg, "#pn0", "Ann")
     hclick(pg, "#start")
     assert pg.is_visible("#table")
-    names = pg.locator(".pad b").all_inner_texts()
-    assert sorted(names) == ["Player 1", "Player 2"]
+    assert sorted(pg.locator(".pad b").all_inner_texts()) == ["Ann", "Ben"]
 
 
 def test_setup_is_remembered(open_game):
@@ -527,7 +531,7 @@ def test_setup_steps_flow(open_game):
 
 def test_leaderboard_and_help_panels(open_game):
     pg = open_game(storage={"make24players": {"ava": {"name": "Ava", "color": "#1c7ed6", "solved": 41, "missed": 2, "cur": 3, "best": 9, "fast": 7.5, "total": 400, "last": "", "matches": 2}}})
-    assert pg.is_visible("#ribbon") and "Ava leads with 41 solved" in pg.inner_text("#ribbon")
+    assert pg.is_hidden("#ribbon")                                   # leader lives in the trophy panel, not on home
     pg.click("#lbBtn"); assert pg.is_visible("#lbo") and "Ava" in pg.inner_text("#lb")
     pg.click("#lbClose"); assert pg.is_hidden("#lbo")
     pg.click("#helpBtn"); assert pg.is_visible("#helpo") and "Flip" in pg.inner_text("#helpo")
@@ -573,3 +577,66 @@ def test_selected_card_stays_in_place_and_turns_red(open_game):
     assert card.bounding_box()["y"] == y0
     assert pg.evaluate("getComputedStyle(document.querySelector('#sCards .card[aria-pressed=true]')).transform") == "none"
     assert "224, 49, 63" in pg.evaluate("getComputedStyle(document.querySelector('#sCards .card[aria-pressed=true]')).boxShadow")
+
+
+def test_profile_first_launch_then_remembered(open_game):
+    pg = open_game(me=None)
+    assert pg.is_visible("#profo") and pg.inner_text("#pfT") == "What should we call you?"
+    pg.click("#pfGo")
+    assert "Add your name" in pg.inner_text("#pfNote") and pg.is_visible("#profo")
+    pg.fill("#pfN", "Mark"); pg.click('#pfC button[data-c="#2f9e44"]')
+    assert pg.inner_text("#pfAv") == "M"
+    pg.click("#pfGo")
+    assert pg.is_hidden("#profo") and pg.inner_text("#meAv") == "M"
+    assert pg.evaluate("JSON.parse(localStorage.make24me)") == {"name": "Mark", "color": "#2f9e44"}
+    goto_step(pg, 2)
+    assert pg.input_value("#pn0") == "Mark"                  # player 1 is you
+    pg.reload(); pg.wait_for_function("window.__m24")
+    assert pg.is_hidden("#profo")                            # only once
+    pg.click("#meBtn")
+    assert pg.inner_text("#pfT") == "Your profile" and pg.input_value("#pfN") == "Mark"
+    pg.fill("#pfN", "Marky"); pg.click("#pfGo")
+    goto_step(pg, 2)
+    assert pg.input_value("#pn0") == "Marky"
+
+
+def test_loading_screen_then_home(open_game):
+    pg = open_game(boot=True)
+    assert pg.is_visible("#boot") and "Shuffling" in pg.inner_text("#boot")
+    pg.wait_for_selector("#boot", state="detached", timeout=4000)
+    assert pg.is_visible("#home")
+
+
+def test_pause_stops_the_clock_and_hides_the_cards(open_game):
+    pg = open_game()
+    setup_players(pg, ["Mark"])
+    pg.wait_for_timeout(700)
+    pg.click("#sPause")
+    assert pg.is_visible("#pauseo")
+    pg.wait_for_timeout(2200)
+    pg.click("#paGo")
+    assert pg.is_hidden("#pauseo")
+    assert pg.inner_text("#sTime") in ("0:01", "0:02")       # the 2 paused seconds don't count
+    pg.click("#sPause"); pg.click("#paQuit")
+    assert pg.is_visible("#home")
+
+
+def test_pause_in_person_freezes_the_solve_clock(open_game):
+    pg = open_game(844, 390)
+    setup_players(pg, ["Ann", "Ben"])
+    pg.locator(".pad", has_text="Ann").click()
+    pg.wait_for_timeout(300)
+    left = int(pg.inner_text("#vClock"))
+    pg.click("#vPause")
+    pg.wait_for_timeout(2500)
+    pg.click("#paGo")
+    assert int(pg.inner_text("#vClock")) >= left - 1
+    assert pg.is_visible("#solve")
+
+
+def test_profile_fills_player_one(open_game):
+    pg = open_game(me={"name": "Zed", "color": "#2f9e44"})
+    goto_step(pg, 2)
+    assert pg.input_value("#pn0") == "Zed"
+    goto_step(pg, 3); pg.click("#start")
+    assert pg.is_visible("#solo")
