@@ -28,3 +28,13 @@ pytest tests -q
 ## Deploy
 
 Static files, no build step. GitHub Pages: Settings → Pages → deploy from `main`, root.
+
+## Online play (Firebase project `make-24-fe0cf`)
+
+- **Daily 24**: everyone gets the same hand each day (seeded from the date). One try; the clock keeps running if you leave. Times post to `daily/{date}/times/{uid}`; the board ranks the fastest. Streaks are kept on the phone.
+- **Challenges**: create one, share the link (`?c=<id>`), up to 4 players.
+  - *Take turns*: everyone plays the same hands whenever they like; the fastest on each hand gets a point.
+  - *Live race*: the host starts it; every phone shows the same hand after a 3-2-1; the first to 24 claims the point (a conditional write, so only one phone can win a round). If everyone passes, the round goes to nobody.
+- Sign-in is anonymous (players just pick a name). Firestore is called over REST, with no SDK. Rules live in `firebase/firestore.rules`.
+- Push notifications need a small Cloud Function, which requires the Blaze plan. Until then invites go by link.
+- Tests use an in-memory fake (`tests/fakefb.py`) and never touch the real project.

@@ -12,6 +12,7 @@ import pathlib
 import threading
 
 import pytest
+from fakefb import FakeFB  # noqa: F401  (re-exported for tests)
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -96,9 +97,14 @@ def open_game(browser, server):
     """open_game(w, h, sheets=None|dict) -> page. sheets dict switches on the fake Google Sheets connector."""
     ctxs = []
 
-    def _open(w=390, h=844, sheets=None, storage=None):
+    def _open(w=390, h=844, sheets=None, storage=None, fb=None, path="/index.html"):
         ctx = browser.new_context(viewport={"width": w, "height": h}, has_touch=True, device_scale_factor=2)
         _route_fonts(ctx)
+        if fb is not None:
+            fb.attach(ctx)
+        else:   # never reach the real Firebase from tests
+            for host in ("firestore.googleapis.com", "identitytoolkit.googleapis.com", "securetoken.googleapis.com"):
+                ctx.route(f"**/{host}/**", lambda r: r.abort())
         if sheets is not None:
             ctx.add_init_script(f"window.__fakeCfg={json.dumps(sheets)};")
             ctx.add_init_script(FAKE_MCP)
@@ -107,8 +113,8 @@ def open_game(browser, server):
         page = ctx.new_page()
         page.errors = []
         page.on("pageerror", lambda e: page.errors.append(str(e)))
-        page.on("console", lambda m: m.type == "error" and "fonts" not in m.text and page.errors.append(m.text))
-        page.goto(server + "/index.html")
+        page.on("console", lambda m: m.type == "error" and "fonts" not in m.text and "Failed to load resource" not in m.text and page.errors.append(m.text))
+        page.goto(server + path)
         page.wait_for_function("window.__m24")
         page.evaluate("document.fonts.ready")
         ctxs.append(ctx)

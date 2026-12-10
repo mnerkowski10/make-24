@@ -118,6 +118,10 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
     </div>
   </header>
   <button class="ribbon" id="ribbon" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg><span></span></button>
+  <div class="online" id="online">
+    <button class="otile" id="dailyBtn"><span class="oic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><em id="dailyStreak" hidden></em></span><span><b>Daily 24</b><small id="dailySub">Today’s hand</small></span></button>
+    <button class="otile" id="chalBtn"><span class="oic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z"/></svg></span><span><b>Challenge</b><small id="chalSub">Play with friends</small></span></button>
+  </div>
   <button class="salert" id="syncAlert" hidden><i></i><span>Scores aren’t saving to Google Sheets</span><b>Fix</b></button>
   <div>
     <nav class="steps" id="steps" aria-label="Setup steps"><button data-step="1" aria-label="Step 1, players"><i></i></button><button data-step="2" aria-label="Step 2, names"><i></i></button><button data-step="3" aria-label="Step 3, game"><i></i></button></nav>
@@ -184,6 +188,55 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 .card[aria-pressed=true]{transform:translateY(-10px);box-shadow:0 0 0 4px var(--red),0 18px 24px -10px rgba(0,0,0,.6)}
 .card.win{background:#ffe066;animation:pop .5s ease}
 .card.bad{background:#ffd6d9}
+
+/* online: home tiles, panel, daily board, challenges */
+.online{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.otile{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 10px;border-radius:16px;border:0;background:rgba(5,14,36,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);text-align:left;color:var(--ink);min-width:0}
+.otile>span:last-child{min-width:0;display:grid;gap:1px}
+.otile b{font:700 15px/1.15 Rubik,sans-serif}
+.otile small{font:500 12px/1.25 Inter,sans-serif;color:#b9c4de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oic{position:relative;width:36px;height:36px;border-radius:11px;background:var(--card);color:var(--red);display:grid;place-items:center;flex:none;box-shadow:0 2px 0 #c9bfa6}
+.oic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.oic em{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ffd27a;color:#3a2a05;font:800 11px/18px Inter,sans-serif;font-style:normal;text-align:center}
+.olbox{gap:12px}
+.olbox .obtns{position:sticky;bottom:-18px;z-index:1;background:var(--felt);padding:8px 0 18px;margin-bottom:-18px}
+.olbox .obtns .btn{white-space:nowrap}.olbox .obtns .btn.main{flex-basis:100%}
+@media (max-height:500px){.mini span{width:38px;height:50px;font-size:20px}.olhd h2{font-size:21px}}
+.olhd{display:grid;gap:2px}.olhd h2{font-size:24px}
+.olsub{margin:0;color:#b9c4de;font-size:14px}
+.olbody{display:grid;gap:12px;min-width:0}
+.olp{margin:0;color:#c6cfe4;font-size:15px;text-wrap:pretty}.olp b{color:#fff}
+.olp.wait,.rank .wait{color:var(--mute)}
+.olme{margin:0;font-size:15px;color:#e8ecf6}.olme b{color:#ffd27a}
+.olnote{margin:0;font-size:14px;color:#c6cfe4;min-height:0}.olnote:empty{display:none}.olnote.ok{color:#8ce99a}.olnote.no{color:#ffa8a8}
+.olh{margin:4px 0 -4px;font:600 13px Inter,sans-serif;color:var(--mute)}
+.mef{font:600 13px Inter,sans-serif;color:var(--mute);margin-bottom:-6px}
+.mein{min-height:48px;width:100%;border-radius:12px;border:1px solid var(--line);background:rgba(5,14,36,.5);color:#fff;padding:0 12px;font:600 16px Inter,sans-serif}
+.mein.err{border-color:#ff6b6b}
+.mesw{display:flex;gap:8px;flex-wrap:nowrap}
+.mesw button{width:40px;height:40px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.mesw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--felt),0 0 0 5px #fff}
+.mini{display:flex;gap:8px;justify-content:center}
+.mini span{width:48px;height:64px;border-radius:9px;background:var(--card);color:var(--cink);display:grid;place-items:center;font:800 24px Rubik,sans-serif;box-shadow:0 2px 0 #d9d2c0}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rank li{display:grid;grid-template-columns:22px 10px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border-radius:12px;background:rgba(5,14,36,.35);font-variant-numeric:tabular-nums}
+.rank li.wait{display:block;background:none;padding:6px 0}
+.rank li.me{background:rgba(255,210,122,.13);box-shadow:inset 0 0 0 1px rgba(255,210,122,.45)}
+.rank .rk{color:var(--mute);font-weight:700;font-size:14px}
+.rank i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.rank b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank b em{font:500 12px Inter,sans-serif;color:var(--mute);font-style:normal;margin-left:4px}
+.rank .tm{font-weight:700;white-space:nowrap}.rank .tm.gu{color:var(--mute);font-weight:500}
+.chlist{display:grid;gap:6px}
+.chrow{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border:0;border-radius:12px;background:rgba(5,14,36,.35);color:var(--ink);text-align:left}
+.chrow b{font-weight:600}.chrow small{color:var(--mute);font-size:13px;white-space:nowrap}
+.solo.omode .bar:not(.obar),.solo.omode #sHint,.solo.omode #sShow,.solo.omode #sNext{display:none}
+.solo:not(.omode) .obar,.solo:not(.omode) #oGive{display:none}
+.solo.omode .acts{grid-template-columns:1fr 1fr}
+.obar{justify-content:flex-start;gap:6px 14px}
+.rchip{display:inline-flex;align-items:center;gap:6px;color:#c6cfe4}.rchip i{width:8px;height:8px;border-radius:50%;background:var(--c)}.rchip b{color:#fff}.rchip.me b{color:#ffd27a}
+.cdown{grid-column:1/-1;grid-row:1/-1;display:grid;place-items:center;min-height:180px;font:800 110px/1 Rubik,sans-serif;color:#fff;animation:pop .7s ease both}
+@keyframes pop{from{transform:scale(1.5);opacity:0}30%{transform:scale(1);opacity:1}}
 @keyframes deal{from{opacity:0;transform:translateY(-24px) rotate(-6deg)}}
 @keyframes pop{50%{transform:scale(1.12)}}
 .ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -217,6 +270,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
     <h2 class="chip" id="soloWho"><i></i><span></span></h2>
     <div class="sright"><span class="clock" id="sTime">0:00</span><button class="btn ibtn" data-home aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></svg></button></div>
   </div>
+  <div class="bar obar" id="oBar"></div>
   <div class="bar"><span>Streak <b id="sStreak">0</b></span><span>Best <b id="sBest">0</b></span><span class="lvtag" id="sLv"></span></div>
   <section class="felt" aria-label="Cards">
     <div class="cards" id="sCards"></div>
@@ -226,7 +280,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
     <button class="op" data-op="+" aria-label="add">+</button><button class="op" data-op="-" aria-label="subtract">−</button><button class="op" data-op="*" aria-label="multiply">×</button><button class="op" data-op="/" aria-label="divide">÷</button>
   </div>
   <div class="acts">
-    <button class="btn" data-undo>Undo</button><button class="btn" id="sHint">Hint</button><button class="btn" id="sShow">Answer</button><button class="btn main" id="sNext">Deal</button>
+    <button class="btn" data-undo>Undo</button><button class="btn" id="sHint">Hint</button><button class="btn" id="sShow">Answer</button><button class="btn main" id="sNext">Deal</button><button class="btn" id="oGive">Give up</button>
   </div>
 </main>
 
@@ -447,6 +501,14 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
     <p class="foot">Scores live in your <a id="sheetLink" href="#">Make 24 Google Sheet</a>.</p>
   </div>
 </div>
+<div id="olo" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="olT">
+  <div class="obox olbox">
+    <div class="olhd"><h2 id="olT">Daily 24</h2><p class="olsub" id="olS"></p></div>
+    <div class="olbody" id="olB"></div>
+    <p class="olnote" id="olN" role="status" aria-live="polite"></p>
+    <div class="obtns" id="olX"></div>
+  </div>
+</div>
 <div id="helpo" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="hpT">
   <div class="obox">
     <h2 id="hpT">How to play</h2>
@@ -500,10 +562,10 @@ function solve(list,limit){
 }
 const LV={easy:{max:9,minSol:8},medium:{max:13,minSol:2},hard:{max:13,maxSol:3}};
 const LVNAME={easy:'Easy',medium:'Medium',hard:'Hard'};
-function deal(level){
+function deal(level,rnd=Math.random){
   const L=LV[level];
   for(let t=0;t<3000;t++){
-    const nums=Array.from({length:4},()=>1+Math.floor(Math.random()*L.max));
+    const nums=Array.from({length:4},()=>1+Math.floor(rnd()*L.max));
     const n=solve(nums.map(x=>F(x)),L.minSol||(L.maxSol+1)).length;
     if(!n||(L.minSol&&n<L.minSol)||(L.maxSol&&n>L.maxSol))continue;
     return nums;
@@ -690,7 +752,7 @@ $('#start').onclick=()=>{
 };
 function alertMsg(t){showStep(2);const n=$('#nameNote');n.textContent=t;n.classList.add('err');setTimeout(()=>{n.classList.remove('err');n.textContent='Pick a name and a colour for each player.'},2500)}
 let stepN=1;
-function showStep(n){stepN=n;$$('#home .step').forEach(st=>st.hidden=+st.dataset.step!==n);
+function showStep(n){stepN=n;$('#online').hidden=n!==1;$$('#home .step').forEach(st=>st.hidden=+st.dataset.step!==n);
   $$('#steps button').forEach(b=>{const k=+b.dataset.step;b.setAttribute('aria-current',k===n?'step':'false');b.classList.toggle('done',k<n)});
   $('#stepLbl').textContent='Step '+n+' of 3';$('#back').hidden=n===1;$('#next').hidden=n===3;$('#start').hidden=n!==3;
   $('#h1c').textContent=setup.n===1?'Pick your deal':'How do you want to play?'}
@@ -702,8 +764,8 @@ $('#lbBtn').onclick=()=>{renderBoard();$('#lbo').hidden=false};$('#lbClose').onc
 $('#ribbon').onclick=()=>$('#lbBtn').click();$('#syncAlert').onclick=()=>$('#lbBtn').click();
 $('#helpBtn').onclick=()=>{$('#helpo').hidden=false};$('#helpClose').onclick=()=>{$('#helpo').hidden=true};
 let players=[];
-function show(id){clearInterval(vClock);clearFlip();$('#scores').hidden=true;$('#winner').hidden=true;['home','solo','table'].forEach(s=>$('#'+s).hidden=s!==id);$('#solve').hidden=true;clearInterval(clock);E.els=null;window.scrollTo(0,0)}
-document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){if(soloState&&!E.done&&$('#solo').hidden===false){/* leaving mid-hand: no penalty */}show('home');renderSetup();renderBoard();try{document.fullscreenElement&&document.exitFullscreen()}catch(err){}}});
+function show(id){clearInterval(vClock);clearFlip();stopOnline();$('#scores').hidden=true;$('#winner').hidden=true;['home','solo','table'].forEach(s=>$('#'+s).hidden=s!==id);$('#solve').hidden=true;clearInterval(clock);E.els=null;window.scrollTo(0,0)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){if(soloState&&!E.done&&$('#solo').hidden===false){/* leaving mid-hand: no penalty */}show('home');renderSetup();renderBoard();renderOnline();try{document.fullscreenElement&&document.exitFullscreen()}catch(err){}}});
 
 /* ---------- solo ---------- */
 let soloState=null,clock=null;
@@ -851,9 +913,359 @@ function solveEnd(i,won,why){
   }
 }
 
+/* ---------- online: Firebase sign-in + database (REST, no SDK) ---------- */
+const FB={key:'AIzaSyCWum0p0bzFJNiALuo86h1YryqxzWCUxVk',
+  db:'https://firestore.googleapis.com/v1/projects/make-24-fe0cf/databases/(default)/documents',
+  a:lsGet('make24auth',null),
+  save(j){this.a={uid:j.uid,idToken:j.tok,refresh:j.ref,exp:Date.now()+(+j.exp||3600)*1000};lsSet('make24auth',this.a);return this.a.idToken},
+  async token(force){
+    const a=this.a;
+    if(a&&!force&&a.exp>Date.now()+120000)return a.idToken;
+    if(a&&a.refresh){
+      const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+this.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refresh)});
+      if(r.ok){const j=await r.json();return this.save({uid:j.user_id,tok:j.id_token,ref:j.refresh_token,exp:j.expires_in})}
+    }
+    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+this.key,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});
+    if(!r.ok)throw Object.assign(new Error('sign-in failed'),{status:r.status});
+    const j=await r.json();return this.save({uid:j.localId,tok:j.idToken,ref:j.refreshToken,exp:j.expiresIn});
+  },
+  uid(){return this.a&&this.a.uid},
+  async req(method,path,body,qs=''){
+    for(let t=0;t<2;t++){
+      const tok=await this.token(t>0);
+      const r=await fetch(this.db+path+qs,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:body?JSON.stringify(body):undefined});
+      if(r.status===401&&!t)continue;
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok){const er=Array.isArray(j)?j[0]:j;throw Object.assign(new Error((er.error&&er.error.message)||'HTTP '+r.status),{status:r.status,code:er.error&&er.error.status})}
+      return j;
+    }
+  },
+  async get(path){try{const d=await this.req('GET',path);return{data:fromF(d.fields),ut:d.updateTime}}catch(e){if(e.status===404)return null;throw e}},
+  async list(path){const d=await this.req('GET',path,null,'?pageSize=300');return(d.documents||[]).map(x=>({id:x.name.split('/').pop(),data:fromF(x.fields),ut:x.updateTime}))},
+  async create(coll,id,data){const d=await this.req('POST',coll,{fields:toF(data)},'?documentId='+encodeURIComponent(id));return{data:fromF(d.fields),ut:d.updateTime}},
+  // mask: dotted field paths to change; ut: only write if the document hasn't changed since we read it
+  async patch(path,data,mask,ut){
+    const q=[...(mask||[]).map(m=>'updateMask.fieldPaths='+encodeURIComponent(m)),ut?'currentDocument.updateTime='+encodeURIComponent(ut):''].filter(Boolean).join('&');
+    const d=await this.req('PATCH',path,{fields:toF(data)},q?'?'+q:'');return{data:fromF(d.fields),ut:d.updateTime}}
+};
+const toV=v=>v===null||v===undefined?{nullValue:null}:typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):typeof v==='string'?{stringValue:v}:Array.isArray(v)?{arrayValue:{values:v.map(toV)}}:{mapValue:{fields:toF(v)}};
+const toF=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,toV(v)]));
+const fromV=v=>'integerValue' in v?+v.integerValue:'doubleValue' in v?+v.doubleValue:'stringValue' in v?v.stringValue:'booleanValue' in v?v.booleanValue:'arrayValue' in v?(v.arrayValue.values||[]).map(fromV):'mapValue' in v?fromF(v.mapValue.fields):'timestampValue' in v?v.timestampValue:null;
+const fromF=f=>Object.fromEntries(Object.entries(f||{}).map(([k,v])=>[k,fromV(v)]));
+const fp=(...p)=>p.map(s=>/^[A-Za-z_][A-Za-z_0-9]*$/.test(s)?s:'`'+s+'`').join('.');
+const conflict=e=>e&&(e.code==='FAILED_PRECONDITION'||e.code==='ABORTED'||e.status===409);
+const offline=e=>!e||!e.status;   // fetch itself failed: no network, or this page isn't allowed to reach Firebase
+const fmtT=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
+
+/* ---------- your online name ---------- */
+let me=lsGet('make24me',null);
+const meNow=()=>me||{name:(setup.players[0].name||'').trim(),color:setup.players[0].color||COLORS[0]};
+function meFields(id){const m=meNow(),cs=COLORS.slice(0,6);if(!cs.includes(m.color))cs[5]=m.color;return`<label class="mef" for="${id}N">Your name</label><input class="mein" id="${id}N" maxlength="24" autocomplete="nickname" placeholder="Name" value="${esc(m.name)}"><div class="mesw" id="${id}C" role="group" aria-label="Your colour">${cs.map(c=>`<button data-c="${c}" style="--c:${c}" aria-label="Colour" aria-pressed="${c===m.color}"></button>`).join('')}</div>`}
+function meRead(id){const inp=$('#'+id+'N');if(!inp)return me;const n=inp.value.trim().slice(0,24);if(!n){inp.focus();inp.classList.add('err');olNote('Add your name first.','no');return null}
+  const b=$(`#${id}C [aria-pressed="true"]`);me={name:n,color:b?b.dataset.c:COLORS[0]};lsSet('make24me',me);return me}
+document.addEventListener('click',e=>{const b=e.target.closest('.mesw button');if(b)b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+
+/* ---------- the online panel (one overlay, filled per view) ---------- */
+let olTimer=null,olView=null;
+function olOpen(view,title,sub,body,btns){
+  clearInterval(olTimer);olTimer=null;olView=view;
+  $('#olT').textContent=title;$('#olS').textContent=sub||'';$('#olS').hidden=!sub;
+  $('#olB').innerHTML=body;$('#olN').textContent='';$('#olN').className='olnote';
+  $('#olX').innerHTML=(btns||'')+'<button class="btn" data-olclose>Close</button>';
+  $('#olo').hidden=false;
+}
+function olClose(){clearInterval(olTimer);olTimer=null;olView=null;$('#olo').hidden=true;renderOnline()}
+function olNote(t,c=''){const n=$('#olN');n.textContent=t;n.className='olnote '+c}
+const olFail=e=>olNote(offline(e)?'Can’t reach the online board. Check your connection, or open Make 24 from your Home Screen app.':conflict(e)?'Someone else just made a move. Try again.':'Something went wrong ('+(e.message||e)+'). Try again.','no');
+document.addEventListener('click',e=>{if(e.target.closest('[data-olclose]'))olClose()});
+function busy(btn,on,label){if(!btn)return;if(on){btn.dataset.l=btn.textContent;btn.textContent=label||'One moment…';btn.disabled=true}else{btn.textContent=btn.dataset.l||btn.textContent;btn.disabled=false}}
+async function shareText(text,url,btn){
+  try{if(navigator.share){await navigator.share({text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+(url?'\n'+url:''));olNote('Copied. Paste it in a text to your friends.','ok')}catch(e){olNote('Copy this link: '+(url||text))}
+}
+const miniHTML=nums=>`<div class="mini" aria-label="Cards ${nums.join(', ')}">${nums.map(n=>`<span>${n}</span>`).join('')}</div>`;
+
+/* ---------- playing a hand online (re-uses the solo screen) ---------- */
+let OL=null;
+function playOnline(o){
+  if($('#solo').hidden)show('solo');
+  OL=o;$('#solo').classList.add('omode');
+  $('#soloWho').style.setProperty('--c',(me||meNow()).color);$('#soloWho span').textContent=o.title;
+  $('#oBar').innerHTML=o.bar||'';$('#oGive').textContent=o.give||'Give up';$('#oGive').disabled=false;
+  curLv=o.lv||'medium';
+  E.start(o.nums,{root:$('#solo'),cards:$('#sCards'),msg:$('#sMsg'),trail:null},()=>{const ms=Date.now()-o.start;clearInterval(clock);$('#sTime').textContent=fmt(ms);$('#oGive').disabled=true;E.say('24! '+fmtT(ms),'ok');o.onEnd(true,ms)});
+  if(o.msg)E.say(o.msg);
+  clearInterval(clock);const tick=()=>{if(!E.done)$('#sTime').textContent=fmt(Date.now()-o.start)};tick();clock=setInterval(tick,250);
+}
+$('#oGive').onclick=()=>{if(!OL||E.done)return;E.done=true;const ms=Date.now()-OL.start;clearInterval(clock);$('#oGive').disabled=true;if(OL.reveal!==false)E.say(answer(OL.nums)+' = 24','ok');E.render();OL.onEnd(false,ms)};
+function stopOnline(){OL=null;$('#solo').classList.remove('omode');if(LR){clearInterval(LR.poll);(LR.t||[]).forEach(clearTimeout);LR=null}}
+
+/* ---------- daily puzzle ---------- */
+const DAY0=Date.UTC(2026,11,10);
+const dayKey=(d=new Date())=>{const p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+const dayNum=k=>{const[y,m,d]=k.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-DAY0)/864e5)+1};
+const dayLabel=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})};
+const seeded=s=>{let h=1779033703^s.length;for(const c of s){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}};
+const dailyHand=k=>deal('medium',seeded('make24:'+k));
+let D=lsGet('make24daily',{});
+const saveD=()=>lsSet('make24daily',D);
+function dailyStreak(){let n=0;const d=new Date();if(!(D[dayKey(d)]||{}).solved)d.setDate(d.getDate()-1);while((D[dayKey(d)]||{}).solved){n++;d.setDate(d.getDate()-1)}return n}
+function renderOnline(){
+  const k=dayKey(),r=D[k],s=dailyStreak();
+  $('#dailySub').textContent=r&&r.done?(r.solved?'Solved · '+fmtT(r.ms):'Gave up today'):r&&r.start?'Clock is running':'#'+dayNum(k)+' · today’s hand';
+  $('#dailyStreak').hidden=!s;$('#dailyStreak').textContent=s;
+  const live=CHS.length;$('#chalSub').textContent=live?live+' challenge'+(live>1?'s':''):'Play with friends';
+}
+$('#dailyBtn').onclick=()=>{const k=dayKey(),r=D[k];if(r&&r.done)dailyBoard(k);else dailyIntro(k)};
+function dailyIntro(k){
+  const r=D[k]||{};
+  olOpen('dintro','Daily 24 #'+dayNum(k),dayLabel(k),
+    `<p class="olp">Everyone gets the same four cards today. You get <b>one try</b>: the clock starts when the cards appear and keeps running if you leave.</p>${r.start?'':meFields('dm')}`,
+    `<button class="btn main" id="dGo">${r.start?'Keep going':'Start the clock'}</button>`);
+  $('#dGo').onclick=()=>startDaily(k);
+}
+function startDaily(k){
+  if(!(D[k]||{}).start&&!meRead('dm'))return;
+  const r=D[k]||(D[k]={});if(!r.start){r.start=Date.now();saveD()}
+  $('#olo').hidden=true;olView=null;
+  playOnline({title:'Daily 24 #'+dayNum(k),nums:dailyHand(k),lv:'medium',start:r.start,give:'Give up',
+    bar:`<span>${esc(dayLabel(k))}</span><span>One try · fastest wins</span>`,
+    onEnd:(solved,ms)=>{Object.assign(r,{done:true,solved,ms:Math.min(3600000,Math.max(2000,Math.round(ms)))});delete r.start;saveD();
+      if(solved)E.say('24! '+fmtT(r.ms)+'. Posting your time…','ok');
+      sendDaily(k).catch(()=>{});setTimeout(()=>{if(OL&&OL.title==='Daily 24 #'+dayNum(k)){show('home');renderSetup();renderBoard();renderOnline()}dailyBoard(k)},solved?1200:2600)}});
+}
+async function sendDaily(k){
+  const r=D[k];if(!r||!r.done||r.sent)return;
+  await FB.token();const m=me||meNow();
+  try{await FB.req('PATCH',`/daily/${k}/times/${FB.uid()}`,{fields:toF({name:m.name||'Player',color:m.color,ms:r.ms,solved:!!r.solved,at:Date.now()})},'?currentDocument.exists=false')}
+  catch(e){if(!(e.status===409||e.code==='ALREADY_EXISTS'||e.code==='FAILED_PRECONDITION'))throw e}
+  r.sent=true;saveD();
+}
+async function dailyBoard(k){
+  const r=D[k]||{},n=dayNum(k),s=dailyStreak();
+  const mine=r.done?`<p class="olme">${r.solved?'You solved it in <b>'+fmtT(r.ms)+'</b>':'You gave up today'}${s?` · <b>${s}</b> day streak`:''}</p>`:'';
+  olOpen('dboard','Daily 24 #'+n,dayLabel(k),`${miniHTML(dailyHand(k))}${mine}<ol class="rank" id="dRank"><li class="wait">Loading today’s times…</li></ol>`,
+    `<button class="btn main" id="dShare"${r.done?'':' hidden'}>Share</button>`);
+  $('#dShare').onclick=()=>shareText(`Make 24 #${n} · ${r.solved?fmtT(r.ms):'gave up'}${s>1?' · '+s+' day streak':''}`,location.origin+location.pathname);
+  const load=async()=>{
+    try{await sendDaily(k)}catch(e){}
+    try{const rows=(await FB.list(`/daily/${k}/times`)).map(x=>Object.assign({id:x.id},x.data));
+      if(olView!=='dboard')return;rankList(rows,FB.uid());
+      if(r.done&&!r.sent)olNote('Your time is saved on this phone and will post when you’re back online.')}
+    catch(e){if(olView!=='dboard')return;$('#dRank').innerHTML=r.done?rankRow({id:'me',name:(me||meNow()).name,color:(me||meNow()).color,ms:r.ms,solved:r.solved},1,'me'):'';olFail(e)}
+  };
+  await load();if(olView==='dboard')olTimer=setInterval(load,15000);
+}
+const rankRow=(x,i,mine)=>`<li class="${x.id===mine?'me':''}"><span class="rk">${x.solved?i:'–'}</span><i style="--c:${COLORS.includes(x.color)?x.color:'#9aa6c2'}"></i><b>${esc(x.name)}${x.id===mine?' <em>you</em>':''}</b><span class="tm${x.solved?'':' gu'}">${x.solved?fmtT(x.ms):'gave up'}</span></li>`;
+function rankList(rows,mine){
+  rows.sort((a,b)=>(b.solved-a.solved)||(a.solved?a.ms-b.ms:0)||a.at-b.at);
+  $('#dRank').innerHTML=rows.length?rows.map((x,i)=>rankRow(x,i+1,mine)).join(''):'<li class="wait">No times yet today. Be the first.</li>';
+  const me_=rows.findIndex(x=>x.id===mine);if(me_>=0&&rows[me_].solved)olNote(`You’re ${ord(me_+1)} of ${rows.length} today.`);
+}
+const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
+
+/* ---------- challenges ---------- */
+let CHS=lsGet('make24chals',[]);   // challenges on this phone: [{id,mode,host,at}]
+const saveCHS=()=>lsSet('make24chals',CHS.slice(0,20));
+const chLink=id=>location.origin+location.pathname+'?c='+id;
+const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(14)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
+const MODE={live:'Live race',turns:'Take turns'};
+const handOf=(d,i)=>String(d.hands[i]).split(',').map(Number);
+$('#chalBtn').onclick=()=>chalList();
+function chalList(){
+  const items=CHS.map(c=>`<button class="chrow" data-ch="${esc(c.id)}"><b>${esc(MODE[c.mode]||'Challenge')}</b><small>${esc(c.host)} · ${new Date(c.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</small></button>`).join('');
+  olOpen('clist','Challenge','Play the same hands as your friends',
+    `<p class="olp"><b>Live race:</b> everyone plays at the same time; first to 24 takes the point. <b>Take turns:</b> play whenever you like; fastest on each hand gets the point.</p>${items?`<div class="chlist">${items}</div>`:''}`,
+    `<button class="btn main" id="cNew">New challenge</button>`);
+  $('#cNew').onclick=newChal;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b)openChal(b.dataset.ch)});
+function newChal(){
+  olOpen('cnew','New challenge','Up to 4 players',
+    `${meFields('nc')}<h3 class="olh">How to play</h3><div class="seg two" id="ncMode" role="group" aria-label="Challenge type"><button data-m="live" aria-pressed="true">Live race<small>All at once</small></button><button data-m="turns" aria-pressed="false">Take turns<small>Anytime today</small></button></div>
+     <h3 class="olh">Hands</h3><div class="seg" id="ncN" role="group" aria-label="Number of hands"><button data-v="5" aria-pressed="true">5</button><button data-v="7" aria-pressed="false">7</button><button data-v="10" aria-pressed="false">10</button><button data-v="15" aria-pressed="false">15</button></div>
+     <h3 class="olh">Deal</h3><div class="seg" id="ncLv" role="group" aria-label="Deal level"><button data-l="mixed" aria-pressed="true">Mixed</button><button data-l="easy" aria-label="Easy" aria-pressed="false"><i class="dt" style="--d:#2f9e44"></i></button><button data-l="medium" aria-label="Medium" aria-pressed="false"><i class="dt" style="--d:#e8930c"></i><i class="dt" style="--d:#e8930c"></i></button><button data-l="hard" aria-label="Hard" aria-pressed="false"><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i></button></div>`,
+    `<button class="btn main" id="ncGo">Create &amp; invite</button>`);
+  ['#ncMode','#ncN','#ncLv'].forEach(s=>$(s).onclick=e=>{const b=e.target.closest('button');if(b)$(s).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $('#ncGo').onclick=createChal;
+}
+async function createChal(){
+  const m=meRead('nc');if(!m)return;
+  const pick=s=>$(s+' [aria-pressed="true"]').dataset,mode=pick('#ncMode').m,n=+pick('#ncN').v,lv=pick('#ncLv').l;
+  const btn=$('#ncGo');busy(btn,true,'Creating…');
+  try{
+    await FB.token();const uid=FB.uid(),id=rid(),hands=[],lvs=[];
+    for(let i=0;i<n;i++){const l=lv==='mixed'?['easy','medium','hard'][i%3]:lv;lvs.push(l);hands.push(deal(l).join(','))}
+    await FB.create('/challenges',id,{host:uid,hostName:m.name,mode,n,hands,lvs,players:{[uid]:{name:m.name,color:m.color,at:Date.now()}},
+      status:mode==='live'?'lobby':'open',round:0,wins:{},scores:{},pass:{},created:Date.now()});
+    remember(id,mode,m.name);await openChal(id);
+    shareChal();
+  }catch(e){busy(btn,false);olFail(e)}
+}
+function remember(id,mode,host){CHS=[{id,mode,host,at:Date.now()},...CHS.filter(c=>c.id!==id)];saveCHS()}
+let CC=null;   // the challenge being viewed: {id,d,ut,res}
+function shareChal(){if(!CC||!CC.d)return;const d=CC.d;shareText(`${d.hostName} challenged you to Make 24 (${MODE[d.mode]}, ${d.n} hands). Tap to join:`,chLink(CC.id))}
+async function openChal(id){
+  CC={id};olOpen('chal','Challenge','',`<p class="olp wait">Loading…</p>`,'');
+  await chRefresh();
+  if(olView==='chal'&&CC&&CC.id===id)olTimer=setInterval(chRefresh,CC.d&&CC.d.mode==='live'&&CC.d.status!=='done'?1000:5000);
+}
+async function chRefresh(){
+  const id=CC&&CC.id;if(!id)return;
+  try{
+    const g=await FB.get('/challenges/'+id);if(!CC||CC.id!==id||olView!=='chal')return;
+    if(!g){CHS=CHS.filter(c=>c.id!==id);saveCHS();$('#olB').innerHTML='<p class="olp">This challenge doesn’t exist any more.</p>';return}
+    CC.d=g.data;CC.ut=g.ut;
+    if(CC.d.mode==='turns'){const rs=await FB.list(`/challenges/${id}/results`);CC.res=Object.fromEntries(rs.map(x=>[x.id,x.data]))}
+    if(FB.uid()&&CC.d.players[FB.uid()])remember(id,CC.d.mode,CC.d.hostName);
+    renderChal();
+  }catch(e){if(olView==='chal')olFail(e)}
+}
+const playersOf=d=>Object.entries(d.players||{}).map(([uid,p])=>Object.assign({uid},p)).sort((a,b)=>a.at-b.at);
+function turnsTable(d,res){
+  // fastest solver on each hand gets a point (ties share it)
+  const ps=playersOf(d).map(p=>{const r=res[p.uid]||{times:[]};return Object.assign(p,{times:r.times||[],done:!!r.done,pts:0,solved:0,total:0})});
+  for(let i=0;i<d.n;i++){const best=Math.min(...ps.map(p=>p.times[i]>=0?p.times[i]:Infinity));ps.forEach(p=>{if(p.times[i]>=0){p.solved++;p.total+=p.times[i];if(p.times[i]===best)p.pts++}})}
+  return ps.sort((a,b)=>b.pts-a.pts||b.solved-a.solved||a.total-b.total);
+}
+function renderChal(){
+  const d=CC.d,uid=FB.uid(),inIt=!!(uid&&d.players[uid]),ps=playersOf(d),full=ps.length>=4,open=d.status==='lobby'||d.status==='open';
+  if(!inIt&&open&&!full&&$('#jcN'))return;   // don't wipe a name being typed
+  $('#olT').textContent=MODE[d.mode]||'Challenge';
+  $('#olS').hidden=false;$('#olS').textContent=`${d.hostName}’s challenge · ${d.n} hands`;
+  let body='',btns='';
+  if(!inIt){
+    if(!open)body=`<p class="olp">This race has already started.</p>`;
+    else if(full)body=`<p class="olp">This challenge is full (4 players).</p>`;
+    else{body=`<p class="olp">${esc(d.hostName)} invited you. ${d.mode==='live'?'Everyone plays the same hands at the same time; first to 24 takes each point.':'Play the same hands whenever you like; fastest on each hand gets the point.'}</p>${meFields('jc')}`;btns=`<button class="btn main" id="cJoin">Join</button>`}
+  }
+  if(d.mode==='turns'){
+    const ps2=turnsTable(d,CC.res||{}),mine=(CC.res||{})[uid];
+    body+=`<ol class="rank">${ps2.map((p,i)=>`<li class="${p.uid===uid?'me':''}"><span class="rk">${i+1}</span><i style="--c:${p.color}"></i><b>${esc(p.name)}${p.uid===uid?' <em>you</em>':''}</b><span class="tm">${p.done?p.pts+' pt'+(p.pts===1?'':'s'):p.times.length?'playing · '+p.times.length+'/'+d.n:'not started'}</span></li>`).join('')}</ol>`;
+    if(ps2.every(p=>p.done)&&ps2.length>1)body+=`<p class="olme"><b>${esc(ps2[0].name)}</b> wins with ${ps2[0].pts} point${ps2[0].pts===1?'':'s'}.</p>`;
+    if(inIt)btns=mine&&mine.done?'':`<button class="btn main" id="cPlay">${mine&&mine.times&&mine.times.length?'Keep playing':'Play my hands'}</button>`;
+  }else{
+    const sc=d.scores||{};
+    body+=`<ol class="rank">${ps.slice().sort((a,b)=>d.status==='lobby'?0:(sc[b.uid]||0)-(sc[a.uid]||0)).map((p,i)=>`<li class="${p.uid===uid?'me':''}"><span class="rk">${d.status==='lobby'?'':i+1}</span><i style="--c:${p.color}"></i><b>${esc(p.name)}${p.uid===uid?' <em>you</em>':''}${p.uid===d.host?' <em>host</em>':''}</b><span class="tm">${d.status==='lobby'?'ready':(sc[p.uid]||0)+' pt'+((sc[p.uid]||0)===1?'':'s')}</span></li>`).join('')}</ol>`;
+    if(d.status==='lobby'&&inIt){
+      if(uid===d.host){btns=`<button class="btn main" id="cStart"${ps.length<2?' disabled':''}>Start the race</button>`;body+=`<p class="olp">${ps.length<2?'Waiting for at least one friend to join. Send them the link.':'Everyone in? Start when you’re ready.'}</p>`}
+      else body+=`<p class="olp wait">Waiting for ${esc(d.hostName)} to start…</p>`;
+    }else if(d.status==='live'&&inIt)btns=`<button class="btn main" id="cRace">Back to the race</button>`;
+    else if(d.status==='done'){const top=ps.slice().sort((a,b)=>(sc[b.uid]||0)-(sc[a.uid]||0));body+=`<p class="olme"><b>${esc(top[0].name)}</b> wins the race with ${sc[top[0].uid]||0} point${(sc[top[0].uid]||0)===1?'':'s'}.</p>`}
+  }
+  const canInvite=inIt&&open&&!full;
+  $('#olB').innerHTML=body;
+  $('#olX').innerHTML=btns+(canInvite?`<button class="btn" id="cInvite">Invite</button>`:'')+'<button class="btn" data-olclose>Close</button>';
+  const on=(s,f)=>{const b=$(s);if(b)b.onclick=f};
+  on('#cJoin',joinChal);on('#cInvite',shareChal);on('#cPlay',playTurns);on('#cStart',startRace);on('#cRace',enterRace);
+  if(d.mode==='live'&&d.status==='live'&&inIt&&!LR)enterRace();
+}
+async function joinChal(){
+  const m=meRead('jc');if(!m)return;const btn=$('#cJoin');busy(btn,true,'Joining…');
+  try{await FB.token();const uid=FB.uid();
+    await FB.patch('/challenges/'+CC.id,{players:{[uid]:{name:m.name,color:m.color,at:Date.now()}}},[fp('players',uid)]);
+    remember(CC.id,CC.d.mode,CC.d.hostName);await chRefresh();
+  }catch(e){busy(btn,false);if(e.status===403){await chRefresh();olNote('Couldn’t join: the challenge is full or already started.','no')}else olFail(e)}
+}
+
+/* take turns: play each hand at your own pace */
+let CST=lsGet('make24chstart',{});
+async function playTurns(){
+  const id=CC.id,d=CC.d,uid=FB.uid();
+  const res=Object.assign({times:[],done:false},(CC.res||{})[uid]||{});
+  const next=i=>{
+    if(i>=d.n){res.done=true;show('home');renderSetup();renderBoard();renderOnline();openChal(id);return}
+    const k=id+':'+i;if(!CST[k]){CST[k]=Date.now();lsSet('make24chstart',CST)}
+    playOnline({title:`Hand ${i+1} of ${d.n}`,nums:handOf(d,i),lv:(d.lvs||[])[i],start:CST[k],give:'Skip',
+      bar:`<span>${esc(d.hostName)}’s challenge</span><span>Fastest on each hand scores</span>`,
+      onEnd:async(solved,ms)=>{
+        res.times[i]=solved?Math.round(ms):-1;res.done=res.times.length>=d.n;delete CST[k];lsSet('make24chstart',CST);
+        const m=me||meNow();
+        try{await FB.patch(`/challenges/${id}/results/${uid}`,{name:m.name,color:m.color,times:res.times,done:res.done})}catch(e){E.say('Couldn’t save that hand. Check your connection.','no');return}
+        setTimeout(()=>{if(OL)next(i+1)},solved?900:2200);
+      }});
+  };
+  $('#olo').hidden=true;olView=null;clearInterval(olTimer);
+  next(res.times.length);
+}
+
+/* live race: every phone polls the challenge; the first to solve claims the round */
+let LR=null;
+async function startRace(){const b=$('#cStart');busy(b,true,'Starting…');
+  try{await FB.patch('/challenges/'+CC.id,{status:'live',round:0},['status','round'],CC.ut);await chRefresh()}catch(e){busy(b,false);olFail(e)}}
+function enterRace(){
+  if(LR)return;const id=CC.id;
+  $('#olo').hidden=true;olView=null;clearInterval(olTimer);
+  show('solo');$('#solo').classList.add('omode');
+  LR={id,d:CC.d,ut:CC.ut,round:-1,t:[]};
+  LR.poll=setInterval(racePoll,800);raceDoc(CC.d,CC.ut);
+}
+async function racePoll(){const L=LR;if(!L||L.busy)return;try{const g=await FB.get('/challenges/'+L.id);if(g&&LR===L)raceDoc(g.data,g.ut)}catch(e){}}
+function raceBar(d){const sc=d.scores||{},uid=FB.uid();return playersOf(d).map(p=>`<span class="rchip${p.uid===uid?' me':''}" style="--c:${p.color}"><i></i>${esc(p.name)} <b>${sc[p.uid]||0}</b></span>`).join('')}
+function raceDoc(d,ut){
+  const L=LR;if(!L)return;
+  if(ut&&L.ut&&ut<L.ut)return;          // older than what we have
+  L.d=d;L.ut=ut;$('#oBar').innerHTML=raceBar(d);
+  const uid=FB.uid();
+  if(d.round!==L.round){
+    const prev=L.round;L.round=d.round;L.t.forEach(clearTimeout);L.t=[];
+    let wait=0;
+    if(prev>=0&&prev<d.round){
+      const w=(d.wins||{})['r'+prev],who=w&&w!=='none'&&d.players[w],sol=answer(handOf(d,prev));
+      if(!E.done)E.done=true;if(E.els)E.render();$('#oGive').disabled=true;clearInterval(clock);
+      E.say(w===uid?'You got it first! Point to you.':who?esc(who.name)+' got it first: '+sol:'Nobody got it: '+sol,w===uid?'ok':'');
+      wait=2200;
+    }
+    if(d.status==='done'||d.round>=d.n){L.t.push(setTimeout(()=>{const id=L.id;show('home');renderSetup();renderBoard();renderOnline();openChal(id)},wait||600));return}
+    L.t.push(setTimeout(()=>countdown(d.round),wait));
+    return;
+  }
+  // everyone passed on this round: move on (only one phone's write wins)
+  const ps=Object.keys(d.players);
+  if(d.status==='live'&&!(d.wins||{})['r'+d.round]&&ps.every(u=>(d.pass||{})[u]===d.round))advance(d.round,'none');
+}
+function countdown(r){
+  const L=LR;if(!L)return;OL=null;E.els=null;
+  $('#soloWho span').textContent=`Hand ${r+1} of ${L.d.n}`;$('#soloWho').style.setProperty('--c',(me||meNow()).color);
+  $('#oGive').disabled=true;$('#sMsg').textContent='';$('#sMsg').className='msg';$('#sTime').textContent='0:00';
+  [3,2,1].forEach((n,k)=>L.t.push(setTimeout(()=>{if(LR===L)$('#sCards').innerHTML=`<div class="cdown" aria-live="assertive">${n}</div>`},k*700)));
+  L.t.push(setTimeout(()=>{if(LR!==L||L.round!==r)return;
+    playOnline({title:`Hand ${r+1} of ${L.d.n}`,nums:handOf(L.d,r),lv:(L.d.lvs||[])[r],start:Date.now(),give:'Pass',reveal:false,bar:raceBar(L.d),
+      onEnd:(solved)=>solved?claim(r):pass(r)});
+  },2100));
+}
+async function claim(r){
+  const L=LR;if(!L)return;E.say('24! Checking you were first…','ok');L.busy=true;
+  try{
+    for(let t=0;t<6&&LR===L;t++){
+      const d=L.d,uid=FB.uid();
+      if(d.round!==r||(d.wins||{})['r'+r])break;
+      const last=r+1>=d.n;
+      try{const res=await FB.patch('/challenges/'+L.id,{wins:{['r'+r]:uid},scores:{[uid]:((d.scores||{})[uid]||0)+1},round:r+1,status:last?'done':'live'},[fp('wins','r'+r),fp('scores',uid),'round','status'],L.ut);
+        L.busy=false;raceDoc(res.data,res.ut);return}
+      catch(e){if(!conflict(e)){E.say('Connection problem. Trying again…','no');await new Promise(z=>setTimeout(z,600))}
+        const g=await FB.get('/challenges/'+L.id).catch(()=>null);if(g){L.d=g.data;L.ut=g.ut}}
+    }
+  }finally{L.busy=false}
+  if(LR===L)raceDoc(L.d,L.ut);
+}
+async function pass(r){
+  const L=LR;if(!L)return;E.say('You passed. Waiting for the others…');
+  try{const uid=FB.uid(),res=await FB.patch('/challenges/'+L.id,{pass:{[uid]:r}},[fp('pass',uid)]);raceDoc(res.data,res.ut)}catch(e){E.say('Connection problem. Your pass didn’t send.','no');$('#oGive').disabled=false;E.done=false}
+}
+async function advance(r,who){
+  const L=LR;if(!L||L.busy)return;L.busy=true;
+  try{const last=r+1>=L.d.n,res=await FB.patch('/challenges/'+L.id,{wins:{['r'+r]:who},round:r+1,status:last?'done':'live'},[fp('wins','r'+r),'round','status'],L.ut);L.busy=false;raceDoc(res.data,res.ut)}
+  catch(e){L.busy=false}
+}
+
+/* open a challenge link: ?c=<id> */
+{const q=new URLSearchParams(location.search).get('c');if(q&&/^[a-z0-9]{6,40}$/.test(q)){history.replaceState(null,'',location.pathname);setTimeout(()=>openChal(q),0)}}
+for(const k of Object.keys(D))if(D[k].done&&!D[k].sent)sendDaily(k).catch(()=>{});
+
 if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-window.__m24={seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T};
-renderSetup();renderBoard();showStep(1);
+window.__m24={seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
+renderSetup();renderBoard();renderOnline();showStep(1);
 }
 </script>
 </body>
