@@ -93,7 +93,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 .hnav .go{grid-column:2}
 .salert{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:rgba(224,49,63,.16);box-shadow:inset 0 0 0 1px rgba(255,107,107,.45);color:#ffd6d9;font:600 13px Inter,sans-serif;text-align:left}
 .salert i{width:9px;height:9px;border-radius:50%;background:#ff6b6b;flex:none}.salert span{flex:1}.salert b{color:#ffe066;text-decoration:underline}
-.ribbon{align-self:center;display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 16px;border-radius:999px;background:linear-gradient(90deg,#e9c46a,#ffd27a);color:#3a2a05;font-weight:800;font-size:13px;box-shadow:0 4px 12px -4px rgba(233,196,106,.6);border:0}
+.ribbon{align-self:flex-start;display:flex;align-items:center;gap:8px;min-height:40px;margin:-6px 0 -4px;padding:6px 14px;border-radius:999px;background:linear-gradient(90deg,#e9c46a,#ffd27a);color:#3a2a05;font-weight:800;font-size:13px;box-shadow:0 4px 12px -4px rgba(233,196,106,.6);border:0}
 .ribbon svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
 .sync{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
 .sync i{width:9px;height:9px;border-radius:50%;background:#9aa6c2;flex:none}
@@ -117,6 +117,7 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
       <button class="hb" id="helpBtn" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/></svg></button>
     </div>
   </header>
+  <button class="ribbon" id="ribbon" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg><span></span></button>
   <button class="salert" id="syncAlert" hidden><i></i><span>Scores aren’t saving to Google Sheets</span><b>Fix</b></button>
   <div>
     <nav class="steps" id="steps" aria-label="Setup steps"><button data-step="1" aria-label="Step 1, players"><i></i></button><button data-step="2" aria-label="Step 2, names"><i></i></button><button data-step="3" aria-label="Step 3, game"><i></i></button></nav>
@@ -169,7 +170,6 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
     <button class="go" id="next">Next</button>
     <button class="go" id="start" hidden>DEAL THE CARDS</button>
   </div>
-  <button class="ribbon" id="ribbon" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg><span></span></button>
 </main>
 
 <style>
@@ -294,6 +294,9 @@ h1,h2{font-family:Rubik,sans-serif;margin:0;line-height:1.05}
 .solve.r90 .sin,.solve.r270 .sin{position:absolute;left:50%;top:50%;width:min(calc(100vh - 30px),560px);max-width:none;grid-template-columns:1fr!important;transform:translate(-50%,-50%) rotate(90deg)}
 .solve.r270 .sin{transform:translate(-50%,-50%) rotate(-90deg)}
 .solve.r90 .vcards,.solve.r270 .vcards{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,calc((100vw - 330px) / 1.45))}
+.solve.row .vcards{display:flex!important;justify-content:center;gap:10px;width:100%!important;max-width:560px;justify-self:center}
+.solve.row .vcards .card{flex:none;width:calc((100% - 30px) / 4)}
+.solve.row.r90 .sin,.solve.row.r270 .sin{width:min(calc(100vh - 30px),520px)}
 .sin{width:min(100%,720px);display:grid;gap:12px}
 .shd{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .shd b{display:flex;align-items:center;gap:8px;font:600 15px/1.2 Inter,sans-serif;color:#c6cfe4}.shd b::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
@@ -822,7 +825,7 @@ function buzz(i){
   const p=players[i],corner=CORNERS[players.length][i],sv=$('#solve');
   T.busy=true;
   const seat=T.flip?seatOf(i):(corner[0]==='t'?'n':'s');
-  sv.style.setProperty('--c',p.color);sv.classList.toggle('flip',seat==='n');sv.classList.toggle('r90',seat==='w');sv.classList.toggle('r270',seat==='e');
+  sv.style.setProperty('--c',p.color);sv.classList.toggle('row',!!T.flip);sv.classList.toggle('flip',seat==='n');sv.classList.toggle('r90',seat==='w');sv.classList.toggle('r270',seat==='e');
   $('#vWho').textContent=p.name+', make 24';
   sv.hidden=false;
   E.start(T.nums,{root:sv,cards:$('#vCards'),msg:$('#vMsg'),trail:null},()=>solveEnd(i,true));

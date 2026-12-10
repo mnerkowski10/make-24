@@ -531,3 +531,25 @@ def test_leaderboard_and_help_panels(open_game):
     pg.click("#lbClose"); assert pg.is_hidden("#lbo")
     pg.click("#helpBtn"); assert pg.is_visible("#helpo") and "Flip" in pg.inner_text("#helpo")
     pg.click("#helpClose"); assert pg.is_hidden("#helpo")
+
+
+@pytest.mark.parametrize("who", ["Ann", "Ben", "Cat"])
+def test_flip_solve_cards_stay_in_one_row(open_game, who):
+    pg = open_game(844, 390)
+    pg.clock.install()
+    start_flip(pg, ["Ann", "Ben", "Cat", "Dan"])
+    pg.clock.run_for(3100)
+    pg.click("#fTap"); pg.locator("#whoList button", has_text=who).click()
+    pg.clock.run_for(800)                     # let the staggered deal-in animation finish
+    pg.wait_for_timeout(50)
+    shown = pg.eval_on_selector_all("#vCards .card .n", "ns => ns.map(n => n.textContent)")
+    assert shown == pg.evaluate("__m24.table().nums.map(String)")          # same order as the strips
+    # one line in the player's own (rotated) view: same layout top, left-to-right, same size, no 2x2 wrap
+    pos = pg.eval_on_selector_all("#vCards .card", "cs => cs.map(c => [c.offsetTop, c.offsetLeft, c.offsetWidth])")
+    tops, lefts, widths = [p[0] for p in pos], [p[1] for p in pos], [p[2] for p in pos]
+    assert max(tops) - min(tops) <= 1, pos
+    assert lefts == sorted(lefts) and len(set(lefts)) == 4, pos
+    assert max(widths) - min(widths) <= 1 and min(widths) >= 40, pos
+    for sel in ["#vCards", "#solve .ops", "#vGive"]:
+        b = pg.locator(sel).bounding_box()
+        assert b["x"] >= 0 and b["y"] >= 0 and b["x"] + b["width"] <= 844 and b["y"] + b["height"] <= 390, sel

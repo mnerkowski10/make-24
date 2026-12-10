@@ -92,6 +92,7 @@ CHECK_JS = """
     const kids = [...main.children].filter(vis);
     const bottom = Math.max(...kids.map(k => R(k).bottom));
     if (mode === 'home' && document.documentElement.scrollWidth > W + 1) issues.push('home scrolls sideways');
+    if (mode === 'home') { const rb = document.querySelector('#ribbon'), nv = document.querySelector('.hnav'); if (vis(rb) && (overlap(R(rb), R(nv)) || R(rb).bottom > H)) issues.push('leader ribbon hidden behind the buttons'); }
     if (mode === 'solo' && document.documentElement.scrollHeight > H + 1) issues.push('solo screen scrolls: ' + document.documentElement.scrollHeight + 'px tall');
     if (mode === 'solo' && bottom < H * 0.8) issues.push('solo screen leaves ' + Math.round(100 - bottom / H * 100) + '% of the phone empty');
   }
@@ -185,6 +186,9 @@ def test_flip_table(open_game, w, h, n):
     pg.click("#fTap")
     if n > 1:
         check(pg, "overlay-who", f"flip-who{n}-{_tag(w, h)}")
+        pg.locator("#whoList button").nth(n - 1).click()           # the last seat: top, or a side
+        pg.wait_for_timeout(450)
+        check(pg, "solve", f"flip-solve{n}-{_tag(w, h)}")
 
 
 @pytest.mark.parametrize("w,h", SIZES, ids=[_tag(*s) for s in SIZES])
