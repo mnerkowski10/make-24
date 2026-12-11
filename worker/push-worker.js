@@ -159,6 +159,23 @@ export default {
       return json({ ok: true, devices: list.length });
     }
 
+    if (path === '/test') {                                     // sample of every alert, to the caller's own phones only
+      const once = 't:' + who.uid;
+      if (await env.SUBS.get(once)) return json({ error: 'wait a minute' }, 429);
+      await env.SUBS.put(once, '1', { expirationTtl: 60 });
+      const url = APP, samples = [
+        { title: 'Ben joined your challenge', body: 'Everyone in? Start the race.', url, tag: 'test-join' },
+        { title: 'The race is on!', body: 'Ben started the live race. Jump in now.', url, tag: 'test-start' },
+        { title: 'Ben finished their hands', body: 'Your turn: play yours to see who wins.', url, tag: 'test-turn' },
+        { title: 'You won! \u{1F3C6}', body: 'Fastest on 3 of 5 hands. Tap to see the results.', url, tag: 'test-won' },
+        { title: 'Ben won the challenge', body: 'Ben was faster this time. Tap for a rematch.', url, tag: 'test-lost' },
+      ];
+      const subs = await subsOf(env, who.uid);
+      let sent = 0;
+      for (const msg of samples) for (const s of subs) { try { if (await sendPush(s, msg, env) < 300) sent++ } catch (e) { } await new Promise(r => setTimeout(r, 1200)) }
+      return json({ ok: true, sent, devices: subs.length });
+    }
+
     if (path === '/notify') {
       const cid = String(body.cid || ''), ev = String(body.ev || '');
       if (!/^[A-Za-z0-9_-]{4,40}$/.test(cid) || !['join', 'start', 'done', 'end'].includes(ev)) return json({ error: 'bad' }, 400);

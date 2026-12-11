@@ -767,6 +767,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
     <label class="mef" id="pfFontL">Card font</label>
     <div class="pffont" id="pfFont" role="group" aria-labelledby="pfFontL"><button data-f="fraunces">Classic 24</button><button data-f="rubik">Rounded 24</button></div>
     <button class="pfpush" id="pfPush" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">🔔</span><span><b>Challenge alerts</b><small id="pfPushS"></small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="btn" id="pfPushTest" hidden>Send me test alerts</button>
     <p class="olnote" id="pfNote" role="status"></p>
     <button class="go" id="pfGo">LET’S PLAY</button>
     <button class="btn" id="pfX" hidden>Cancel</button>
@@ -1606,7 +1607,7 @@ function openProfile(first){
   $('#pfT').textContent=first?'What should we call you?':'Your profile';
   $('#pfS').textContent=first?'Your name goes on the daily board and in challenges. You only do this once.':'This is the name your friends see.';
   $('#pfGo').textContent=first?'LET’S PLAY':'SAVE';$('#pfX').hidden=first;$('#pfNote').textContent='';
-  pfPaint();pfFontPaint();$('#pfPush').hidden=true;if(!first)try{pfPushPaint()}catch(e){}
+  pfPaint();pfFontPaint();$('#pfPush').hidden=true;$('#pfPushTest').hidden=true;if(!first)try{pfPushPaint()}catch(e){}
   $('#profo').hidden=false;
 }
 $('#pfN').addEventListener('input',pfPaint);
@@ -1655,7 +1656,14 @@ const AB={get v(){return document.documentElement.dataset.font||'fraunces'},
 AB.init();
 const _record=record;record=function(p,result,ms,...rest){AB.hand(result,ms);return _record(p,result,ms,...rest)};
 function pfFontPaint(){const v=document.documentElement.dataset.font||'fraunces';$$('#pfFont button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===v))}
-$('#pfPush').onclick=async()=>{const b=$('#pfPush');b.disabled=true;try{PUSH.state()==='on'?await PUSH.off():await PUSH.on()}catch(e){}b.disabled=false;pfPushPaint()};
+$('#pfPush').onclick=async()=>{const b=$('#pfPush');b.disabled=true;let err='';
+  try{const r=PUSH.state()==='on'?await PUSH.off():await PUSH.on();if(r==='blocked')err='Alerts are blocked for this site in your browser settings.';else if(r==='homescreen')err='On iPhone, add Make 24 to your Home Screen and open it from there first.';else if(r==='off'&&PUSH.state()!=='on'&&b.getAttribute('aria-pressed')!=='true')err='You didn’t allow alerts. Tap again to try.'}
+  catch(e){err='Couldn’t turn on alerts ('+(e&&e.message||'error')+'). Try again.'}
+  b.disabled=false;pfPushPaint();if(err)$('#pfPushS').textContent=err};
+$('#pfPushTest').onclick=async()=>{const b=$('#pfPushTest');busy(b,true,'Sending…');let t='';
+  try{const r=await PUSH.post('/test',{});t=r.devices?`Sent ${r.sent} test alert${r.sent===1?'':'s'}. Lock your phone to see them arrive.`:'This phone isn’t signed up yet. Turn the switch off and on again.'}
+  catch(e){t=e.status===429?'Just sent some. Try again in a minute.':'Couldn’t send test alerts. Check your connection.'}
+  busy(b,false);b.textContent='Send me test alerts';$('#pfPushS').textContent=t};
 $('#pfFont').onclick=e=>{const b=e.target.closest('button');if(b){AB.set(b.dataset.f);pfFontPaint()}};
 
 
@@ -1699,7 +1707,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-push
   const row=b.closest('.pushrow');if(row)row.outerHTML=r==='on'?`<p class="pushrow ok"><span>✅</span><span>Alerts are on for this phone.</span></p>`:pushRow()||'';
   pfPushPaint();if(r==='err')olNote('Couldn’t turn on alerts. Try again in a moment.','no')});
 function pfPushPaint(){const b=$('#pfPush');if(!b)return;const st=PUSH.state();b.hidden=st==='no';
-  b.setAttribute('aria-pressed',st==='on');$('#pfPushS').textContent={on:'On for this phone',off:'Off',blocked:'Blocked in browser settings',homescreen:'Add to Home Screen first'}[st]||''}
+  b.setAttribute('aria-pressed',st==='on');$('#pfPushTest').hidden=st!=='on';$('#pfPushS').textContent={on:'On for this phone',off:'Off',blocked:'Blocked in browser settings',homescreen:'Add to Home Screen first'}[st]||''}
 
 /* ---------- challenge results: a celebration for the winner, a clear "who won" for everyone else ---------- */
 let SEEN=lsGet('make24seen',{});
