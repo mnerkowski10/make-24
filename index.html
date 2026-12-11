@@ -114,9 +114,10 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 @media(max-width:420px){.board .opt2{display:none}}
 </style>
 <div class="hbg" aria-hidden="true"><svg><defs><filter id="hfelt"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .08 0"/></filter><pattern id="hops" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M14 0L28 14L14 28L0 14Z" fill="none" stroke="#c9d6ff" stroke-opacity=".09" stroke-width="1.2"/><circle cx="14" cy="14" r="1.6" fill="#c9d6ff" fill-opacity=".12"/></pattern></defs><rect width="100%" height="100%" fill="url(#hops)"/><rect width="100%" height="100%" filter="url(#hfelt)"/></svg></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="sealTop" d="M 16,50 a 34,34 0 1,1 68,0"/><path id="sealBot" d="M 13,50 a 37,37 0 1,0 74,0"/></defs></svg>
 <div id="boot" class="boot" aria-hidden="true">
-  <div class="bfan"><span class="bc"><i>3</i><b>3</b></span><span class="bc"><i>8</i><b>8</b></span><span class="bc back"></span><span class="bc back"></span></div>
-  <div class="blogo">MAKE <span>24</span></div><p>Shuffling the deck…</p><div class="bbar"><i></i></div>
+  <div class="bfan"><span class="bc"><i>3</i><b>3</b></span><span class="bc"><i>8</i><b>8</b></span><span class="bc back"><svg class="bseal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#10264f" stroke="#e9c46a" stroke-width="3.5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#e9c46a" stroke-width="1"/><circle cx="50" cy="50" r="27" fill="#e0313f"/><circle cx="50" cy="50" r="27" fill="none" stroke="#10264f" stroke-width="1.5"/><text class="bst"><textPath href="#sealTop" startOffset="50%">MAKE TWENTY-FOUR</textPath></text><text class="bsb"><textPath href="#sealBot" startOffset="50%">FOUR CARDS · ONE ANSWER</textPath></text><text x="50" y="35" class="bso">+ − × ÷</text><text x="50" y="59.5" class="bsn">24</text><text x="14" y="53" class="bss">★</text><text x="86" y="53" class="bss">★</text></svg></span><span class="bc back"><svg class="bseal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#10264f" stroke="#e9c46a" stroke-width="3.5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#e9c46a" stroke-width="1"/><circle cx="50" cy="50" r="27" fill="#e0313f"/><circle cx="50" cy="50" r="27" fill="none" stroke="#10264f" stroke-width="1.5"/><text class="bst"><textPath href="#sealTop" startOffset="50%">MAKE TWENTY-FOUR</textPath></text><text class="bsb"><textPath href="#sealBot" startOffset="50%">FOUR CARDS · ONE ANSWER</textPath></text><text x="50" y="35" class="bso">+ − × ÷</text><text x="50" y="59.5" class="bsn">24</text><text x="14" y="53" class="bss">★</text><text x="86" y="53" class="bss">★</text></svg></span></div>
+  <div class="blogo">Make <span>24</span></div><p>Shuffling the deck…</p><div class="bbar"><i></i></div>
 </div>
 <main id="home" class="home">
 
@@ -132,7 +133,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
   <section class="menu" id="menu" aria-label="Ways to play">
     <div class="daily" id="dailyCard">
       <div class="dtop"><div><p class="dkick" id="dailyNo">DAILY 24 · #1</p><h1>Today’s hand</h1><p class="dsub" id="dailySub">Same four cards for everyone</p></div><span class="dstreak" id="dailyStreakBox" hidden><b id="dailyStreak">0</b><small>DAY STREAK</small></span></div>
-      <div class="dbacks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="dbacks" aria-hidden="true"><i><svg class="bseal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#10264f" stroke="#e9c46a" stroke-width="3.5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#e9c46a" stroke-width="1"/><circle cx="50" cy="50" r="27" fill="#e0313f"/><circle cx="50" cy="50" r="27" fill="none" stroke="#10264f" stroke-width="1.5"/><text class="bst"><textPath href="#sealTop" startOffset="50%">MAKE TWENTY-FOUR</textPath></text><text class="bsb"><textPath href="#sealBot" startOffset="50%">FOUR CARDS · ONE ANSWER</textPath></text><text x="50" y="35" class="bso">+ − × ÷</text><text x="50" y="59.5" class="bsn">24</text><text x="14" y="53" class="bss">★</text><text x="86" y="53" class="bss">★</text></svg></i><i><svg class="bseal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#10264f" stroke="#e9c46a" stroke-width="3.5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#e9c46a" stroke-width="1"/><circle cx="50" cy="50" r="27" fill="#e0313f"/><circle cx="50" cy="50" r="27" fill="none" stroke="#10264f" stroke-width="1.5"/><text class="bst"><textPath href="#sealTop" startOffset="50%">MAKE TWENTY-FOUR</textPath></text><text class="bsb"><textPath href="#sealBot" startOffset="50%">FOUR CARDS · ONE ANSWER</textPath></text><text x="50" y="35" class="bso">+ − × ÷</text><text x="50" y="59.5" class="bsn">24</text><text x="14" y="53" class="bss">★</text><text x="86" y="53" class="bss">★</text></svg></i><i><svg class="bseal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#10264f" stroke="#e9c46a" stroke-width="3.5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#e9c46a" stroke-width="1"/><circle cx="50" cy="50" r="27" fill="#e0313f"/><circle cx="50" cy="50" r="27" fill="none" stroke="#10264f" stroke-width="1.5"/><text class="bst"><textPath href="#sealTop" startOffset="50%">MAKE TWENTY-FOUR</textPath></text><text class="bsb"><textPath href="#sealBot" startOffset="50%">FOUR CARDS · ONE ANSWER</textPath></text><text x="50" y="35" class="bso">+ − × ÷</text><text x="50" y="59.5" class="bsn">24</text><text x="14" y="53" class="bss">★</text><text x="86" y="53" class="bss">★</text></svg></i><i><svg class="bseal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#10264f" stroke="#e9c46a" stroke-width="3.5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#e9c46a" stroke-width="1"/><circle cx="50" cy="50" r="27" fill="#e0313f"/><circle cx="50" cy="50" r="27" fill="none" stroke="#10264f" stroke-width="1.5"/><text class="bst"><textPath href="#sealTop" startOffset="50%">MAKE TWENTY-FOUR</textPath></text><text class="bsb"><textPath href="#sealBot" startOffset="50%">FOUR CARDS · ONE ANSWER</textPath></text><text x="50" y="35" class="bso">+ − × ÷</text><text x="50" y="59.5" class="bsn">24</text><text x="14" y="53" class="bss">★</text><text x="86" y="53" class="bss">★</text></svg></i></div>
       <button class="go" id="dailyBtn">Flip the cards</button>
     </div>
     <button class="mrow" id="chalBtn"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z"/></svg></span><span class="mtx"><b>Challenge</b><small id="chalSub">Race friends by link</small></span><em class="mbadge" id="chalBadge" hidden></em><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -302,7 +303,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .bfan{position:relative;width:250px;height:150px;margin-bottom:22px}
 .bc{position:absolute;top:10px;left:79px;width:92px;height:128px;border-radius:12px;background:var(--card);display:grid;place-items:center;box-shadow:0 3px 0 #d9d2c0,0 16px 24px -12px #000;animation:bdeal .5s cubic-bezier(.2,.8,.3,1) both}
 .bc i{position:absolute;top:8px;left:10px;font:700 14px var(--disp);font-style:normal;color:var(--red)}.bc b{font:700 46px var(--disp);color:var(--cink)}
-.bc.back{background:var(--red) repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 5px,transparent 5px 11px);box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 6px var(--red),0 3px 0 #9b1c28,0 16px 24px -12px #000}
+.bc.back{container-type:inline-size;background:var(--red) url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2714%27%20height%3D%2714%27%3E%3Cpath%20d%3D%27M7%200L14%207L7%2014L0%207Z%27%20fill%3D%27none%27%20stroke%3D%27%23fbf7ee%27%20stroke-opacity%3D%27.28%27%20stroke-width%3D%271%27%2F%3E%3C%2Fsvg%3E") center/16px 16px;box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 6px var(--red),0 3px 0 #9b1c28,0 16px 24px -12px #000}
 .bc:nth-child(1){--x:-84px;--r:-14deg;animation-delay:.05s}.bc:nth-child(2){--x:-28px;--r:-5deg;animation-delay:.17s}.bc:nth-child(3){--x:28px;--r:5deg;animation-delay:.29s}.bc:nth-child(4){--x:84px;--r:14deg;animation-delay:.41s}
 .bc{transform:translateX(var(--x)) rotate(var(--r))}
 @keyframes bdeal{from{transform:translate(0,-60px) rotate(0);opacity:0}}
@@ -346,7 +347,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .dstreak{display:grid;justify-items:center;padding:7px 11px;border-radius:14px;background:#fff1c2;color:#7a5200;flex:none}.dstreak[hidden]{display:none}
 .dstreak b{font:700 24px/1 var(--disp)}.dstreak small{font:800 9px Manrope,sans-serif;letter-spacing:.06em}
 .dbacks{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center}
-.dbacks i{height:min(15vh,104px);aspect-ratio:5/7;border-radius:9px;background:var(--red) repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 2px,transparent 2px 8px);box-shadow:inset 0 0 0 4px var(--red),inset 0 0 0 5.5px rgba(251,247,238,.6),0 3px 0 #9b1c28}
+.dbacks i{height:min(15vh,104px);aspect-ratio:5/7;border-radius:9px;display:grid;place-items:center;container-type:inline-size;background:var(--red) url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2714%27%20height%3D%2714%27%3E%3Cpath%20d%3D%27M7%200L14%207L7%2014L0%207Z%27%20fill%3D%27none%27%20stroke%3D%27%23fbf7ee%27%20stroke-opacity%3D%27.28%27%20stroke-width%3D%271%27%2F%3E%3C%2Fsvg%3E") center/14px 14px;box-shadow:inset 0 0 0 4px var(--red),inset 0 0 0 5.5px rgba(251,247,238,.75),0 3px 0 #9b1c28}
 .daily .go{position:relative;min-height:52px}
 .mrow{position:relative;display:flex;align-items:center;gap:14px;flex:1 1 0;min-height:64px;max-height:96px;padding:10px 18px 10px 14px;border:0;border-radius:18px;background:var(--card);color:var(--cink);text-align:left;box-shadow:0 4px 0 #cfc3a6,0 16px 22px -14px rgba(0,0,0,.7)}
 .mrow::before{border-radius:12px;inset:7px}
@@ -363,10 +364,21 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 #count button{flex-direction:row;gap:18px;justify-content:center}
 #count button small{text-align:left;min-width:9em}
 /* cards: plain cream with a thin red frame and one corner number */
-.card::before{content:"";position:absolute;inset:6cqw;border-radius:clamp(5px,4cqw,10px);border:1.5px solid rgba(224,49,63,.4);pointer-events:none}
-.card .c.b{display:none}
-.card.win::before{border-color:rgba(20,33,61,.25)}
+/* classic playing card: double frame, a number in two corners with the difficulty dots under it */
+.card::before,.card::after{content:"";position:absolute;pointer-events:none;border-radius:clamp(5px,4.5cqw,11px)}
+.card::before{inset:4.5cqw;border:1.5px solid #ddcfae}
+.card::after{inset:7.5cqw;border:1px solid #e6dbc1;border-radius:clamp(4px,3cqw,8px)}
+.card .c{display:grid;justify-items:center;gap:2cqw;color:var(--cink);z-index:1}
+.card .c b{font:inherit}
+.card .c .cdots{position:static;display:flex;gap:1.6cqw}.card .c .cdots i{width:4.6cqw;height:4.6cqw;min-width:3px;min-height:3px}
+.card .c.t{top:10cqw;left:10.5cqw}.card .c.b{bottom:10cqw;right:10.5cqw}
+.card.win::before,.card.win::after{border-color:rgba(20,33,61,.18)}
 .tbl{background:transparent!important}
+/* the back of every card: diamond lattice + our poker chip */
+.bseal{width:74cqw;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.bseal text{font-family:Fraunces,Georgia,serif;font-weight:700;text-anchor:middle}
+.bst{font-size:7.6px;letter-spacing:.6px;fill:#fbf7ee}.bsb{font-size:5.6px;letter-spacing:.5px;fill:#e9c46a}
+.bso{font-size:6.5px;letter-spacing:1px;fill:#fbf7ee;opacity:.85}.bsn{font-size:27px;fill:#fbf7ee;letter-spacing:-.5px}.bss{font-size:7px;fill:#e9c46a}
 /* walkthrough */
 .tour{position:fixed;inset:0;z-index:30}
 .tour[hidden]{display:none}
@@ -613,7 +625,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .nin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.25,1)}
 .fbox.up .nin{transform:rotateY(180deg)}
 .nback,.nfront{position:absolute;inset:0;border-radius:12cqw;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 2px 0 #d9d2c0,0 10px 16px -8px rgba(0,0,0,.6)}
-.nback{background:repeating-linear-gradient(45deg,#1d3366 0 8cqw,#152a57 8cqw 16cqw);box-shadow:inset 0 0 0 5cqw #fbf7ee,inset 0 0 0 7cqw #e0313f,0 10px 16px -8px rgba(0,0,0,.6)}
+.nback{display:grid;place-items:center;background:var(--red) url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2714%27%20height%3D%2714%27%3E%3Cpath%20d%3D%27M7%200L14%207L7%2014L0%207Z%27%20fill%3D%27none%27%20stroke%3D%27%23fbf7ee%27%20stroke-opacity%3D%27.28%27%20stroke-width%3D%271%27%2F%3E%3C%2Fsvg%3E") center/12cqw 12cqw;box-shadow:inset 0 0 0 5cqw var(--red),inset 0 0 0 6.5cqw rgba(251,247,238,.75),0 10px 16px -8px rgba(0,0,0,.6)}
 .nfront{transform:rotateY(180deg);background:var(--card);color:var(--cink)}
 .nbig{position:absolute;inset:0;display:grid;place-items:center;font:700 46cqw/1 var(--disp);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .np{position:absolute;font:700 14cqw/1 var(--disp);color:var(--red)}.np.t{top:8cqw;left:9cqw}.np.b{bottom:8cqw;right:9cqw;transform:rotate(180deg)}
@@ -769,7 +781,7 @@ const confusable=t=>{if(![...t].every(c=>c in FLIP))return false;const r=[...t].
 const DOTS={easy:['#2f9e44',1],medium:['#e8930c',2],hard:['#e0313f',3]};
 let curLv='medium';
 const dotsHTML=lv=>{const [c,k]=DOTS[lv]||DOTS.medium;return`<span class="cdots" style="--d:${c}" aria-hidden="true">${'<i></i>'.repeat(k)}</span>`};
-const cardHTML=(f,i,pressed,cls,tag,anim=true)=>{const t=fs(f),u=confusable(t)?' u':'';return`<${tag} class="card${cls||''}" ${tag==='button'?`data-i="${i}" aria-pressed="${!!pressed}" aria-label="Card ${t}"`:`role="img" aria-label="${t}"`} style="${anim?`animation-delay:${i*60}ms`:'animation:none'}"><span class="c t${u}">${t}</span><span class="n${u}${t.length>3?' n4':''}">${t}</span><span class="c b${u}">${t}</span>${dotsHTML(curLv)}</${tag}>`};
+const cardHTML=(f,i,pressed,cls,tag,anim=true)=>{const t=fs(f),u=confusable(t)?' u':'';return`<${tag} class="card${cls||''}" ${tag==='button'?`data-i="${i}" aria-pressed="${!!pressed}" aria-label="Card ${t}"`:`role="img" aria-label="${t}"`} style="${anim?`animation-delay:${i*60}ms`:'animation:none'}"><span class="c t"><b class="${u}">${t}</b>${dotsHTML(curLv)}</span><span class="n${u}${t.length>3?' n4':''}">${t}</span><span class="c b"><b class="${u}">${t}</b>${dotsHTML(curLv)}</span></${tag}>`};
 const E={cards:[],hist:[],sel:null,op:null,steps:[],els:null,done:false,onEnd:null,
   start(nums,els,onEnd){this.cards=nums.map(n=>F(n));this.hist=[];this.sel=null;this.op=null;this.steps=[];this.els=els;this.done=false;this.onEnd=onEnd;this.fresh=true;this.say('Tap a card, an operator, then another card.');this.render()},
   say(t,c=''){if(!this.els)return;this.els.msg.textContent=t;this.els.msg.className='msg '+c},
@@ -1026,7 +1038,7 @@ function tableDeal(){
   $('#tCards').hidden=flip;$('#flipBox').hidden=!flip;$('#tLv').hidden=flip;$('#table').classList.toggle('flipmode',flip);$('#table').classList.toggle('many',flip&&players.length>2);
   if(!flip){tMsg('First to tap their corner solves it.');renderTable(true);return}
   renderTable(true);tMsg('Get ready…',{quiet:true});
-  $('#fStrips').innerHTML=players.map((p,i)=>`<div class="strip seat-${seatOf(i)}" data-pi="${i}" style="--c:${p.color}"><div class="slab"><i></i><span></span><small></small></div><div class="scards">`+'<div class="scard"><div class="nin"><div class="nback" aria-hidden="true"></div><div class="nfront"><span class="np t"></span><span class="nbig"></span><span class="np b"></span><span class="nd" aria-hidden="true"></span></div></div></div>'.repeat(4)+'</div></div>').join('');renderFlip();renderLabels();
+  $('#fStrips').innerHTML=players.map((p,i)=>`<div class="strip seat-${seatOf(i)}" data-pi="${i}" style="--c:${p.color}"><div class="slab"><i></i><span></span><small></small></div><div class="scards">`+'<div class="scard"><div class="nin"><div class="nback" aria-hidden="true"><svg class="bseal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#10264f" stroke="#e9c46a" stroke-width="3.5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#e9c46a" stroke-width="1"/><circle cx="50" cy="50" r="27" fill="#e0313f"/><circle cx="50" cy="50" r="27" fill="none" stroke="#10264f" stroke-width="1.5"/><text class="bst"><textPath href="#sealTop" startOffset="50%">MAKE TWENTY-FOUR</textPath></text><text class="bsb"><textPath href="#sealBot" startOffset="50%">FOUR CARDS · ONE ANSWER</textPath></text><text x="50" y="35" class="bso">+ − × ÷</text><text x="50" y="59.5" class="bsn">24</text><text x="14" y="53" class="bss">★</text><text x="86" y="53" class="bss">★</text></svg></div><div class="nfront"><span class="np t"></span><span class="nbig"></span><span class="np b"></span><span class="nd" aria-hidden="true"></span></div></div></div>'.repeat(4)+'</div></div>').join('');renderFlip();renderLabels();
   $('#flipBox').classList.remove('up');const tap=$('#fTap');tap.disabled=true;tap.classList.add('count');
   const cnt=n=>{tap.innerHTML=`<span>${n}</span>`};
   [3,2,1].forEach((n,k)=>T.cd.push(setTimeout(()=>cnt(n),k*1000)));

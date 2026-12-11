@@ -396,7 +396,7 @@ def test_six_and_nine_are_underlined_on_cards(open_game):
     pg.evaluate("() => { const T = __m24.table(); T.nums = [9, 6, 3, 1]; document.querySelector('#tDeal'); }")
     pg.evaluate("() => { const T = __m24.table(); document.querySelector('#tCards').innerHTML = ''; }")
     pg.locator(".pad", has_text="Ann").click()
-    deco = pg.eval_on_selector_all("#vCards .card", "cs => cs.map(c => [...c.querySelectorAll('.n,.c')].map(e => getComputedStyle(e).textDecorationLine))")
+    deco = pg.eval_on_selector_all("#vCards .card", "cs => cs.map(c => [...c.querySelectorAll('.n,.c b')].map(e => getComputedStyle(e).textDecorationLine))")
     assert deco[0] == ["underline"] * 3 and deco[1] == ["underline"] * 3      # 9 and 6
     assert deco[2] == ["none"] * 3 and deco[3] == ["none"] * 3                # 3 and 1
 
@@ -499,8 +499,8 @@ def test_flip_solve_screen_fills_the_phone_for_top_players(open_game):
 def test_difficulty_dots_on_cards(open_game, level, dots):
     pg = open_game()
     setup_players(pg, ["Dot"], level=level)
-    counts = pg.eval_on_selector_all("#sCards .card", "cs => cs.map(c => c.querySelectorAll('.cdots i').length)")
-    assert counts == [dots] * 4
+    counts = pg.eval_on_selector_all("#sCards .card", "cs => cs.map(c => [...c.querySelectorAll('.c')].map(k => k.querySelectorAll('.cdots i').length))")
+    assert counts == [[dots, dots]] * 4                       # under the number in both corners
     assert pg.locator("#sLv .ldots i").count() == dots
 
 
