@@ -19,17 +19,22 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHOTS = ROOT / "tests" / "screenshots"
 FONT_DIRS = [ROOT / "tests" / "node_modules" / "@fontsource", pathlib.Path("/tmp/fonts/node_modules/@fontsource")]
 FONT_FILES = {
-    ("Rubik", 500): "rubik/files/rubik-latin-500-normal.woff2",
+    ("Fraunces", 600): "fraunces/files/fraunces-latin-600-normal.woff2",
+    ("Fraunces", 700): "fraunces/files/fraunces-latin-700-normal.woff2",
+    ("Manrope", 500): "manrope/files/manrope-latin-500-normal.woff2",
+    ("Manrope", 400): "manrope/files/manrope-latin-400-normal.woff2",
+    ("Manrope", 600): "manrope/files/manrope-latin-600-normal.woff2",
+    ("Manrope", 700): "manrope/files/manrope-latin-700-normal.woff2",
+    ("Manrope", 800): "manrope/files/manrope-latin-800-normal.woff2",
+    ("Rubik", 600): "rubik/files/rubik-latin-600-normal.woff2",
     ("Rubik", 700): "rubik/files/rubik-latin-700-normal.woff2",
     ("Rubik", 800): "rubik/files/rubik-latin-800-normal.woff2",
-    ("Inter", 400): "inter/files/inter-latin-400-normal.woff2",
-    ("Inter", 600): "inter/files/inter-latin-600-normal.woff2",
 }
 
 
 def _font_dir():
     for d in FONT_DIRS:
-        if (d / "rubik").exists() and (d / "inter").exists():
+        if (d / "fraunces").exists() and (d / "manrope").exists():
             return d
     return None
 
@@ -100,11 +105,13 @@ def open_game(browser, server):
     """open_game(w, h, sheets=None|dict) -> page. sheets dict switches on the fake Google Sheets connector."""
     ctxs = []
 
-    def _open(w=390, h=844, sheets=None, storage=None, fb=None, path="/index.html", me=DEFAULT_ME, boot=False):
+    def _open(w=390, h=844, sheets=None, storage=None, fb=None, path="/index.html", me=DEFAULT_ME, boot=False, font="fraunces"):
         ctx = browser.new_context(viewport={"width": w, "height": h}, has_touch=True, device_scale_factor=2)
         _route_fonts(ctx)
         if not boot:
             ctx.add_init_script("window.__noBoot = 1;")
+        if font:
+            ctx.add_init_script(f"localStorage.setItem('make24font', '{font}'); localStorage.setItem('make24fontAuto', '1');")
         if me:
             ctx.add_init_script(f"if (!localStorage.getItem('make24me')) localStorage.setItem('make24me', {json.dumps(json.dumps(me))});")
         if fb is not None:
@@ -118,6 +125,7 @@ def open_game(browser, server):
         if storage:
             ctx.add_init_script("".join(f"localStorage.setItem({json.dumps(k)},{json.dumps(json.dumps(v))});" for k, v in storage.items()))
         page = ctx.new_page()
+        page.set_default_timeout(10000)
         page.errors = []
         page.on("pageerror", lambda e: page.errors.append(str(e)))
         page.on("console", lambda m: m.type == "error" and "fonts" not in m.text and "Failed to load resource" not in m.text and page.errors.append(m.text))
@@ -142,7 +150,14 @@ def _step_for(sel):
     return None
 
 
+def open_setup(page, solo=False):
+    """From the home menu into In person (or Solo) setup."""
+    if page.is_visible("#menu"):
+        page.click("#soloBtn" if solo else "#personBtn")
+
+
 def goto_step(page, n):
+    open_setup(page)
     if not page.is_visible(f'#home .step[data-step="{n}"]'):
         page.click(f'#steps button[data-step="{n}"]')
 
@@ -161,6 +176,14 @@ def hfill(page, sel, value):
 
 
 def setup_players(page, names, level="mixed", colors=None):
+    if len(names) == 1:                      # solo plays as your profile
+        page.evaluate("([n, c]) => __m24.setMe(n, c)", [names[0], colors[0] if colors else None])
+        if not page.is_visible("#menu"):
+            page.click("#toMenu")
+        page.click("#soloBtn")
+        page.click(f'#lvl button[data-l="{level}"]')
+        page.click("#start")
+        return
     hclick(page, f'#count button[data-n="{len(names)}"]')
     for i, n in enumerate(names):
         hfill(page, f"#pn{i}", n)

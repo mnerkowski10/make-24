@@ -135,6 +135,8 @@ class FakeFB:
                     and (uid in oldp or uid in players))
         if seg[0] == "challenges" and len(seg) == 4 and seg[2] == "results":
             return seg[3] == uid
+        if seg[0] == "ab" and len(seg) == 2:
+            return seg[1] == uid and _plain(new.get("variant")) in ("fraunces", "rubik")
         if seg[0] == "players" and len(seg) == 2:
             return seg[1] == uid
         return False

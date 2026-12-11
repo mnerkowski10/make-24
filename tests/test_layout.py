@@ -29,6 +29,7 @@ CHECK_JS = """
     if (!vis(c)) continue;
     const cr = R(c);
     for (const part of c.querySelectorAll('.n, .c')) {
+      if (getComputedStyle(part).display === 'none') continue;
       const range = document.createRange(); range.selectNodeContents(part);
       const tr = range.getBoundingClientRect();
       if (!inside(tr, cr)) issues.push('card text "' + part.textContent + '" spills out of its card');
@@ -126,6 +127,7 @@ def _tag(w, h):
 @pytest.mark.parametrize("w,h", SIZES, ids=[_tag(*s) for s in SIZES])
 def test_home(open_game, w, h):
     pg = open_game(w, h, storage={"make24players": {"ava": {"name": "Ava", "color": "#1c7ed6", "solved": 41, "missed": 2, "cur": 3, "best": 9, "fast": 7.5, "total": 400, "last": "", "matches": 2}}})
+    check(pg, "home", f"home0-menu-{_tag(w, h)}")
     hclick(pg, '#count button[data-n="4"]')
     check(pg, "home", f"home1-{_tag(w, h)}")
     for i, n in enumerate(LONG):
@@ -133,6 +135,7 @@ def test_home(open_game, w, h):
     check(pg, "home", f"home2-{_tag(w, h)}")
     hclick(pg, '#sty button[data-s="flip"]')
     check(pg, "home", f"home3-{_tag(w, h)}")
+    pg.click("#toMenu")
     pg.click("#lbBtn")
     check(pg, "overlay", f"home-leaderboard-{_tag(w, h)}")
 
@@ -234,13 +237,18 @@ FIT_JS = """
 UPRIGHT = [(360, 640), (375, 667), (360, 740), (360, 780), (390, 844), (412, 915), (430, 932), (768, 1024)]
 
 
+@pytest.mark.parametrize("font", ["fraunces", "rubik"])
 @pytest.mark.parametrize("w,h", UPRIGHT)
-def test_home_fits_on_one_screen(open_game, w, h):
+def test_home_fits_on_one_screen(open_game, w, h, font):
     """Mark: 'The user should never have to scroll down.' Every setup step, 1 to 4 players."""
-    pg = open_game(w, h, storage={"make24players": {"a": {"name": "Test1", "color": "#e0313f", "solved": 33, "missed": 1, "cur": 2, "best": 5, "fast": "", "total": 0, "last": ""}}})
+    pg = open_game(w, h, font=font, storage={"make24players": {"a": {"name": "Test1", "color": "#e0313f", "solved": 33, "missed": 1, "cur": 2, "best": 5, "fast": "", "total": 0, "last": ""}}})
     assert pg.is_hidden("#ribbon")
-    problems = []
-    for n in (1, 2, 3, 4):
+    shot(pg, f"fit-menu-{font}-{_tag(w, h)}")
+    problems = [f"menu: {p}" for p in pg.evaluate(FIT_JS)]
+    pg.click("#soloBtn")
+    problems += [f"solo: {p}" for p in pg.evaluate(FIT_JS)]
+    pg.click("#toMenu")
+    for n in (2, 3, 4):
         hclick(pg, f'#count button[data-n="{n}"]')
         for step in (1, 2, 3):
             goto_step(pg, step)

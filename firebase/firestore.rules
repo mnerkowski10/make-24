@@ -47,6 +47,14 @@ service cloud.firestore {
       }
     }
 
+    // A/B test of the two fonts: one small counters document per player
+    match /ab/{uid} {
+      allow read: if signedIn();
+      allow create, update: if me(uid) && request.resource.data.variant in ['fraunces', 'rubik']
+                            && request.resource.data.keys().hasOnly(['variant', 'auto', 'first', 'days', 'sessions', 'solved', 'missed', 'ms', 'switched', 'updated']);
+      allow delete: if false;
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }

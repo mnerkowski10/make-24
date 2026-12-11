@@ -48,7 +48,7 @@ def test_daily_play_posts_time_and_ranks_everyone(open_game):
     k = today(pg)
     fb.put(f"daily/{k}/times/zAnn", {"name": "Ann", "color": "#2f9e44", "ms": 61000, "solved": True, "at": 1})
     fb.put(f"daily/{k}/times/zBen", {"name": "Ben", "color": "#1c7ed6", "ms": 30000, "solved": False, "at": 2})
-    assert pg.inner_text("#dailySub") == "Today’s hand"
+    assert pg.inner_text("#dailySub") == "Same four cards for everyone" and pg.inner_text("#dailyBtn") == "Flip the cards"
     pg.click("#dailyBtn")
     wait_panel(pg, "one try")
     assert "Playing as" in pg.inner_text("#olB")              # profile: no name to type
@@ -68,7 +68,7 @@ def test_daily_play_posts_time_and_ranks_everyone(open_game):
     doc = fb.data(f"daily/{k}/times/{uid}")
     assert doc["name"] == "Mark" and doc["solved"] is True and doc["ms"] >= 2000 and doc["color"] == "#7048e8"
     pg.click("[data-olclose]")
-    assert "Solved" in pg.inner_text("#dailySub")
+    assert "solved it in" in pg.inner_text("#dailySub") and pg.inner_text("#dailyBtn") == "See today’s board"
     assert pg.inner_text("#dailyStreak") == "1"
     pg.click("#dailyBtn")                     # one try: second tap shows the board, not the cards
     wait_panel(pg, "Daily 24")
@@ -85,7 +85,7 @@ def test_daily_clock_keeps_running_if_you_leave(open_game):
     start = pg.evaluate("JSON.parse(localStorage.make24daily)")[today(pg)]["start"]
     pg.wait_for_timeout(300)
     pg.click("#solo [data-home]")
-    assert "Clock running" in pg.inner_text("#dailySub")
+    assert "clock is running" in pg.inner_text("#dailySub") and pg.inner_text("#dailyBtn") == "Keep going"
     pg.click("#dailyBtn")
     assert pg.inner_text("#dGo") == "Keep going"
     pg.click("#dGo")
@@ -107,7 +107,7 @@ def test_daily_offline_keeps_time_and_posts_later(open_game, browser):
     solve_hand(pg, "#solo")
     wait_panel(pg, "Can’t reach")
     assert "You solved it" in pg.inner_text("#olB")
-    assert fb.docs == {}
+    assert not [k for k in fb.docs if k.startswith("daily/")]
     fb.down = False
     pg.reload()
     pg.wait_for_function("window.__m24")

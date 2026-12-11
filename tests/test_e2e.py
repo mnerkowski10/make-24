@@ -10,7 +10,13 @@ from conftest import setup_players, hclick, hfill, goto_step, solve_hand, shot
 # ---------------- home / setup ----------------
 def test_home_loads_clean(open_game):
     pg = open_game()
-    assert pg.inner_text(".logo").replace("\n", " ").strip().endswith("MAKE 24")
+    assert pg.inner_text(".logo").replace("\n", " ").strip().endswith("Make 24")
+    # the menu: Daily 24 on top, then Challenge, In person, Solo stacked
+    assert pg.is_visible("#menu") and pg.is_hidden("#setupv")
+    assert [pg.inner_text(f"{s} b") for s in ("#chalBtn", "#personBtn", "#soloBtn")] == ["Challenge", "In person", "Solo"]
+    ys = [pg.locator(s).bounding_box()["y"] for s in ("#dailyCard", "#chalBtn", "#personBtn", "#soloBtn")]
+    assert ys == sorted(ys)
+    assert pg.inner_text("#dailyBtn") == "Flip the cards"
     assert pg.is_hidden("#syncAlert")
     assert pg.is_visible("#home") and pg.is_hidden("#solo") and pg.is_hidden("#table")
     assert "saved on this device" in pg.inner_text("#syncT")      # no Claude connector here
@@ -20,11 +26,26 @@ def test_home_loads_clean(open_game):
 
 def test_player_count_rows_and_game_box(open_game):
     pg = open_game()
-    for n in (1, 2, 3, 4):
+    pg.click("#personBtn")
+    assert pg.inner_text("#setupT") == "In person"
+    assert sorted(pg.eval_on_selector_all("#count button", "bs => bs.map(b => +b.dataset.n)")) == [2, 3, 4]   # in person is 2 to 4
+    for n in (2, 3, 4):
         hclick(pg, f'#count button[data-n="{n}"]')
         assert pg.locator("#plist .prow").count() == n
-        assert pg.evaluate("document.querySelector('#gameBox').hidden") == (n == 1)
-        assert ("Solo" in pg.inner_text("#modeNote")) == (n == 1)
+        assert pg.evaluate("document.querySelector('#gameBox').hidden") is False
+    pg.click("#toMenu")
+    assert pg.is_visible("#menu")
+
+
+def test_solo_goes_straight_to_difficulty_as_you(open_game):
+    pg = open_game(me={"name": "Zed", "color": "#2f9e44"})
+    pg.click("#soloBtn")
+    assert pg.inner_text("#setupT") == "Solo" and pg.is_visible('#home .step[data-step="3"]')
+    assert pg.is_hidden(".stepbar") and pg.is_hidden("#back") and pg.is_hidden("#gameBox")
+    pg.click("#start")
+    assert pg.is_visible("#solo") and "Zed" in pg.inner_text("#soloWho")
+    pg.click("#solo [data-home]")
+    assert pg.is_visible("#menu")
 
 
 def test_colours_cannot_be_shared(open_game):
@@ -457,7 +478,7 @@ def test_flip_setting_remembered_and_solo_unaffected(open_game):
     pg = open_game()
     hclick(pg, '#count button[data-n="2"]'); hclick(pg, '#sty button[data-s="flip"]')
     assert "3-2-1" in pg.inner_text("#styNote")
-    hclick(pg, '#count button[data-n="1"]'); hfill(pg, "#pn0", "Solo"); hclick(pg, "#start")
+    setup_players(pg, ["Solo"])
     assert pg.is_visible("#solo") and pg.locator("#sCards button.card").count() == 4
 
 
@@ -516,6 +537,7 @@ def test_flip_banner_mirrors_and_fades(open_game):
 
 def test_setup_steps_flow(open_game):
     pg = open_game()
+    pg.click("#personBtn")
     assert pg.is_visible('#home .step[data-step="1"]') and pg.is_hidden("#back") and pg.inner_text("#stepLbl") == "Step 1 of 3"
     pg.click('#count button[data-n="2"]'); pg.click("#next")
     assert pg.is_visible('#home .step[data-step="2"]') and pg.locator("#plist .prow").count() == 2
@@ -565,7 +587,7 @@ def test_selected_card_stays_in_place_and_turns_red(open_game):
     pg = open_game()
     hclick(pg, '#count button[data-n="2"]')
     before = pg.locator('#count button[data-n="2"]').bounding_box()
-    hclick(pg, '#count button[data-n="1"]'); hclick(pg, '#count button[data-n="2"]')
+    hclick(pg, '#count button[data-n="3"]'); hclick(pg, '#count button[data-n="2"]')
     assert pg.locator('#count button[data-n="2"]').bounding_box()["y"] == before["y"]
     setup_players(pg, ["Mark"])
     pg.wait_for_timeout(700)                       # let the deal animation finish
@@ -637,6 +659,31 @@ def test_pause_in_person_freezes_the_solve_clock(open_game):
 def test_profile_fills_player_one(open_game):
     pg = open_game(me={"name": "Zed", "color": "#2f9e44"})
     goto_step(pg, 2)
-    assert pg.input_value("#pn0") == "Zed"
-    goto_step(pg, 3); pg.click("#start")
-    assert pg.is_visible("#solo")
+    assert pg.input_value("#pn0") == "Zed"                    # in person: you're player 1
+
+
+@pytest.mark.parametrize("font,family", [("fraunces", "Fraunces"), ("rubik", "Rubik")])
+def test_font_ab_switch(open_game, font, family):
+    pg = open_game(font=font)
+    assert pg.evaluate("document.documentElement.dataset.font") == font
+    assert family in pg.evaluate("getComputedStyle(document.querySelector('.logo')).fontFamily")
+    other = "rubik" if font == "fraunces" else "fraunces"
+    pg.click("#meBtn")
+    assert pg.get_attribute(f'#pfFont button[data-f="{font}"]', "aria-pressed") == "true"
+    pg.click(f'#pfFont button[data-f="{other}"]')
+    assert pg.evaluate("document.documentElement.dataset.font") == other
+    ab = pg.evaluate("JSON.parse(localStorage.make24ab)")
+    assert ab["variant"] == other and ab["switched"] == 1 and ab["auto"] is False
+    pg.click("#pfGo")
+    setup_players(pg, ["Mark"])
+    from conftest import solve_hand
+    solve_hand(pg, "#solo")
+    assert pg.evaluate("JSON.parse(localStorage.make24ab).solved") == 1
+
+
+def test_font_url_and_random_assignment(open_game):
+    pg = open_game(font=None, path="/index.html?font=rubik")
+    assert pg.evaluate("document.documentElement.dataset.font") == "rubik"
+    pg2 = open_game(font=None)
+    assert pg2.evaluate("document.documentElement.dataset.font") in ("fraunces", "rubik")
+    assert pg2.evaluate("localStorage.make24fontAuto") == "1"

@@ -10,7 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: "22"}
       - run: pip install pytest playwright && python -m playwright install --with-deps chromium
-      - run: npm i --prefix tests @fontsource/rubik @fontsource/inter
+      - run: npm i --prefix tests @fontsource/fraunces @fontsource/manrope @fontsource/rubik
       - run: pytest tests -q
       - if: failure()
         uses: actions/upload-artifact@v4
