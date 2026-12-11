@@ -66,6 +66,8 @@ async function sendPush(sub, msg, env) {
     headers: { Authorization: await vapidAuth(sub.endpoint, env), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'high', Topic: (msg.tag || 'make24').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) },
     body: await encrypt(sub, JSON.stringify(msg)),
   });
+  if (r.status >= 300) console.log('push failed', r.status, new URL(sub.endpoint).host, (await r.text()).slice(0, 300));
+  else console.log('push ok', r.status, new URL(sub.endpoint).host);
   return r.status;
 }
 
