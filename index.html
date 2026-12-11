@@ -29,7 +29,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible,input:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
 [hidden]{display:none!important}
 h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
-.btn{min-height:46px;border:1px solid var(--line);border-radius:12px;background:transparent;font-weight:600;font-size:15px;padding:0 14px}
+.btn{min-height:46px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:#27427e;font-weight:600;font-size:15px;padding:0 14px;box-shadow:0 3px 0 rgba(4,12,32,.55)}
 .btn.main{background:var(--card);color:var(--cink);border-color:var(--card)}
 .btn:disabled{opacity:.4;cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -113,7 +113,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .foot{font-size:14px;color:var(--mute);margin:0}.foot a{color:#ffe066}
 @media(max-width:420px){.board .opt2{display:none}}
 </style>
-<div class="hbg" aria-hidden="true"><svg><defs><filter id="hfelt"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .08 0"/></filter><pattern id="hops" width="76" height="76" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)"><g fill="none" stroke="#c9d6ff" stroke-opacity=".11" stroke-width="2.6" stroke-linecap="round"><path d="M14 8v12M8 14h12"/><path d="M48 14h12"/><path d="M9 46l10 10M19 46l-10 10"/><path d="M48 51h12"/></g><g fill="#c9d6ff" fill-opacity=".11"><circle cx="54" cy="45.5" r="1.9"/><circle cx="54" cy="56.5" r="1.9"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#hops)"/><rect width="100%" height="100%" filter="url(#hfelt)"/></svg></div>
+<div class="hbg" aria-hidden="true"><svg><defs><filter id="hfelt"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .08 0"/></filter><pattern id="hops" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M14 0L28 14L14 28L0 14Z" fill="none" stroke="#c9d6ff" stroke-opacity=".09" stroke-width="1.2"/><circle cx="14" cy="14" r="1.6" fill="#c9d6ff" fill-opacity=".12"/></pattern></defs><rect width="100%" height="100%" fill="url(#hops)"/><rect width="100%" height="100%" filter="url(#hfelt)"/></svg></div>
 <div id="boot" class="boot" aria-hidden="true">
   <div class="bfan"><span class="bc"><i>3</i><b>3</b></span><span class="bc"><i>8</i><b>8</b></span><span class="bc back"></span><span class="bc back"></span></div>
   <div class="blogo">MAKE <span>24</span></div><p>Shuffling the deck…</p><div class="bbar"><i></i></div>
@@ -312,7 +312,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 @keyframes bload{to{width:100%}}
 /* profile */
 .pchipb{font:700 17px var(--disp);color:#fff;background:var(--me,#7048e8)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
-.prof{position:fixed;inset:0;z-index:20;overflow:auto;background:#0f2a5c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='78' height='78'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.05' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 8v12M6 14h12M46 14h12M12 48l10 10M22 48l-10 10M46 53h12'/%3E%3C/g%3E%3Cg fill='%23fff' fill-opacity='.05'%3E%3Ccircle cx='52' cy='47.5' r='1.7'/%3E%3Ccircle cx='52' cy='58.5' r='1.7'/%3E%3C/g%3E%3C/svg%3E")}
+.prof{position:fixed;inset:0;z-index:20;overflow:auto;background:#0f2350 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 0L28 14L14 28L0 14Z' fill='none' stroke='%23c9d6ff' stroke-opacity='.09' stroke-width='1.2'/%3E%3Ccircle cx='14' cy='14' r='1.6' fill='%23c9d6ff' fill-opacity='.12'/%3E%3C/svg%3E")}
 .pin{min-height:100%;box-sizing:border-box;max-width:440px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .pin .logo{align-self:center}
 .pin h1{margin:0;text-align:center;font:700 clamp(26px,7.5vw,32px)/1.1 var(--disp);color:#fff;text-wrap:balance}
@@ -332,7 +332,8 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .lmk{position:relative;width:46px;height:36px;flex:none}
 .lmk i{position:absolute;top:1px;width:24px;height:33px;border-radius:5px;display:grid;place-items:center;font:700 19px/1 var(--disp);font-style:normal;box-shadow:0 2px 0 rgba(0,0,0,.3)}
 .lmk i:first-child{left:1px;background:var(--card);color:var(--cink);transform:rotate(-9deg)}
-.lmk i:last-child{left:20px;background:var(--red);color:var(--card);transform:rotate(8deg)}
+.lmk i:last-child{left:20px;background:var(--red);color:var(--card);transform:rotate(8deg);box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3px rgba(251,247,238,.75),0 2px 0 rgba(0,0,0,.3)}
+.lmk i:first-child{box-shadow:inset 0 0 0 2px var(--card),inset 0 0 0 3px rgba(224,49,63,.55),0 2px 0 rgba(0,0,0,.3)}
 .menu{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
 .menu[hidden]{display:none}
 .setupv:not([hidden]){display:contents}
@@ -366,6 +367,22 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .card .c.b{display:none}
 .card.win::before{border-color:rgba(20,33,61,.25)}
 .tbl{background:transparent!important}
+/* walkthrough */
+.tour{position:fixed;inset:0;z-index:30}
+.tour[hidden]{display:none}
+.tspot{position:fixed;border-radius:20px;box-shadow:0 0 0 3px #ffd27a,0 0 0 9999px rgba(4,10,28,.74);transition:all .35s cubic-bezier(.3,.7,.3,1);pointer-events:none}
+.tspot.none{left:50%!important;top:42%!important;width:0!important;height:0!important;box-shadow:0 0 0 9999px rgba(4,10,28,.74)}
+.tbub{position:fixed;left:50%;width:min(360px,calc(100vw - 28px));transform:translateX(-50%);box-sizing:border-box;padding:14px 16px 12px;border-radius:18px;background:var(--card);color:var(--cink);box-shadow:0 20px 40px -12px #000;display:grid;gap:6px;transition:top .35s cubic-bezier(.3,.7,.3,1)}
+.tbub h2{margin:0;font:700 22px/1.1 var(--disp);color:var(--cink)}
+.tbub p{margin:0;font:500 15px/1.4 Manrope,sans-serif;color:#3c4866}
+.ttop{display:flex;justify-content:space-between;align-items:center}
+.tstep{font:800 12px Manrope,sans-serif;letter-spacing:.1em;color:var(--red);text-transform:uppercase}
+.tskip{min-height:40px;margin:-10px -8px -10px 0;padding:0 8px;border:0;background:none;color:#566381;font:700 14px Manrope,sans-serif}
+.tnav{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin-top:2px}
+.tnav .btn{min-width:88px}.tnav [hidden],.ttop [hidden]{display:none}.tbub #tBack{background:#e9e2d0;color:var(--cink);box-shadow:none;border:0}
+.tbub #tNext{background:var(--red);color:#fff;border:0;box-shadow:0 3px 0 #9b1c28}
+.tdots{display:flex;gap:6px}.tdots i{width:7px;height:7px;border-radius:50%;background:#d8cfbb}.tdots i.on{background:var(--red);width:18px;border-radius:4px}
+.solo.touring #oGive,.solo.touring .obar{visibility:hidden}
 .hpvid{display:block;width:min(100%,320px);max-height:58vh;aspect-ratio:9/16;justify-self:center;border-radius:18px;background:#0f2350;box-shadow:0 10px 30px -10px #000}
 /* odd card left over in the 2-column layout sits in the middle, not off to the left */
 @media (orientation:portrait) and (min-height:600px) and (max-width:700px){
@@ -641,6 +658,15 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
     <p class="foot">Scores live in your <a id="sheetLink" href="#">Make 24 Google Sheet</a>.</p>
   </div>
 </div>
+<div id="tour" class="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tuT">
+  <div class="tspot" id="tSpot"></div>
+  <div class="tbub" id="tBub">
+    <div class="ttop"><span class="tstep" id="tStep">1 of 9</span><button class="tskip" id="tSkip">Skip</button></div>
+    <h2 id="tuT">Welcome</h2>
+    <p id="tuP"></p>
+    <div class="tnav"><div class="tdots" id="tDots" aria-hidden="true"></div><button class="btn" id="tBack">Back</button><button class="btn main" id="tNext">Next</button></div>
+  </div>
+</div>
 <div id="pauseo" class="ovl pauseo" hidden role="dialog" aria-modal="true" aria-labelledby="paT">
   <div class="obox pbox"><span class="pic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></span><h2 id="paT">Paused</h2><p class="olp" id="paS">The clock is stopped and the cards are hidden.</p>
     <div class="obtns"><button class="btn main" id="paGo">Resume</button><button class="btn" id="paQuit">Quit game</button></div></div>
@@ -672,7 +698,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 <div id="helpo" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="hpT">
   <div class="obox">
     <h2 id="hpT">How to play</h2>
-    <video id="hpVid" class="hpvid" src="media/how-to-play.mp4" poster="media/how-to-play.jpg" controls playsinline preload="none"></video>
+    <button class="btn main" id="hpTour">Show me how (30 seconds)</button>
     <p style="margin:0;color:#c6cfe4">Use all four numbers once each with + − × ÷ to make 24. Tap a card, an operator, then another card: the two merge into one. Whole numbers only.</p>
     <p style="margin:0;color:#c6cfe4"><b style="color:#fff">Corner buzz:</b> cards face up; tap your own corner first to solve. <b style="color:#fff">Flip &amp; tap:</b> each player gets their own row of cards; after the 3-2-1 flip, slap the white circle.</p>
     <p style="margin:0;color:#c6cfe4">Dots show the difficulty: one easy, two medium, three hard.</p>
@@ -923,7 +949,7 @@ $('#back').onclick=()=>showStep(Math.max(1,stepN-1));
 $('#steps').onclick=e=>{const b=e.target.closest('button');if(b)showStep(+b.dataset.step)};
 $('#lbBtn').onclick=()=>{renderBoard();$('#lbo').hidden=false};$('#lbClose').onclick=()=>{$('#lbo').hidden=true};
 $('#ribbon').onclick=()=>$('#lbBtn').click();$('#syncAlert').onclick=()=>$('#lbBtn').click();
-$('#helpBtn').onclick=()=>{$('#helpo').hidden=false};$('#helpClose').onclick=()=>{$('#helpo').hidden=true;try{$('#hpVid').pause()}catch(e){}};
+$('#helpBtn').onclick=()=>startTour();$('#helpClose').onclick=()=>{$('#helpo').hidden=true};$('#hpTour').onclick=()=>{$('#helpo').hidden=true;startTour()};
 let players=[];
 function homeView(v){$('#menu').hidden=v!=='menu';$('#setupv').hidden=v==='menu';$('#home').classList.toggle('insetup',v!=='menu');if(v==='menu')renderOnline&&renderOnline()}
 $('#personBtn').onclick=()=>{if(setup.n<2)setup.n=2;saveSetup();renderSetup();$('#setupT').textContent='In person';homeView('setup');showStep(1)};
@@ -1466,7 +1492,8 @@ $('#pfGo').onclick=()=>{
   const n=$('#pfN').value.trim().slice(0,24);if(!n){$('#pfNote').textContent='Add your name to start.';$('#pfNote').className='olnote no';$('#pfN').focus();return}
   const old=me;me={name:n,color:pfColor};lsSet('make24me',me);
   const p0=setup.players[0];if(!p0.name.trim()||(old&&key(p0.name)===key(old.name))){p0.name=n;p0.color=pfColor;saveSetup()}
-  $('#profo').hidden=true;renderMe();renderSetup();
+  const firstTime=!old;$('#profo').hidden=true;renderMe();renderSetup();
+  if(firstTime&&!lsGet('make24toured',0)&&!olView)setTimeout(startTour,250);
   $$('.asme b').forEach(b=>b.textContent=n);$$('.asme i').forEach(i=>i.style.setProperty('--c',pfColor));
   if(olView==='chal'&&CC&&CC.d)renderChal();else if(olView==='dintro'&&$('#dmN')){const k=dayKey();dailyIntro(k)}
 };
@@ -1506,12 +1533,65 @@ const _record=record;record=function(p,result,ms,...rest){AB.hand(result,ms);ret
 function pfFontPaint(){const v=document.documentElement.dataset.font||'fraunces';$$('#pfFont button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===v))}
 $('#pfFont').onclick=e=>{const b=e.target.closest('button');if(b){AB.set(b.dataset.f);pfFontPaint()}};
 
+/* ---------- walkthrough: a guided tour on a real hand ---------- */
+const TOUR=[
+ {t:'Welcome to Make 24',p:'A quick tour of how to play. It takes about 30 seconds.'},
+ {sel:'#sCards',t:'Your four cards',p:'Use all four numbers, each one exactly once, to make 24.'},
+ {sel:'#solo .ops',t:'Four ways to combine',p:'Add, subtract, multiply or divide.'},
+ {sel:()=>cardEl(2),t:'Tap a card',p:'Let’s start with the 2.',go:()=>E.pick(idxOf(2))},
+ {sel:'#solo .ops button[data-op="-"]',t:'Pick an operator',p:'Then tap minus.',go:()=>E.setOp('-')},
+ {sel:()=>cardEl(1,true),t:'Tap another card',p:'Tap the 1. The two cards join into one new card: 2 − 1 = 1.',go:()=>E.pick(idxOf(1,true))},
+ {sel:'#sCards',t:'Keep going',p:'Now 6 × 4 = 24. Then 24 × 1 = 24.',go:async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));E.pick(idxOf(6));await w(350);E.setOp('*');await w(350);E.pick(idxOf(4));await w(500);E.setOp('*');await w(350);E.pick(idxOf(1))}},
+ {sel:'#sCards',t:'You made 24!',p:'When your last card is 24, you win the hand.'},
+ {sel:'#solo .acts',t:'Stuck?',p:'Undo takes back a step. Hint gives you a clue. Answer shows one way to solve it.'},
+ {t:'Ready to play?',p:'Try the Daily 24, challenge friends, play in person, or practice solo.',last:true},
+];
+let TS=null;
+const idxOf=(n,last)=>{const a=E.cards.map(f=>f[0]===n&&f[1]===1);return last?a.lastIndexOf(true):a.indexOf(true)};
+const cardEl=(n,last)=>{const i=idxOf(n,last);return i<0?null:$$('#sCards .card')[i]};
+function startTour(){
+  $('#helpo').hidden=true;
+  show('solo');$('#solo').classList.add('touring');soloState=null;
+  $('#soloWho span').textContent='How to play';$('#sTime').textContent='';
+  E.start([6,4,2,1],{root:$('#solo'),cards:$('#sCards'),msg:$('#sMsg'),trail:null},()=>{});
+  $('#tDots').innerHTML=TOUR.map(()=>'<i></i>').join('');
+  TS={i:-1};tourGo(0);$('#tour').hidden=false;setTimeout(tourPlace,60);
+}
+async function tourGo(i){
+  if(!TS)return;const st=TOUR[i];TS.i=i;
+  $('#tStep').textContent=(i+1)+' of '+TOUR.length;$('#tuT').textContent=st.t;$('#tuP').textContent=st.p;
+  $$('#tDots i').forEach((d,k)=>d.classList.toggle('on',k===i));
+  $('#tBack').hidden=i===0;$('#tNext').textContent=st.last?'Let’s play':'Next';$('#tSkip').hidden=!!st.last;
+  tourPlace();$('#tNext').focus({preventScroll:true});
+}
+function tourPlace(){
+  if(!TS)return;const st=TOUR[TS.i],sp=$('#tSpot'),bub=$('#tBub');
+  const el=st.sel?(typeof st.sel==='function'?st.sel():$(st.sel)):null;
+  const vh=innerHeight,bh=bub.offsetHeight;
+  if(!el){sp.classList.add('none');bub.style.top=Math.max(16,(vh-bh)/2)+'px';return}
+  sp.classList.remove('none');const r=el.getBoundingClientRect(),pad=8;
+  Object.assign(sp.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
+  const below=r.bottom+pad+16,above=r.top-pad-16-bh;
+  bub.style.top=(below+bh<vh-8?below:above>8?above:(vh-r.bottom>r.top?vh-bh-8:8))+'px';
+}
+addEventListener('resize',()=>TS&&tourPlace());
+$('#tNext').onclick=async()=>{if(!TS)return;const st=TOUR[TS.i];
+  if(st.last){endTour();return}
+  if(st.go&&!st.done){$('#tNext').disabled=true;await st.go();st.done=true;await new Promise(r=>setTimeout(r,250));$('#tNext').disabled=false}
+  tourGo(TS.i+1)};
+$('#tBack').onclick=()=>{if(!TS||TS.i===0)return;
+  // replay the demo hand up to the step before
+  const to=TS.i-1;E.start([6,4,2,1],E.els,()=>{});TOUR.forEach(s=>s.done=false);
+  (async()=>{for(let k=0;k<to;k++){const s=TOUR[k];if(s.go){await s.go();s.done=true}}tourGo(to)})()};
+$('#tSkip').onclick=()=>endTour();
+function endTour(){TS=null;TOUR.forEach(s=>s.done=false);$('#tour').hidden=true;$('#solo').classList.remove('touring');lsSet('make24toured',1);show('home');renderSetup();renderBoard()}
+
 /* open a challenge link: ?c=<id> */
 {const q=new URLSearchParams(location.search).get('c');if(q&&/^[a-z0-9]{6,40}$/.test(q)){history.replaceState(null,'',location.pathname);setTimeout(()=>openChal(q),0)}}
 for(const k of Object.keys(D))if(D[k].done&&!D[k].sent)sendDaily(k).catch(()=>{});
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-window.__m24={seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
+window.__m24={seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
 renderSetup();renderBoard();renderOnline();showStep(1);
 }
 </script>

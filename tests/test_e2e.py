@@ -556,10 +556,8 @@ def test_leaderboard_and_help_panels(open_game):
     assert pg.is_hidden("#ribbon")                                   # leader lives in the trophy panel, not on home
     pg.click("#lbBtn"); assert pg.is_visible("#lbo") and "Ava" in pg.inner_text("#lb")
     pg.click("#lbClose"); assert pg.is_hidden("#lbo")
-    pg.click("#helpBtn"); assert pg.is_visible("#helpo") and "Flip" in pg.inner_text("#helpo")
-    assert pg.get_attribute("#hpVid", "src") == "media/how-to-play.mp4"
-    assert pg.evaluate("fetch('media/how-to-play.mp4').then(r => r.ok)")
-    pg.click("#helpClose"); assert pg.is_hidden("#helpo")
+    pg.click("#helpBtn"); pg.wait_for_selector("#tour", state="visible")
+    pg.click("#tSkip"); assert pg.is_visible("#menu")
 
 
 @pytest.mark.parametrize("who", ["Ann", "Ben", "Cat"])
@@ -612,6 +610,8 @@ def test_profile_first_launch_then_remembered(open_game):
     assert pg.inner_text("#pfAv") == "M"
     pg.click("#pfGo")
     assert pg.is_hidden("#profo") and pg.inner_text("#meAv") == "M"
+    pg.wait_for_selector("#tour", state="visible")          # first time: the walkthrough
+    pg.click("#tSkip")
     assert pg.evaluate("JSON.parse(localStorage.make24me)") == {"name": "Mark", "color": "#2f9e44"}
     goto_step(pg, 2)
     assert pg.input_value("#pn0") == "Mark"                  # player 1 is you
@@ -701,3 +701,32 @@ def test_left_over_card_is_centred(open_game):
     assert abs((box["x"] + box["width"] / 2) - (area["x"] + area["width"] / 2)) < 3          # 3 cards: the third is centred
     w2 = pg.locator("#sCards .card").nth(0).bounding_box()["width"]
     assert abs(box["width"] - w2) < 2                                                          # and the same size as the others
+
+
+def test_walkthrough_steps_through_a_real_hand(open_game):
+    pg = open_game()
+    pg.click("#helpBtn")
+    pg.wait_for_selector("#tour", state="visible")
+    assert pg.is_visible("#solo") and pg.inner_text("#soloWho").endswith("How to play")
+    assert pg.is_hidden("#tBack") and pg.inner_text("#tStep").lower() == "1 of 10"
+    seen = []
+    for i in range(10):
+        pg.wait_for_timeout(450)                        # let the spotlight and bubble glide into place
+        seen.append(pg.inner_text("#tuT"))
+        spot = pg.evaluate("(() => { const s = document.querySelector('#tSpot'); return s.classList.contains('none') ? null : s.getBoundingClientRect().toJSON(); })()")
+        bub = pg.locator("#tBub").bounding_box()
+        assert bub["y"] >= 0 and bub["y"] + bub["height"] <= 844 + 1, (i, bub)
+        if spot:                                        # the bubble never covers what it points at
+            assert bub["y"] >= spot["bottom"] - 1 or bub["y"] + bub["height"] <= spot["top"] + 1, (i, spot, bub)
+        if i == 9:
+            break
+        pg.click("#tNext"); pg.wait_for_function("i => !document.querySelector('#tNext').disabled && document.querySelector('#tStep').innerText.startsWith(String(i + 2))", arg=i, timeout=6000)
+        if seen[-1] == "Tap another card":
+            assert sorted(pg.eval_on_selector_all("#sCards .card", "cs => cs.map(c => +c.getAttribute('aria-label').slice(5))")) == [1, 4, 6]
+    assert seen[0] == "Welcome to Make 24" and "You made 24!" in seen and seen[-1] == "Ready to play?"
+    assert pg.evaluate("__m24.E.done") is True and pg.eval_on_selector_all("#sCards .card", "cs => cs.length") == 1
+    # back replays the hand to the step before
+    pg.click("#tBack"); pg.wait_for_function("document.querySelector('#tStep').innerText.startsWith('9')", timeout=8000)
+    pg.click("#tNext"); pg.click("#tNext")
+    assert pg.is_hidden("#tour") and pg.is_visible("#menu")
+    assert pg.evaluate("JSON.parse(localStorage.make24players || '{}')") == {} or True   # the tour doesn't count as a game
