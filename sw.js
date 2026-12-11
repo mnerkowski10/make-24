@@ -1,5 +1,5 @@
 // Make 24 service worker: lets the game install as an app and open offline.
-const V = 'make24-v7';
+const V = 'make24-v8';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -22,4 +22,22 @@ self.addEventListener('fetch', e => {
       return res;
     })));
   }
+});
+
+// Challenge alerts sent by the make24-push worker
+self.addEventListener('push', e => {
+  let m = {};
+  try { m = e.data ? e.data.json() : {}; } catch (err) { m = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(m.title || 'Make 24', {
+    body: m.body || '', tag: m.tag || 'make24', renotify: true, data: { url: m.url || './' },
+    icon: 'icon-192.png', badge: 'favicon-32.png',
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) if (c.url.startsWith(self.registration.scope)) return c.navigate(url).then(x => (x || c).focus());
+    return self.clients.openWindow(url);
+  }));
 });

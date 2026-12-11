@@ -355,6 +355,13 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .pic{width:64px;height:64px;border-radius:50%;background:var(--card);color:var(--cink);display:grid;place-items:center}.pic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 .pbox .obtns{width:100%}
 .ovl.pauseo{background:#081430}
+.pushrow{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;border-radius:12px;background:rgba(255,210,122,.1);box-shadow:inset 0 0 0 1px rgba(255,210,122,.3);font-size:14px;line-height:1.35;color:#e8ecf6}
+.pushrow span:nth-child(2){flex:1}.pushrow.ok{background:rgba(105,219,124,.12);box-shadow:inset 0 0 0 1px rgba(105,219,124,.35)}
+.btn.sm{min-height:38px;padding:6px 14px;font-size:14px;flex:none}
+.pfpush{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(5,14,36,.45);color:#fff;text-align:left;font:inherit}
+.pfpush>span:nth-child(2){flex:1;display:grid}.pfpush b{font-weight:700}.pfpush small{color:var(--mute);font-size:12.5px}
+.pfpush .tg{width:46px;height:28px;border-radius:99px;background:#5b6b8f;position:relative;flex:none;transition:background .2s}.pfpush .tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.pfpush[aria-pressed="true"] .tg{background:#2f9e44}.pfpush[aria-pressed="true"] .tg::after{transform:translateX(18px)}
 /* challenge result */
 .ovl.cres{z-index:9;background:radial-gradient(60% 45% at 50% 30%,rgba(42,82,153,.9),rgba(6,14,34,.94) 75%);overflow:hidden}
 .crbox{position:relative;justify-items:center;text-align:center;width:min(100%,420px);padding-top:26px;animation:crIn .45s cubic-bezier(.2,1.4,.4,1) both}
@@ -759,6 +766,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
     <div class="mesw" id="pfC" role="group" aria-label="Your colour"></div>
     <label class="mef" id="pfFontL">Card font</label>
     <div class="pffont" id="pfFont" role="group" aria-labelledby="pfFontL"><button data-f="fraunces">Classic 24</button><button data-f="rubik">Rounded 24</button></div>
+    <button class="pfpush" id="pfPush" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">🔔</span><span><b>Challenge alerts</b><small id="pfPushS"></small></span><i class="tg" aria-hidden="true"></i></button>
     <p class="olnote" id="pfNote" role="status"></p>
     <button class="go" id="pfGo">LET’S PLAY</button>
     <button class="btn" id="pfX" hidden>Cancel</button>
@@ -1463,6 +1471,7 @@ function renderChal(){
   if(inIt&&over)btns=d.rematch?`<button class="btn main" id="cRe">Join the rematch</button>`:`<button class="btn main" id="cRe">Rematch</button>`;
   if(over&&d.endedBy&&d.players[d.endedBy])body+=`<p class="olp">${d.endedBy===uid?'You':esc(d.players[d.endedBy].name)} ended this challenge.</p>`;
   const canInvite=inIt&&open&&!full,canEnd=inIt&&!over;
+  if(inIt&&!over)body+=pushRow();
   $('#olB').innerHTML=body;
   $('#olX').innerHTML=btns+(canInvite?`<button class="btn" id="cInvite">Invite</button>`:'')+(canEnd?`<button class="btn" id="cEnd">End</button>`:'')+'<button class="btn" data-olclose>Close</button>';
   const on=(s,f)=>{const b=$(s);if(b)b.onclick=f};
@@ -1474,7 +1483,7 @@ function renderChal(){
 async function endChal(){
   const b=$('#cEnd');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap to confirm';olNote('End the challenge for everyone? Points so far decide the winner.');clearInterval(olTimer);olTimer=null;return}
   busy(b,true,'Ending…');
-  try{await FB.patch('/challenges/'+CC.id,{status:'done',endedBy:FB.uid()},['status','endedBy']);await chRefresh();olTimer=setInterval(chRefresh,5000)}catch(e){busy(b,false);olFail(e)}
+  try{await FB.patch('/challenges/'+CC.id,{status:'done',endedBy:FB.uid()},['status','endedBy']);PUSH.tell(CC.id,'end');await chRefresh();olTimer=setInterval(chRefresh,5000)}catch(e){busy(b,false);olFail(e)}
 }
 async function rematch(){
   const d=CC.d;if(d.rematch){openChal(d.rematch);return}
@@ -1488,7 +1497,7 @@ async function joinChal(){
   const m=meRead('jc');if(!m)return;const btn=$('#cJoin');busy(btn,true,'Joining…');
   try{await FB.token();const uid=FB.uid();
     await FB.patch('/challenges/'+CC.id,{players:{[uid]:{name:m.name,color:m.color,at:Date.now()}}},[fp('players',uid)]);
-    remember(CC.id,CC.d.mode,CC.d.hostName);await chRefresh();
+    remember(CC.id,CC.d.mode,CC.d.hostName);PUSH.tell(CC.id,'join');await chRefresh();
   }catch(e){busy(btn,false);if(e.status===403){await chRefresh();olNote('Couldn’t join: the challenge is full or already started.','no')}else olFail(e)}
 }
 
@@ -1506,6 +1515,7 @@ async function playTurns(){
         res.times[i]=solved?Math.round(ms):-1;res.done=res.times.length>=d.n;delete CST[k];lsSet('make24chstart',CST);
         const m=me||meNow();
         try{await FB.patch(`/challenges/${id}/results/${uid}`,{name:m.name,color:m.color,times:res.times,done:res.done})}catch(e){E.say('Couldn’t save that hand. Check your connection.','no');return}
+        if(res.done)PUSH.tell(id,'done');
         setTimeout(()=>{if(OL)next(i+1)},solved?900:2200);
       }});
   };
@@ -1516,7 +1526,7 @@ async function playTurns(){
 /* live race: every phone polls the challenge; the first to solve claims the round */
 let LR=null;
 async function startRace(){const b=$('#cStart');busy(b,true,'Starting…');
-  try{await FB.patch('/challenges/'+CC.id,{status:'live',round:0},['status','round'],CC.ut);await chRefresh()}catch(e){busy(b,false);olFail(e)}}
+  try{await FB.patch('/challenges/'+CC.id,{status:'live',round:0},['status','round'],CC.ut);PUSH.tell(CC.id,'start');await chRefresh()}catch(e){busy(b,false);olFail(e)}}
 function enterRace(){
   if(LR)return;const id=CC.id;
   $('#olo').hidden=true;olView=null;clearInterval(olTimer);
@@ -1540,7 +1550,7 @@ function raceDoc(d,ut){
       E.say(w===uid?'You got it first! Point to you.':who?esc(who.name)+' got it first: '+sol:'Nobody got it: '+sol,w===uid?'ok':'');
       wait=2200;
     }
-    if(d.status==='done'||d.round>=d.n){L.t.push(setTimeout(()=>{const id=L.id;show('home');renderSetup();renderBoard();renderOnline();openChal(id)},wait||600));return}
+    if(d.status==='done'||d.round>=d.n){PUSH.tell(L.id,'done');L.t.push(setTimeout(()=>{const id=L.id;show('home');renderSetup();renderBoard();renderOnline();openChal(id)},wait||600));return}
     L.t.push(setTimeout(()=>countdown(d.round),wait));
     return;
   }
@@ -1596,7 +1606,8 @@ function openProfile(first){
   $('#pfT').textContent=first?'What should we call you?':'Your profile';
   $('#pfS').textContent=first?'Your name goes on the daily board and in challenges. You only do this once.':'This is the name your friends see.';
   $('#pfGo').textContent=first?'LET’S PLAY':'SAVE';$('#pfX').hidden=first;$('#pfNote').textContent='';
-  pfPaint();pfFontPaint();$('#profo').hidden=false;
+  pfPaint();pfFontPaint();$('#pfPush').hidden=true;if(!first)try{pfPushPaint()}catch(e){}
+  $('#profo').hidden=false;
 }
 $('#pfN').addEventListener('input',pfPaint);
 $('#pfC').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pfColor=b.dataset.c;pfPaint()}});
@@ -1644,8 +1655,51 @@ const AB={get v(){return document.documentElement.dataset.font||'fraunces'},
 AB.init();
 const _record=record;record=function(p,result,ms,...rest){AB.hand(result,ms);return _record(p,result,ms,...rest)};
 function pfFontPaint(){const v=document.documentElement.dataset.font||'fraunces';$$('#pfFont button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===v))}
+$('#pfPush').onclick=async()=>{const b=$('#pfPush');b.disabled=true;try{PUSH.state()==='on'?await PUSH.off():await PUSH.on()}catch(e){}b.disabled=false;pfPushPaint()};
 $('#pfFont').onclick=e=>{const b=e.target.closest('button');if(b){AB.set(b.dataset.f);pfFontPaint()}};
 
+
+
+/* ---------- push alerts: a small Cloudflare worker sends them, so they arrive even when the app is closed ---------- */
+const PUSH={
+  url:'https://make24-push.mark-nerkowski.workers.dev',
+  ios:/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+  standalone:matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
+  ok(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window},
+  state(){ // 'on' | 'off' | 'blocked' | 'homescreen' (iPhone, not installed) | 'no'
+    if(this.ios&&!this.standalone&&!this.ok())return'homescreen';
+    if(!this.ok())return this.ios&&!this.standalone?'homescreen':'no';
+    if(Notification.permission==='denied')return'blocked';
+    return localStorage.getItem('make24push')==='on'&&Notification.permission==='granted'?'on':'off';
+  },
+  async on(){
+    const st=this.state();if(st==='homescreen'||st==='no'||st==='blocked')return st;
+    const p=await Notification.requestPermission();if(p!=='granted')return p==='denied'?'blocked':'off';
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub){const k=(await (await fetch(this.url+'/')).json()).key;
+      const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((k.length+3)%4)),c=>c.charCodeAt(0));
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw})}
+    await this.post('/subscribe',{sub:sub.toJSON()});
+    localStorage.setItem('make24push','on');return'on';
+  },
+  async off(){localStorage.setItem('make24push','off');try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await this.post('/unsubscribe',{sub:sub.toJSON()});await sub.unsubscribe()}}catch(e){}return'off'},
+  async post(path,body){const t=await FB.token();const r=await fetch(this.url+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body)});if(!r.ok)throw Object.assign(new Error('push '+r.status),{status:r.status});return r.json()},
+  // tell the worker something happened; it checks the challenge itself and alerts the other players
+  tell(cid,ev){if(!cid||!navigator.onLine)return;this.post('/notify',{cid,ev}).catch(()=>{})},
+};
+function pushRow(){
+  const st=PUSH.state();if(st==='on'||st==='no')return'';
+  if(st==='homescreen')return`<p class="pushrow"><span>🔔</span><span>To get alerts when friends join or finish, add Make 24 to your Home Screen (Share → Add to Home Screen).</span></p>`;
+  if(st==='blocked')return`<p class="pushrow"><span>🔕</span><span>Alerts are blocked for this site. Turn them on in your browser’s settings to hear when friends join or finish.</span></p>`;
+  return`<p class="pushrow"><span>🔔</span><span>Get an alert when friends join and when the challenge ends.</span><button class="btn sm" data-pushon>Turn on</button></p>`;
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pushon]');if(!b)return;busy(b,true,'…');
+  let r='off';try{r=await PUSH.on()}catch(err){r='err'}
+  const row=b.closest('.pushrow');if(row)row.outerHTML=r==='on'?`<p class="pushrow ok"><span>✅</span><span>Alerts are on for this phone.</span></p>`:pushRow()||'';
+  pfPushPaint();if(r==='err')olNote('Couldn’t turn on alerts. Try again in a moment.','no')});
+function pfPushPaint(){const b=$('#pfPush');if(!b)return;const st=PUSH.state();b.hidden=st==='no';
+  b.setAttribute('aria-pressed',st==='on');$('#pfPushS').textContent={on:'On for this phone',off:'Off',blocked:'Blocked in browser settings',homescreen:'Add to Home Screen first'}[st]||''}
 
 /* ---------- challenge results: a celebration for the winner, a clear "who won" for everyone else ---------- */
 let SEEN=lsGet('make24seen',{});

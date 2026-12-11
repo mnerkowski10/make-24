@@ -156,6 +156,14 @@ def join(pg2, name, color=None):
     pg2.click("#cJoin")
 
 
+def wait_push(pg, item, timeout=5000):
+    for _ in range(timeout // 100):
+        if item in pg.push_calls:
+            return
+        pg.wait_for_timeout(100)
+    assert item in pg.push_calls, pg.push_calls
+
+
 def test_take_turns_challenge_two_players(open_game):
     fb = FakeFB()
     a = open_game(fb=fb)
@@ -170,6 +178,8 @@ def test_take_turns_challenge_two_players(open_game):
     wait_panel(b, "Ben")
     assert b.url.endswith("/index.html")                       # link cleaned from the address bar
     assert len(fb.data(f"challenges/{cid}")["players"]) == 2
+    wait_push(b, ("notify", {"cid": cid, "ev": "join"}))             # Mark gets "Ben joined"
+    assert a.locator("#olB .pushrow").count() == 1                    # alerts offer (or how to unblock them)
     b.click("#cPlay")
     for i in range(5):
         b.wait_for_function("i => document.querySelector('#soloWho').innerText === `Hand ${i + 1} of 5` && !__m24.E.done", arg=i, timeout=6000)
@@ -190,6 +200,7 @@ def test_take_turns_challenge_two_players(open_game):
     assert len(rows) == 2
     # both players get the result screen: a celebration for the winner, "X won" for the other
     a.wait_for_selector("#cres:not([hidden])", timeout=8000)
+    wait_push(a, ("notify", {"cid": cid, "ev": "done"})); wait_push(b, ("notify", {"cid": cid, "ev": "done"}))
     b.wait_for_selector("#cres:not([hidden])", timeout=12000)
     ta, tb = a.inner_text("#crT"), b.inner_text("#crT")
     assert sorted([ta, tb]) in (["Ben won", "You won!"], ["Mark won", "You won!"]) or ta == tb == "It’s a tie!", (ta, tb)
@@ -226,6 +237,7 @@ def test_live_race_two_phones(open_game):
 
     # round 1: Ben solves first
     ready(a, 0); ready(b, 0)
+    wait_push(a, ("notify", {"cid": cid, "ev": "start"}))              # everyone else is told the race started
     a.wait_for_timeout(500)
     shot(a, "race-play-390x844")
     solve_hand(b, "#solo")

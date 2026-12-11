@@ -1,0 +1,186 @@
+// Make 24 push alerts: a Cloudflare Worker that sends Web Push messages.
+// Binding: KV namespace SUBS. The worker makes its own VAPID signing key on first use and keeps it in SUBS,
+// so no secret ever has to be pasted anywhere; the app reads the public half from GET /.
+// Every call carries the caller's Firebase ID token; the worker checks it with Firebase and reads the
+// challenge itself, so a phone can only trigger alerts for challenges it's in, with text the worker writes.
+
+const PROJECT = 'make-24-fe0cf';
+const API_KEY = 'AIzaSyCWum0p0bzFJNiALuo86h1YryqxzWCUxVk';
+const SUBJECT = 'https://mnerkowski10.github.io/make-24/';
+const APP = 'https://mnerkowski10.github.io/make-24/';
+const ORIGINS = ['https://mnerkowski10.github.io', 'http://127.0.0.1', 'http://localhost'];
+
+const enc = new TextEncoder();
+const b64u = {
+  enc: buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+  dec: s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0)),
+};
+const concat = (...a) => { const out = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let o = 0; for (const x of a) { out.set(x, o); o += x.length } return out };
+
+// ---------- Web Push: VAPID (RFC 8292) + aes128gcm payload encryption (RFC 8291) ----------
+let KEYS = null;
+async function keys(env) {
+  if (KEYS) return KEYS;
+  let jwk = JSON.parse(await env.SUBS.get('vapid') || 'null');
+  if (!jwk) {
+    const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    jwk = await crypto.subtle.exportKey('jwk', k.privateKey);
+    await env.SUBS.put('vapid', JSON.stringify(jwk));
+    const again = JSON.parse(await env.SUBS.get('vapid'));       // if two calls raced, both use whichever was saved
+    if (again) jwk = again;
+  }
+  const priv = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y, d: jwk.d, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const pub = b64u.enc(concat(new Uint8Array([4]), b64u.dec(jwk.x), b64u.dec(jwk.y)));
+  return KEYS = { priv, pub };
+}
+async function vapidAuth(endpoint, env) {
+  const aud = new URL(endpoint).origin;
+  const head = b64u.enc(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const body = b64u.enc(enc.encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: SUBJECT })));
+  const k = await keys(env);
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k.priv, enc.encode(head + '.' + body));
+  return `vapid t=${head}.${body}.${b64u.enc(sig)}, k=${k.pub}`;
+}
+async function hkdf(salt, ikm, info, len) {
+  const key = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, key, len * 8));
+}
+async function encrypt(sub, text) {
+  const uaPub = b64u.dec(sub.keys.p256dh), auth = b64u.dec(sub.keys.auth);
+  const local = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey('raw', local.publicKey));
+  const ua = await crypto.subtle.importKey('raw', uaPub, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: ua }, local.privateKey, 256));
+  const ikm = await hkdf(auth, shared, concat(enc.encode('WebPush: info\0'), uaPub, asPub), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, enc.encode('Content-Encoding: aes128gcm\0'), 16);
+  const nonce = await hkdf(salt, ikm, enc.encode('Content-Encoding: nonce\0'), 12);
+  const key = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, key, concat(enc.encode(text), new Uint8Array([2]))));
+  const rs = new Uint8Array([0, 0, 16, 0]);   // record size 4096
+  return concat(salt, rs, new Uint8Array([asPub.length]), asPub, ct);
+}
+async function sendPush(sub, msg, env) {
+  const r = await fetch(sub.endpoint, {
+    method: 'POST',
+    headers: { Authorization: await vapidAuth(sub.endpoint, env), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'high', Topic: (msg.tag || 'make24').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) },
+    body: await encrypt(sub, JSON.stringify(msg)),
+  });
+  return r.status;
+}
+
+// ---------- Firebase: who is calling, and what the challenge looks like ----------
+async function whoIs(req) {
+  const m = (req.headers.get('Authorization') || '').match(/^Bearer\s+(\S{20,})$/);
+  if (!m) return null;
+  const tok = m[1];
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${API_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: tok }) });
+  if (!r.ok) return null;
+  const j = await r.json();
+  return j.users && j.users[0] ? { uid: j.users[0].localId, tok } : null;
+}
+const val = v => v == null ? null : 'stringValue' in v ? v.stringValue : 'integerValue' in v ? +v.integerValue : 'doubleValue' in v ? v.doubleValue : 'booleanValue' in v ? v.booleanValue
+  : 'nullValue' in v ? null : 'mapValue' in v ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, val(x)])) : 'arrayValue' in v ? (v.arrayValue.values || []).map(val) : null;
+async function fsGet(path, tok) {
+  const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/${path}`, { headers: { Authorization: 'Bearer ' + tok } });
+  if (!r.ok) return null;
+  const j = await r.json();
+  if (j.documents) return j.documents.map(d => ({ id: d.name.split('/').pop(), data: val({ mapValue: { fields: d.fields || {} } }) }));
+  return val({ mapValue: { fields: j.fields || {} } });
+}
+const players = d => Object.entries(d.players || {}).map(([uid, p]) => ({ uid, ...p }));
+
+// Same scoring as the app: fastest solver on each hand gets a point
+function turnsTable(d, res) {
+  const ps = players(d).map(p => { const r = res[p.uid] || {}; return { ...p, times: r.times || [], done: !!r.done, pts: 0, solved: 0, total: 0 } });
+  for (let i = 0; i < d.n; i++) {
+    const best = Math.min(...ps.map(p => p.times[i] >= 0 ? p.times[i] : Infinity));
+    ps.forEach(p => { if (p.times[i] >= 0) { p.solved++; p.total += p.times[i]; if (p.times[i] === best) p.pts++ } });
+  }
+  return ps.sort((a, b) => b.pts - a.pts || b.solved - a.solved || a.total - b.total);
+}
+async function outcome(cid, d, tok) {
+  if (d.mode === 'turns') {
+    const rs = await fsGet(`challenges/${cid}/results`, tok) || [];
+    const t = turnsTable(d, Object.fromEntries(rs.map(x => [x.id, x.data])));
+    const over = d.status === 'done' || (t.length > 1 && t.every(p => p.done));
+    const tie = t[1] && t[1].pts === t[0].pts && t[1].solved === t[0].solved && t[1].total === t[0].total;
+    return { over, rows: t, tie };
+  }
+  const sc = d.scores || {}, rows = players(d).map(p => ({ ...p, pts: sc[p.uid] || 0 })).sort((a, b) => b.pts - a.pts);
+  return { over: d.status === 'done', rows, tie: rows[1] && rows[1].pts === rows[0].pts };
+}
+
+// ---------- what each event says, and to whom ----------
+async function messages(ev, cid, d, me, tok) {
+  const url = `${APP}?c=${encodeURIComponent(cid)}`, ps = players(d), name = (d.players[me] || {}).name || 'A friend';
+  const others = ps.filter(p => p.uid !== me), race = d.mode === 'live';
+  if (ev === 'join') return others.map(p => ({ uid: p.uid, msg: { title: `${name} joined your challenge`, body: race ? (p.uid === d.host ? 'Everyone in? Start the race.' : 'Waiting for the host to start the race.') : 'Same hands, your own pace. Fastest on each hand scores.', url, tag: 'join-' + cid } }));
+  if (ev === 'start') return others.map(p => ({ uid: p.uid, msg: { title: 'The race is on!', body: `${d.hostName || name} started the live race. Jump in now.`, url, tag: 'start-' + cid } }));
+  if (ev === 'done' || ev === 'end') {
+    const o = await outcome(cid, d, tok);
+    if (!o.over) {
+      if (d.mode !== 'turns') return [];
+      const left = o.rows.filter(p => !p.done && p.uid !== me);
+      return left.map(p => ({ uid: p.uid, msg: { title: `${name} finished their hands`, body: 'Your turn: play yours to see who wins.', url, tag: 'turn-' + cid } }));
+    }
+    const top = o.rows[0];
+    return o.rows.filter(p => p.uid !== me).map(p => ({ uid: p.uid, msg: o.tie ? { title: 'It’s a tie!', body: 'Nobody could split you. Rematch?', url, tag: 'end-' + cid }
+      : p.uid === top.uid ? { title: 'You won! 🏆', body: race ? `First to 24 on ${top.pts} hands. Tap to see the results.` : `Fastest on ${top.pts} of ${d.n} hands. Tap to see the results.`, url, tag: 'end-' + cid }
+      : { title: `${top.name} won the challenge`, body: `${top.name} was faster this time. Tap for a rematch.`, url, tag: 'end-' + cid } }));
+  }
+  return [];
+}
+
+async function subsOf(env, uid) { return JSON.parse(await env.SUBS.get('s:' + uid) || '[]') }
+function cors(req) {
+  const o = req.headers.get('Origin') || '';
+  const ok = ORIGINS.some(x => o === x || o.startsWith(x + ':'));
+  return { 'Access-Control-Allow-Origin': ok ? o : ORIGINS[0], 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
+}
+
+export default {
+  async fetch(req, env) {
+    const h = cors(req), json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...h, 'Content-Type': 'application/json' } });
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
+    const path = new URL(req.url).pathname;
+    if (req.method === 'GET' && path === '/') return json({ ok: true, key: (await keys(env)).pub });
+    if (req.method !== 'POST') return json({ error: 'method' }, 405);
+    let body; try { body = await req.json() } catch { return json({ error: 'json' }, 400) }
+    const who = await whoIs(req);
+    if (!who) return json({ error: 'auth' }, 401);
+
+    if (path === '/subscribe' || path === '/unsubscribe') {
+      const s = body.sub;
+      if (!s || typeof s.endpoint !== 'string' || !/^https:\/\//.test(s.endpoint) || !s.keys || !s.keys.p256dh || !s.keys.auth) return json({ error: 'sub' }, 400);
+      let list = (await subsOf(env, who.uid)).filter(x => x.endpoint !== s.endpoint);
+      if (path === '/subscribe') list = [{ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, at: Date.now() }, ...list].slice(0, 5);
+      await env.SUBS.put('s:' + who.uid, JSON.stringify(list));
+      return json({ ok: true, devices: list.length });
+    }
+
+    if (path === '/notify') {
+      const cid = String(body.cid || ''), ev = String(body.ev || '');
+      if (!/^[A-Za-z0-9_-]{4,40}$/.test(cid) || !['join', 'start', 'done', 'end'].includes(ev)) return json({ error: 'bad' }, 400);
+      const d = await fsGet('challenges/' + cid, who.tok);
+      if (!d || !d.players || !d.players[who.uid]) return json({ error: 'not in it' }, 403);
+      const once = `n:${cid}:${ev}:${who.uid}`;              // each phone triggers each event once per challenge
+      if (await env.SUBS.get(once)) return json({ ok: true, sent: 0, dup: true });
+      await env.SUBS.put(once, '1', { expirationTtl: 7 * 86400 });
+      let sent = 0;
+      for (const { uid, msg } of await messages(ev, cid, d, who.uid, who.tok)) {
+        if (msg.tag.startsWith('end-')) {     // only one "who won" alert per person per challenge
+          const k = `w:${cid}:${uid}`; if (await env.SUBS.get(k)) continue; await env.SUBS.put(k, '1', { expirationTtl: 7 * 86400 });
+        }
+        const subs = await subsOf(env, uid), keep = [];
+        for (const s of subs) {
+          try { const st = await sendPush(s, msg, env); if (st === 404 || st === 410) continue; if (st < 300) sent++ } catch (e) { }
+          keep.push(s);
+        }
+        if (keep.length !== subs.length) await env.SUBS.put('s:' + uid, JSON.stringify(keep));
+      }
+      return json({ ok: true, sent });
+    }
+    return json({ error: 'path' }, 404);
+  },
+};

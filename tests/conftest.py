@@ -114,6 +114,16 @@ def open_game(browser, server):
             ctx.add_init_script(f"localStorage.setItem('make24font', '{font}'); localStorage.setItem('make24fontAuto', '1');")
         if me:
             ctx.add_init_script(f"if (!localStorage.getItem('make24me')) localStorage.setItem('make24me', {json.dumps(json.dumps(me))});")
+        push_calls = []
+        def _push(route):
+            req = route.request
+            if req.method == "GET":
+                return route.fulfill(status=200, content_type="application/json", body='{"ok":true,"key":"BE9f4j8CtImYcAUbOkgpQLhqG6tI1lsTdg_bN36UCKGHazByfm_lZvcnGO6TznnvTvE7mCLjJdS9vSfywN18K3k"}')
+            if req.method == "OPTIONS":
+                return route.fulfill(status=204, headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "POST"})
+            push_calls.append((req.url.rsplit("/", 1)[-1], json.loads(req.post_data or "{}")))
+            route.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body='{"ok":true}')
+        ctx.route("**/make24-push.mark-nerkowski.workers.dev/**", _push)
         if fb is not None:
             fb.attach(ctx)
         else:   # never reach the real Firebase from tests
@@ -127,6 +137,7 @@ def open_game(browser, server):
         page = ctx.new_page()
         page.set_default_timeout(10000)
         page.errors = []
+        page.push_calls = push_calls
         page.on("pageerror", lambda e: page.errors.append(str(e)))
         page.on("console", lambda m: m.type == "error" and "fonts" not in m.text and "Failed to load resource" not in m.text and page.errors.append(m.text))
         page.goto(server + path)
