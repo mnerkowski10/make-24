@@ -557,6 +557,8 @@ def test_leaderboard_and_help_panels(open_game):
     pg.click("#lbBtn"); assert pg.is_visible("#lbo") and "Ava" in pg.inner_text("#lb")
     pg.click("#lbClose"); assert pg.is_hidden("#lbo")
     pg.click("#helpBtn"); assert pg.is_visible("#helpo") and "Flip" in pg.inner_text("#helpo")
+    assert pg.get_attribute("#hpVid", "src") == "media/how-to-play.mp4"
+    assert pg.evaluate("fetch('media/how-to-play.mp4').then(r => r.ok)")
     pg.click("#helpClose"); assert pg.is_hidden("#helpo")
 
 
@@ -687,3 +689,15 @@ def test_font_url_and_random_assignment(open_game):
     pg2 = open_game(font=None)
     assert pg2.evaluate("document.documentElement.dataset.font") in ("fraunces", "rubik")
     assert pg2.evaluate("localStorage.make24fontAuto") == "1"
+
+
+def test_left_over_card_is_centred(open_game):
+    pg = open_game()
+    setup_players(pg, ["Mark"])
+    pg.evaluate("__m24.E.start([6,4,2,1], __m24.E.els, __m24.E.onEnd)"); pg.wait_for_timeout(700)
+    card = lambda n: f'#sCards button[aria-label="Card {n}"]'
+    pg.click(card(2)); pg.click('#solo .ops button[data-op="-"]'); pg.click(card(1)); pg.wait_for_timeout(400)
+    box, area = pg.locator("#sCards .card").nth(2).bounding_box(), pg.locator("#sCards").bounding_box()
+    assert abs((box["x"] + box["width"] / 2) - (area["x"] + area["width"] / 2)) < 3          # 3 cards: the third is centred
+    w2 = pg.locator("#sCards .card").nth(0).bounding_box()["width"]
+    assert abs(box["width"] - w2) < 2                                                          # and the same size as the others

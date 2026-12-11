@@ -366,6 +366,11 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .card .c.b{display:none}
 .card.win::before{border-color:rgba(20,33,61,.25)}
 .tbl{background:transparent!important}
+.hpvid{display:block;width:min(100%,320px);max-height:58vh;aspect-ratio:9/16;justify-self:center;border-radius:18px;background:#0f2350;box-shadow:0 10px 30px -10px #000}
+/* odd card left over in the 2-column layout sits in the middle, not off to the left */
+@media (orientation:portrait) and (min-height:600px) and (max-width:700px){
+  #sCards>.card:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - clamp(4px,1.2vw,8px))}
+}
 html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .pffont{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pffont button{min-height:52px;border:0;border-radius:14px;background:rgba(5,14,36,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:#fff;font-size:20px}
@@ -667,6 +672,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 <div id="helpo" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="hpT">
   <div class="obox">
     <h2 id="hpT">How to play</h2>
+    <video id="hpVid" class="hpvid" src="media/how-to-play.mp4" poster="media/how-to-play.jpg" controls playsinline preload="none"></video>
     <p style="margin:0;color:#c6cfe4">Use all four numbers once each with + − × ÷ to make 24. Tap a card, an operator, then another card: the two merge into one. Whole numbers only.</p>
     <p style="margin:0;color:#c6cfe4"><b style="color:#fff">Corner buzz:</b> cards face up; tap your own corner first to solve. <b style="color:#fff">Flip &amp; tap:</b> each player gets their own row of cards; after the 3-2-1 flip, slap the white circle.</p>
     <p style="margin:0;color:#c6cfe4">Dots show the difficulty: one easy, two medium, three hard.</p>
@@ -917,7 +923,7 @@ $('#back').onclick=()=>showStep(Math.max(1,stepN-1));
 $('#steps').onclick=e=>{const b=e.target.closest('button');if(b)showStep(+b.dataset.step)};
 $('#lbBtn').onclick=()=>{renderBoard();$('#lbo').hidden=false};$('#lbClose').onclick=()=>{$('#lbo').hidden=true};
 $('#ribbon').onclick=()=>$('#lbBtn').click();$('#syncAlert').onclick=()=>$('#lbBtn').click();
-$('#helpBtn').onclick=()=>{$('#helpo').hidden=false};$('#helpClose').onclick=()=>{$('#helpo').hidden=true};
+$('#helpBtn').onclick=()=>{$('#helpo').hidden=false};$('#helpClose').onclick=()=>{$('#helpo').hidden=true;try{$('#hpVid').pause()}catch(e){}};
 let players=[];
 function homeView(v){$('#menu').hidden=v!=='menu';$('#setupv').hidden=v==='menu';$('#home').classList.toggle('insetup',v!=='menu');if(v==='menu')renderOnline&&renderOnline()}
 $('#personBtn').onclick=()=>{if(setup.n<2)setup.n=2;saveSetup();renderSetup();$('#setupT').textContent='In person';homeView('setup');showStep(1)};
