@@ -56,6 +56,25 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .hb{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(5,14,36,.45);display:grid;place-items:center;padding:0}
 .hb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hb.gold{color:#ffd27a}
+/* Header C: a thin bar of buttons, then the logo as a big centred title */
+.hhead{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:0;align-self:stretch;width:100%}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hhero{display:grid;justify-items:center;gap:2px;margin-top:-10px}
+.hhero .hmk{width:69px;height:54px}
+.hhero .hmk i{width:36px;height:50px;border-radius:7px;font-size:29px}
+.hhero .hmk i:first-child{left:2px;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4.5px rgba(224,49,63,.55),0 3px 0 rgba(0,0,0,.3)}
+.hhero .hmk i:last-child{left:30px;box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 4.5px rgba(251,247,238,.75),0 3px 0 rgba(0,0,0,.3)}
+.hhero .hlogo{margin:2px 0 0;font:700 clamp(30px,9vw,38px)/1 var(--disp);color:#fff;letter-spacing:0}
+.hlogo span{color:#ff5a67}
+.htag{margin:2px 0 0;font:700 11px Manrope,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#9aa6c2}
+@media (orientation:portrait) and (max-height:800px),(orientation:landscape) and (max-height:900px){
+  .hhero{margin-top:-44px;pointer-events:none}.hhero .hmk{transform:scale(.78);margin:-6px 0 -8px}.hhero .hlogo{font-size:28px}.htag{display:none}}
+@media (orientation:portrait) and (max-height:700px),(orientation:landscape) and (max-height:600px){.hhead{grid-template-columns:44px minmax(0,1fr) auto;align-items:center}.hbar{display:contents}#meBtn{grid-column:1;grid-row:1}.hbtns{grid-column:3;grid-row:1}
+  .hhero{grid-column:2;grid-row:1;grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:8px;margin:0}
+  .hhero .hmk{width:46px;height:36px}.hhero .hmk i{width:24px;height:33px;border-radius:5px;font-size:19px}.hhero .hmk i:last-child{left:20px}
+  .hhero .hmk i:first-child{box-shadow:inset 0 0 0 2px var(--card),inset 0 0 0 3px rgba(224,49,63,.55),0 2px 0 rgba(0,0,0,.3)}.hhero .hmk i:last-child{box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3px rgba(251,247,238,.75),0 2px 0 rgba(0,0,0,.3)}
+  .hhero .hlogo{font-size:24px;margin:0}.htag{display:none}}
+
 .steps{display:flex;gap:6px;align-items:center;margin:-8px 0}
 .steps button{flex:1;height:44px;border:0;background:none;padding:0;display:grid;align-items:center}
 .steps button i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.16)}
@@ -117,16 +136,22 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="sealTop" d="M 16,50 a 34,34 0 1,1 68,0"/><path id="sealBot" d="M 13,50 a 37,37 0 1,0 74,0"/></defs></svg>
 <div id="boot" class="boot" aria-hidden="true">
   <div class="bfan"><span class="bc"><i>3</i><b>3</b></span><span class="bc"><i>8</i><b>8</b></span><span class="bc back"><svg class="bseal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#10264f" stroke="#e9c46a" stroke-width="3.5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#e9c46a" stroke-width="1"/><circle cx="50" cy="50" r="27" fill="#e0313f"/><circle cx="50" cy="50" r="24.5" fill="none" stroke="#fbf7ee" stroke-opacity=".5" stroke-width=".7"/><text class="bst"><textPath href="#sealTop" startOffset="50%">MAKE TWENTY-FOUR</textPath></text><text class="bsb"><textPath href="#sealBot" startOffset="50%">FOUR CARDS · ONE ANSWER</textPath></text><text x="50" y="36" class="bso">+ − × ÷</text><text x="50" y="59.5" class="bsn">24</text><text x="14" y="53" class="bss">★</text><text x="86" y="53" class="bss">★</text></svg></span><span class="bc back"><svg class="bseal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#10264f" stroke="#e9c46a" stroke-width="3.5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#e9c46a" stroke-width="1"/><circle cx="50" cy="50" r="27" fill="#e0313f"/><circle cx="50" cy="50" r="24.5" fill="none" stroke="#fbf7ee" stroke-opacity=".5" stroke-width=".7"/><text class="bst"><textPath href="#sealTop" startOffset="50%">MAKE TWENTY-FOUR</textPath></text><text class="bsb"><textPath href="#sealBot" startOffset="50%">FOUR CARDS · ONE ANSWER</textPath></text><text x="50" y="36" class="bso">+ − × ÷</text><text x="50" y="59.5" class="bsn">24</text><text x="14" y="53" class="bss">★</text><text x="86" y="53" class="bss">★</text></svg></span></div>
-  <div class="blogo">Make <span>24</span></div><p>Shuffling the deck…</p><div class="bbar"><i></i></div>
+  <div class="blogo logo"><span class="lmk" aria-hidden="true"><i>2</i><i>4</i></span>Make <span>24</span></div><p>Shuffling the deck…</p><div class="bbar"><i></i></div>
 </div>
 <main id="home" class="home">
 
   <header class="hhead">
-    <div class="logo"><span class="lmk" aria-hidden="true"><i>2</i><i>4</i></span>Make <span>24</span></div>
-    <div class="hbtns">
+    <div class="hbar">
       <button class="hb pchipb" id="meBtn" aria-label="Your profile"><span id="meAv">?</span></button>
+      <div class="hbtns">
       <button class="hb gold" id="lbBtn" aria-label="Leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></button>
       <button class="hb" id="helpBtn" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/></svg></button>
+      </div>
+    </div>
+    <div class="hhero">
+      <span class="lmk hmk" aria-hidden="true"><i>2</i><i>4</i></span>
+      <h1 class="logo hlogo">Make <span>24</span></h1>
+      <p class="htag">Four cards · one answer</p>
     </div>
   </header>
   <button class="ribbon" id="ribbon" hidden data-off><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg><span></span></button>
@@ -311,7 +336,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .bc:nth-child(1){--x:-84px;--r:-14deg;animation-delay:.05s}.bc:nth-child(2){--x:-28px;--r:-5deg;animation-delay:.17s}.bc:nth-child(3){--x:28px;--r:5deg;animation-delay:.29s}.bc:nth-child(4){--x:84px;--r:14deg;animation-delay:.41s}
 .bc{transform:translateX(var(--x)) rotate(var(--r))}
 @keyframes bdeal{from{transform:translate(0,-60px) rotate(0);opacity:0}}
-.blogo{font:700 40px var(--disp);letter-spacing:.06em;color:#fff}.blogo span{color:var(--red)}
+.blogo.logo{font:700 40px/1 var(--disp);letter-spacing:0;color:#fff;gap:14px}.blogo.logo>span:last-child{color:#ff5a67}.blogo .lmk{transform:scale(1.35);transform-origin:right center;margin-left:16px}
 .boot p{margin:0;color:#b9c4de;font-size:15px}
 .bbar{width:160px;height:6px;margin-top:20px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}.bbar i{display:block;height:100%;width:0;border-radius:3px;background:var(--card);animation:bload .9s ease forwards}
 @keyframes bload{to{width:100%}}
@@ -330,6 +355,29 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .pic{width:64px;height:64px;border-radius:50%;background:var(--card);color:var(--cink);display:grid;place-items:center}.pic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 .pbox .obtns{width:100%}
 .ovl.pauseo{background:#081430}
+/* challenge result */
+.ovl.cres{z-index:9;background:radial-gradient(60% 45% at 50% 30%,rgba(42,82,153,.9),rgba(6,14,34,.94) 75%);overflow:hidden}
+.crbox{position:relative;justify-items:center;text-align:center;width:min(100%,420px);padding-top:26px;animation:crIn .45s cubic-bezier(.2,1.4,.4,1) both}
+.crbox h2{margin:0;font:700 clamp(28px,8vw,38px)/1.05 var(--disp);color:#fff}
+.crbox .osub{margin:0;color:#c9d2e8}
+.crbox .rank{width:100%;text-align:left}
+.cres .obtns.crbtns{width:100%;display:grid;grid-template-columns:1fr 1fr}.cres .crbtns .btn.main{grid-column:1/-1}.cres .crbtns #crClose{grid-column:1/-1;background:none;border:0;box-shadow:none;color:#c9d2e8;padding:6px;min-height:0}.cres.win #crNew,.cres.tie #crNew{grid-column:1/-1}
+.crhero{position:relative;display:grid;justify-items:center}
+.crhero .crown{width:58px;height:58px;color:#ffe066;margin-bottom:-14px;z-index:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.crav{width:84px;height:84px;border-radius:50%;background:var(--c,#7048e8);display:grid;place-items:center;font:700 38px var(--disp);color:#fff;box-shadow:0 0 0 4px #fbf7ee,0 0 0 7px #e9c46a,0 14px 26px -8px #000}
+.cres.win .crav{animation:crPop .7s .15s cubic-bezier(.2,1.6,.4,1) both}.cres.win .crhero .crown{animation:crCrown .6s .55s cubic-bezier(.2,1.6,.4,1) both}
+.cres.lose .crav{animation:crDrop .8s .1s cubic-bezier(.3,1.5,.5,1) both}.cres.lose .crhero .crown{animation:crCrown .6s .7s ease both}
+.cres.lose .crbox h2{animation:crShake .5s .9s both}
+.cres.tie .crhero .crown{color:#c9d2e8}
+.crfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.crfx i{position:absolute;top:-6vh;width:9px;height:14px;border-radius:2px;opacity:.95;animation:crFall var(--d,3s) var(--w,0s) linear forwards}
+@keyframes crIn{from{opacity:0;transform:translateY(24px) scale(.94)}}
+@keyframes crPop{0%{transform:scale(0) rotate(-20deg)}100%{transform:none}}
+@keyframes crCrown{0%{opacity:0;transform:translateY(-40px) rotate(-25deg)}100%{opacity:1;transform:none}}
+@keyframes crDrop{0%{opacity:0;transform:translateY(-120px)}60%{opacity:1}100%{transform:none}}
+@keyframes crShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes crFall{to{transform:translate(var(--x,0),112vh) rotate(var(--r,540deg))}}
+
 .tb#tPause svg,.tb[data-home] svg{fill:none}
 
 /* ---------- home menu (Daily 24, Challenge, In person, Solo) ---------- */
@@ -702,7 +750,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 </div>
 <div id="profo" class="prof" hidden role="dialog" aria-modal="true" aria-labelledby="pfT">
   <div class="pin">
-    <div class="logo"><span class="mark" aria-hidden="true"><b>24</b></span>MAKE <span>24</span></div>
+    <div class="logo"><span class="lmk" aria-hidden="true"><i>2</i><i>4</i></span>Make <span>24</span></div>
     <span class="pav" id="pfAv" aria-hidden="true">?</span>
     <h1 id="pfT">What should we call you?</h1>
     <p class="olp" id="pfS">Your name goes on the daily board and in challenges. You only do this once.</p>
@@ -714,6 +762,15 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
     <p class="olnote" id="pfNote" role="status"></p>
     <button class="go" id="pfGo">LET’S PLAY</button>
     <button class="btn" id="pfX" hidden>Cancel</button>
+  </div>
+</div>
+<div id="cres" class="ovl cres" hidden role="dialog" aria-modal="true" aria-labelledby="crT">
+  <div class="crfx" id="crFx" aria-hidden="true"></div>
+  <div class="obox crbox">
+    <div class="crhero"><svg class="crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg><span class="crav" id="crAv"></span></div>
+    <h2 id="crT"></h2><p class="osub" id="crS"></p>
+    <ol class="rank" id="crRank"></ol>
+    <div class="obtns crbtns"><button class="btn main" id="crRe">Rematch</button><button class="btn" id="crNew">New challenge</button><button class="btn" id="crSolo" hidden>Practice solo</button><button class="btn" id="crClose">Close</button></div>
   </div>
 </div>
 <div id="olo" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="olT">
@@ -1411,6 +1468,8 @@ function renderChal(){
   const on=(s,f)=>{const b=$(s);if(b)b.onclick=f};
   on('#cJoin',joinChal);on('#cInvite',shareChal);on('#cPlay',playTurns);on('#cStart',startRace);on('#cRace',enterRace);on('#cEnd',endChal);on('#cRe',rematch);
   if(d.mode==='live'&&d.status==='live'&&inIt&&!LR)enterRace();
+  if(!$('#cres').hidden)$('#crRe').textContent=d.rematch?'Join the rematch':'Rematch';
+  maybeResult();
 }
 async function endChal(){
   const b=$('#cEnd');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap to confirm';olNote('End the challenge for everyone? Points so far decide the winner.');clearInterval(olTimer);olTimer=null;return}
@@ -1587,6 +1646,63 @@ const _record=record;record=function(p,result,ms,...rest){AB.hand(result,ms);ret
 function pfFontPaint(){const v=document.documentElement.dataset.font||'fraunces';$$('#pfFont button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===v))}
 $('#pfFont').onclick=e=>{const b=e.target.closest('button');if(b){AB.set(b.dataset.f);pfFontPaint()}};
 
+
+/* ---------- challenge results: a celebration for the winner, a clear "who won" for everyone else ---------- */
+let SEEN=lsGet('make24seen',{});
+function outcome(d,res){
+  if(d.mode==='turns'){
+    const t=turnsTable(d,res||{}),over=d.status==='done'||(t.length>1&&t.every(p=>p.done));
+    const rows=t.map(p=>{const ok=p.times.filter(x=>x>=0);return{uid:p.uid,name:p.name,color:p.color,pts:p.pts,best:ok.length?Math.min(...ok):null,total:p.total,solved:p.solved}});
+    return{over,rows,tie:!!(rows[1]&&rows[1].pts===rows[0].pts&&rows[1].solved===rows[0].solved&&rows[1].total===rows[0].total)};
+  }
+  const sc=d.scores||{},rows=playersOf(d).map(p=>({uid:p.uid,name:p.name,color:p.color,pts:sc[p.uid]||0})).sort((a,b)=>b.pts-a.pts);
+  return{over:d.status==='done',rows,tie:!!(rows[1]&&rows[1].pts===rows[0].pts)};
+}
+const ordinal=n=>n+(n%100>10&&n%100<14?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));
+function showResult(d,o){
+  const uid=FB.uid(),r=o.rows,top=r[0],i=r.findIndex(x=>x.uid===uid),mine=r[i],won=!o.tie&&top.uid===uid,n=d.n,turns=d.mode==='turns';
+  const box=$('#cres');box.classList.remove('win','lose','tie');box.classList.add(o.tie?'tie':won?'win':'lose');
+  $('#crAv').style.setProperty('--c',COLORS.includes(top.color)?top.color:'#7048e8');$('#crAv').textContent=(o.tie?'=':(top.name||'?')[0].toUpperCase());
+  const pts=x=>x.pts+' point'+(x.pts===1?'':'s');
+  if(o.tie){$('#crT').textContent='It’s a tie!';$('#crS').textContent=`${r.filter(x=>x.pts===top.pts).map(x=>x.uid===uid?'You':x.name).join(' and ')} finished level on ${pts(top)}.`}
+  else if(won){$('#crT').textContent='You won!';$('#crS').textContent=turns?`Fastest on ${top.pts} of ${n} hands${top.best!=null?' · best '+fmtT(top.best):''}`:`First to 24 on ${pts(top)}${r[1]?' · '+top.pts+'–'+r[1].pts:''}`}
+  else{$('#crT').textContent=top.name+' won';$('#crS').textContent=(turns?`${top.name} was faster on ${top.pts} of ${n} hands${top.best!=null?' (best '+fmtT(top.best)+')':''}`:`${top.name} got to 24 first on ${pts(top)}`)+(mine?`. You came ${ordinal(i+1)} with ${pts(mine)}.`:'.')}
+  $('#crRank').innerHTML=r.map((x,k)=>`<li class="${x.uid===uid?'me':''}"><span class="rk">${k+1}</span><i style="--c:${x.color}"></i><b>${esc(x.name)}${x.uid===uid?' <em>you</em>':''}</b><span class="tm">${pts(x)}${turns&&x.best!=null?' · '+fmtT(x.best):''}</span></li>`).join('');
+  $('#crSolo').hidden=won||o.tie;$('#crRe').textContent=d.rematch?'Join the rematch':'Rematch';
+  const fx=$('#crFx');fx.innerHTML='';
+  if(won||o.tie){const cols=['#e0313f','#ffe066','#fbf7ee','#4dabf7','#69db7c','#e9c46a'];
+    fx.innerHTML=Array.from({length:70},(_,k)=>`<i style="left:${Math.random()*100}%;background:${cols[k%cols.length]};--d:${(2.4+Math.random()*2).toFixed(2)}s;--w:${(Math.random()*1.2).toFixed(2)}s;--x:${Math.round(Math.random()*120-60)}px;--r:${Math.round(Math.random()*900-450)}deg;transform:rotate(${Math.round(Math.random()*180)}deg)"></i>`).join('')}
+  box.hidden=false;$('#crRe').focus({preventScroll:true});
+  if(navigator.vibrate)try{navigator.vibrate(won?[60,60,120]:[40])}catch(e){}
+}
+const crHide=()=>{$('#cres').hidden=true;$('#crFx').innerHTML=''};
+$('#crClose').onclick=crHide;
+$('#crRe').onclick=async()=>{const id=CC&&CC.id;crHide();if(!id)return;
+  try{const g=await FB.get('/challenges/'+id);if(g&&g.data.rematch){openChal(g.data.rematch);return}}catch(e){}
+  const b=$('#cRe');if(b)b.click()};
+$('#crNew').onclick=()=>{crHide();olClose();newChal()};
+$('#crSolo').onclick=()=>{crHide();olClose();$('#soloBtn').click()};
+function maybeResult(){
+  const d=CC&&CC.d,uid=FB.uid();if(!d||!uid||!d.players[uid]||SEEN[CC.id])return;
+  const o=outcome(d,CC.res);if(!o.over||o.rows.length<2)return;
+  SEEN[CC.id]=Date.now();const keys=Object.keys(SEEN);if(keys.length>60)keys.sort((a,b)=>SEEN[a]-SEEN[b]).slice(0,keys.length-60).forEach(k=>delete SEEN[k]);lsSet('make24seen',SEEN);
+  showResult(d,o);
+}
+/* on launch and when you come back to the app: did a recent challenge finish while you were away? */
+async function checkResults(){
+  if(!navigator.onLine||!me)return;
+  const recent=CHS.filter(c=>!SEEN[c.id]&&Date.now()-(c.at||0)<7*864e5).slice(0,5);
+  for(const c of recent){
+    if(!$('#home').hidden&&$('#olo').hidden&&$('#cres').hidden&&$('#profo').hidden&&$('#tour').hidden);else return;
+    try{const g=await FB.get('/challenges/'+c.id);if(!g||!g.data.players[FB.uid()])continue;
+      let res=null;if(g.data.mode==='turns'){const rs=await FB.list(`/challenges/${c.id}/results`);res=Object.fromEntries(rs.map(x=>[x.id,x.data]))}
+      const o=outcome(g.data,res);if(o.over&&o.rows.length>1){openChal(c.id);return}
+    }catch(e){return}
+  }
+}
+setTimeout(checkResults,2500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkResults,800)});
+
 /* ---------- walkthrough: a guided tour on a real hand ---------- */
 const TOUR=[
  {t:'Welcome to Make 24',p:'A quick tour of how to play. It takes about 30 seconds.'},
@@ -1645,7 +1761,7 @@ function endTour(){TS=null;TOUR.forEach(s=>s.done=false);$('#tour').hidden=true;
 for(const k of Object.keys(D))if(D[k].done&&!D[k].sent)sendDaily(k).catch(()=>{});
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-window.__m24={seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
+window.__m24={checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
 renderSetup();renderBoard();renderOnline();showStep(1);
 }
 </script>

@@ -188,6 +188,21 @@ def test_take_turns_challenge_two_players(open_game):
     wait_panel(a, "wins with", timeout=8000)
     rows = a.eval_on_selector_all("#olB .rank li", "ls => ls.map(l => l.innerText.replace(/\\s+/g, ' '))")
     assert len(rows) == 2
+    # both players get the result screen: a celebration for the winner, "X won" for the other
+    a.wait_for_selector("#cres:not([hidden])", timeout=8000)
+    b.wait_for_selector("#cres:not([hidden])", timeout=12000)
+    ta, tb = a.inner_text("#crT"), b.inner_text("#crT")
+    assert sorted([ta, tb]) in (["Ben won", "You won!"], ["Mark won", "You won!"]) or ta == tb == "It’s a tie!", (ta, tb)
+    loser = b if tb.endswith(" won") and tb != "You won!" else a
+    winner = a if loser is b else b
+    assert winner.eval_on_selector("#cres", "e => e.classList.contains('win')") and winner.locator("#crFx i").count() > 20
+    assert loser.eval_on_selector("#cres", "e => e.classList.contains('lose')") and loser.is_visible("#crSolo")
+    assert "faster on" in loser.inner_text("#crS") and "You came 2nd" in loser.inner_text("#crS")
+    assert loser.is_visible("#crRe") and loser.is_visible("#crNew")
+    loser.click("#crClose")
+    assert loser.is_hidden("#cres")
+    loser.wait_for_timeout(5600)                                # the panel refreshes; seen once, it doesn't pop up again
+    assert loser.is_hidden("#cres")
     assert a.errors == [] and b.errors == []
 
 
@@ -355,19 +370,20 @@ def test_end_challenge_then_rematch(open_game):
     wait_panel(a, "Ben wins")
     assert fb.data(f"challenges/{cid}")["status"] == "done"
     assert a.query_selector("#cEnd") is None and a.query_selector("#cPlay") is None
-    # rematch: same settings, and the old challenge points to it
-    a.click("#cRe")
+    # Mark lost: the result screen says so and offers a rematch
+    a.wait_for_selector("#cres:not([hidden])")
+    assert a.inner_text("#crT") == "Ben won"
+    a.click("#crRe")
     a.wait_for_function("cid => __m24.chal() && __m24.chal().id !== cid && __m24.chal().d", arg=cid)
     new = a.evaluate("__m24.chal().id")
     old, nd = fb.data(f"challenges/{cid}"), fb.data(f"challenges/{new}")
     assert old["rematch"] == new and nd["mode"] == "turns" and nd["bestOf"] == 3 and nd["status"] == "open"
-    # Ben sees "Join the rematch"
-    b.click("#chalBtn")
-    b.click(f'[data-ch="{cid}"]')
-    wait_panel(b, "Ben wins")
-    b.wait_for_selector("#cRe")
-    assert b.inner_text("#cRe") == "Join the rematch"
-    b.click("#cRe")
+    # Ben is told he won without opening anything, and can join the rematch from there
+    b.evaluate("__m24.checkResults()")
+    b.wait_for_selector("#cres:not([hidden])")
+    assert b.inner_text("#crT") == "You won!"
+    b.wait_for_function("document.querySelector('#crRe').innerText === 'Join the rematch'", timeout=8000)
+    b.click("#crRe")
     wait_panel(b, "invited you")
     b.click("#cJoin")
     b.wait_for_function("n => __m24.chal().id === n && Object.keys(__m24.chal().d.players).length === 2", arg=new, timeout=6000)
