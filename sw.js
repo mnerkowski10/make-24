@@ -1,6 +1,6 @@
 // Make 24 service worker: lets the game install as an app and open offline.
-const V = 'make24-v10';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
+const V = 'make24-v11';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png', 'badge-96.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -30,7 +30,7 @@ self.addEventListener('push', e => {
   try { m = e.data ? e.data.json() : {}; } catch (err) { m = { body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(m.title || 'Make 24', {
     body: m.body || '', tag: m.tag || 'make24', renotify: true, data: { url: m.url || './' },
-    icon: 'icon-192.png', badge: 'favicon-32.png',
+    icon: 'icon-192.png', badge: 'badge-96.png',
   }));
 });
 self.addEventListener('notificationclick', e => {
