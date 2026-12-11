@@ -7,7 +7,7 @@ from test_online import wait_panel, wait_push
 
 def close(pg):
     if not pg.is_hidden("#olo"):
-        pg.click("#olX [data-olclose]")
+        pg.click("#olo [data-olclose]")
 
 
 def open_friends(pg):
@@ -96,9 +96,9 @@ def test_challenges_list_shows_people_tags_and_scores(open_game):
     d = fb.data(f"challenges/{cid}"); d["status"] = "done"; d["scores"] = {ua: 2, ub: 1}; fb.put(f"challenges/{cid}", d)
     close(a)
     a.click("#chalBtn")
-    a.wait_for_function("() => { const t = (document.querySelector('#chL') || {}).innerText || ''; return t.includes('Finished') && /your turn/i.test(t) }", timeout=8000)
+    a.wait_for_function("() => { const t = (document.querySelector('#chL') || {}).innerText || ''; return /finished/i.test(t) && /your turn/i.test(t) }", timeout=8000)
     txt = a.inner_text("#chL")
-    assert "Active" in txt and "Finished" in txt
+    assert "ACTIVE" in txt.upper() and "FINISHED" in txt.upper()
     fin = a.inner_text(f'#chL [data-ch="{cid}"]')
     assert "You vs Ben" in fin and "Live race" in fin and "Best of 3" in fin and "2–1" in fin and "WON" in fin.upper()
     act = a.inner_text(f'#chL [data-ch="{cid2}"]')

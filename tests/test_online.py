@@ -69,7 +69,7 @@ def test_daily_play_posts_time_and_ranks_everyone(open_game):
     uid = pg.evaluate("__m24.FB.uid()")
     doc = fb.data(f"daily/{k}/times/{uid}")
     assert doc["name"] == "Mark" and doc["solved"] is True and doc["ms"] >= 2000 and doc["color"] == "#7048e8"
-    pg.click("[data-olclose]")
+    pg.click("#olo [data-olclose]")
     # the Daily card now shows your result (option B)
     assert pg.inner_text("#dailyT") == "You solved it!" and pg.inner_text("#dailyBtn") == "See the full board"
     assert pg.is_hidden(".dbacks") and pg.is_visible("#dailyRes")
@@ -140,7 +140,7 @@ def test_daily_cannot_post_twice_or_fake_a_time(open_game):
 
 def make_chal(pg, mode, hands=5, name="Mark"):
     if not pg.is_hidden("#olo"):
-        pg.click("#olX [data-olclose]")
+        pg.click("#olo [data-olclose]")
     pg.click("#chalBtn")
     wait_panel(pg, "Challenges")
     pg.click("#cNew")
@@ -322,7 +322,7 @@ def test_online_screens_layout(open_game, w, h):
     wait_panel(pg, "Ann")
     pg.wait_for_function("document.querySelectorAll('#dRank li').length === 5")
     check(pg, "overlay", f"online-daily-board-{_tag(w, h)}")
-    pg.click("[data-olclose]")
+    pg.click("#olo [data-olclose]")
     pg.click("#chalBtn")
     pg.click("#cNew")
     check(pg, "overlay", f"online-new-chal-{_tag(w, h)}")
@@ -344,7 +344,7 @@ def test_online_panels_fit_without_scrolling(open_game, w, h):
     pg.click("#dailyBtn"); out["daily intro"] = pg.evaluate(fits)
     name_me(pg, "dm", "Mark"); pg.click("#dGo"); solve_hand(pg, "#solo")
     wait_panel(pg, "Player 5"); out["daily board (7 players)"] = pg.evaluate(fits)
-    pg.click("[data-olclose]"); pg.click("#chalBtn"); out["challenge list"] = pg.evaluate(fits)
+    pg.click("#olo [data-olclose]"); pg.click("#chalBtn"); out["challenge list"] = pg.evaluate(fits)
     pg.click("#cNew"); out["new challenge"] = pg.evaluate(fits)
     pg.click("#ncGo"); wait_panel(pg, "Waiting for at least one friend"); out["lobby"] = pg.evaluate(fits)
     assert all(v <= 1 for v in out.values()), out
@@ -376,18 +376,20 @@ def test_end_challenge_then_rematch(open_game):
     solve_hand(b, "#solo")
     b.wait_for_function("document.querySelector('#soloWho').innerText === 'Hand 2 of 3'", timeout=6000)
     b.click("#solo [data-home]")
-    a.wait_for_selector("#cEnd")
+    a.wait_for_function("() => (document.querySelector('#cEnd')||{}).innerText === 'End'", timeout=8000)   # Ben is in, so it's End, not Cancel
     a.click("#cEnd")
-    assert "for everyone" in a.inner_text("#olN")
-    a.click("#cEnd")
+    assert "for everyone" in a.inner_text("#cConf")
+    a.click("#cNo"); assert a.query_selector("#cConf") is None and a.is_visible("#cEnd")   # changed your mind
+    a.click("#cEnd"); a.click("#cYes")
+    wait_panel(a, "Challenge ended.")                               # back on the challenges list
+    assert fb.data(f"challenges/{cid}")["status"] == "done"
+    a.wait_for_function("cid => ((document.querySelector(`#chL [data-ch='${cid}']`)||{}).innerText||'').toUpperCase().includes('LOST')", arg=cid, timeout=8000)
+    a.click(f'#chL [data-ch="{cid}"]')
     wait_panel(a, "You ended this challenge")
     wait_panel(a, "Ben wins")
-    assert fb.data(f"challenges/{cid}")["status"] == "done"
     assert a.query_selector("#cEnd") is None and a.query_selector("#cPlay") is None
-    # Mark lost: the result screen says so and offers a rematch
-    a.wait_for_selector("#cres:not([hidden])")
-    assert a.inner_text("#crT") == "Ben won"
-    a.click("#crRe")
+    assert a.is_hidden("#cres")                                     # the one who ended it isn't shown a fanfare
+    a.click("#cRe")
     a.wait_for_function("cid => __m24.chal() && __m24.chal().id !== cid && __m24.chal().d", arg=cid)
     new = a.evaluate("__m24.chal().id")
     old, nd = fb.data(f"challenges/{cid}"), fb.data(f"challenges/{new}")
@@ -412,7 +414,7 @@ def test_daily_result_card_fits_and_shows_you_when_not_top3(open_game, w, h):
     for i, n in enumerate(["Ava", "Ben", "Cat", "Dee"]):
         fb.put(f"daily/{k}/times/z{i}", {"name": n, "color": "#2f9e44", "ms": 1000 + i * 100, "solved": True, "at": i})   # all faster than you
     pg.click("#dailyBtn"); pg.click("#dGo"); solve_hand(pg, "#solo")
-    wait_panel(pg, "Ava"); pg.click("[data-olclose]")
+    wait_panel(pg, "Ava"); pg.click("#olo [data-olclose]")
     pg.evaluate("() => { const D = JSON.parse(localStorage.make24daily); }")
     pg.wait_for_function("document.querySelector('#drRankL').innerText.startsWith('OF 5')")
     assert pg.inner_text("#drRank").replace("\n", "") == "5th"
@@ -420,3 +422,18 @@ def test_daily_result_card_fits_and_shows_you_when_not_top3(open_game, w, h):
     assert top == ["", "", "me"]                          # top 2, then you (hidden on short phones)
     shot(pg, f"daily-done-{_tag(w, h)}")
     assert pg.evaluate(FIT_JS) == []
+
+
+def test_host_can_cancel_a_challenge_nobody_joined(open_game):
+    fb = FakeFB()
+    a = open_game(fb=fb)
+    cid = make_chal(a, "live", 3)
+    a.wait_for_selector("#cEnd")
+    assert a.inner_text("#cEnd") == "Cancel"
+    a.click("#cEnd")
+    assert "Nobody has joined" in a.inner_text("#cConf")
+    a.click("#cYes")
+    wait_panel(a, "Challenge cancelled.")
+    assert fb.data(f"challenges/{cid}") is None
+    assert a.query_selector(f'#chL [data-ch="{cid}"]') is None
+    assert a.evaluate("cid => !JSON.parse(localStorage.getItem('make24chals')).some(c => c.id === cid)", cid)

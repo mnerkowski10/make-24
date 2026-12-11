@@ -10,7 +10,7 @@ from conftest import setup_players, hclick, hfill, goto_step, solve_hand, shot
 # ---------------- home / setup ----------------
 def test_home_loads_clean(open_game):
     pg = open_game()
-    assert pg.inner_text(".logo").replace("\n", " ").strip().endswith("Make 24")
+    assert pg.inner_text(".hlogo").strip() == "Make" and pg.get_attribute(".hlogo .hmk", "aria-label") == "24"   # "Make" + the 2 and 4 cards
     # the menu: Daily 24 on top, then Challenge, In person, Solo stacked
     assert pg.is_visible("#menu") and pg.is_hidden("#setupv")
     assert [pg.inner_text(f"{s} b") for s in ("#chalBtn", "#personBtn", "#soloBtn")] == ["Challenge", "In person", "Solo"]
@@ -314,29 +314,14 @@ def test_sheets_load_and_save(open_game):
     assert pg.evaluate("__m24.getLog().length") == 0
 
 
-@pytest.mark.parametrize("code,text", [
-    ("needs_reauth", "Reconnect Google Sheets"),
-    ("server_not_connected", "Add the Google Sheets connector"),
-    ("approval_required", "isn’t allowed"),
-    ("server_unavailable", "Couldn’t reach"),
-])
-def test_sheets_errors_show_the_fix(open_game, code, text):
+@pytest.mark.parametrize("code", ["needs_reauth", "server_not_connected", "approval_required", "server_unavailable"])
+def test_sheets_problems_stay_quiet(open_game, code):
+    """The Google Sheet works in the background; the game never talks about it, even when it can't reach it."""
     pg = open_game(sheets={"fail": {"get_values": code}})
-    pg.wait_for_function(f"document.querySelector('#syncT').textContent.includes({json.dumps(text)})")
-    assert pg.is_visible("#syncAlert")                     # the problem shows on the home screen
-    pg.click("#syncAlert")
-    assert pg.is_visible("#syncBtn")
-    assert "err" in pg.get_attribute("#sync", "class")
-
-
-def test_sheets_retry_after_failure(open_game):
-    pg = open_game(sheets={"fail": {"get_values": "server_unavailable"}, "rows": SHEET_ROWS})
-    pg.wait_for_function("document.querySelector('#syncBtn') && !document.querySelector('#syncBtn').hidden")
-    pg.evaluate("window.__fakeCfg.fail = {}")
-    pg.click("#syncAlert")
-    pg.click("#syncBtn")
-    pg.wait_for_function("document.querySelector('#syncT').textContent.includes('Synced')")
-    assert "Grandma" in pg.inner_text("#lb")
+    pg.wait_for_function("window.__mcpCalls.length > 0")
+    pg.wait_for_timeout(300)
+    assert pg.is_hidden("#syncAlert") and pg.is_hidden("#sync")
+    assert "Google" not in pg.inner_text("body")
 
 
 def test_append_requeued_only_when_safe(open_game):
@@ -556,9 +541,11 @@ def test_setup_steps_flow(open_game):
 def test_leaderboard_and_help_panels(open_game):
     pg = open_game(storage={"make24players": {"ava": {"name": "Ava", "color": "#1c7ed6", "solved": 41, "missed": 2, "cur": 3, "best": 9, "fast": 7.5, "total": 400, "last": "", "matches": 2}}})
     assert pg.is_hidden("#ribbon")                                   # leader lives in the trophy panel, not on home
-    pg.click("#lbBtn"); assert pg.is_visible("#lbo") and "Ava" in pg.inner_text("#lb")
+    pg.click("#lbBtn"); assert pg.is_visible("#lbo")
+    pg.click('#lbTabs [data-t="local"]'); assert "Ava" in pg.inner_text("#lb") and "In a row" in pg.inner_text("#lb")
+    assert "Google" not in pg.inner_text("#lbo")
     pg.click("#lbClose"); assert pg.is_hidden("#lbo")
-    pg.click("#helpBtn"); pg.wait_for_selector("#tour", state="visible")
+    pg.click("#meBtn"); pg.click("#pfTour"); pg.wait_for_selector("#tour", state="visible")
     pg.click("#tSkip"); assert pg.is_visible("#menu")
 
 
@@ -707,7 +694,7 @@ def test_left_over_card_is_centred(open_game):
 
 def test_walkthrough_steps_through_a_real_hand(open_game):
     pg = open_game()
-    pg.click("#helpBtn")
+    pg.click("#meBtn"); pg.click("#pfTour")
     pg.wait_for_selector("#tour", state="visible")
     assert pg.is_visible("#solo") and pg.inner_text("#soloWho").endswith("How to play")
     assert pg.is_hidden("#tBack") and pg.inner_text("#tStep").lower() == "1 of 10"
@@ -732,3 +719,23 @@ def test_walkthrough_steps_through_a_real_hand(open_game):
     pg.click("#tNext"); pg.click("#tNext")
     assert pg.is_hidden("#tour") and pg.is_visible("#menu")
     assert pg.evaluate("JSON.parse(localStorage.make24players || '{}')") == {} or True   # the tour doesn't count as a game
+
+
+def test_help_inside_a_game_pauses_and_shows_rules(open_game):
+    pg = open_game()
+    setup_players(pg, ["Solo"])
+    assert pg.query_selector("#helpBtn") is None                     # no ? on the home screen any more
+    pg.click("#solo [data-help]")
+    assert pg.is_visible("#helpo") and pg.is_hidden("#hpTour") and pg.is_visible("#pauseo")
+    pg.click("#helpClose")
+    assert pg.is_hidden("#helpo") and pg.is_visible("#pauseo")       # still paused until you resume
+
+
+def test_how_to_play_from_the_pause_screen(open_game):
+    pg = open_game(844, 390)
+    from test_e2e import start_flip
+    start_flip(pg, ["Ann", "Ben"])
+    pg.click("#tPause")
+    pg.click("#pauseo [data-help]")
+    assert pg.is_visible("#helpo") and pg.is_visible("#pauseo")
+    pg.click("#helpClose"); assert pg.is_hidden("#helpo")

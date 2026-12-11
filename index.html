@@ -51,6 +51,35 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .hhero{margin-top:2px!important;pointer-events:auto}
 @media (orientation:portrait) and (max-height:800px),(orientation:landscape) and (max-height:900px){.hhero{margin-top:-2px!important}.hhero .hlogo{font-size:28px}}
 @media (orientation:portrait) and (max-height:700px),(orientation:landscape) and (max-height:600px){.hhero{margin:0!important;justify-content:start!important;padding-left:8px}.hhero .hlogo{font-size:23px}}
+
+/* overlay close x */
+.olhd{position:relative;padding-right:44px}.board .olhd{display:block}
+.olx{position:absolute;top:-4px;right:-4px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;display:grid;place-items:center;cursor:pointer}
+.olx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.obtns[hidden]{display:none}
+/* challenge list headings and the red button */
+#chL .olh{margin:16px 4px 8px;color:#c9d2e8;font:800 11.5px Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase}#chL .olh:first-child{margin-top:2px}
+.btn.red{background:#e0313f;color:#fff;border-color:#e0313f;box-shadow:0 3px 0 #9b1c28}
+/* confirm row for ending a challenge */
+.confirm{margin-top:12px;padding:14px;border-radius:14px;background:rgba(224,49,63,.12);box-shadow:inset 0 0 0 1px rgba(224,49,63,.45);display:grid;gap:10px}
+.confirm p{margin:0;color:#fff;font-size:14.5px;line-height:1.4}.confirm div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.confirm .btn{min-width:0;white-space:normal;line-height:1.15}
+#olX .btn{min-width:0;white-space:normal;line-height:1.15}
+/* icon buttons */
+.icb{width:42px;height:42px;flex:none;border-radius:12px;border:0;background:#e3e8f4;color:#14213d;display:grid;place-items:center;box-shadow:0 2px 0 #c3cbe0;cursor:pointer}
+.icb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.icb.done{background:#dff3e4;color:#1f7a36}.icb.red{background:#e0313f;color:#fff;box-shadow:0 2px 0 #9b1c28}
+/* leaderboard */
+.lbtabs{margin:4px 0 10px}.lbtabs button{min-height:0;padding:10px 8px;font-size:14px}
+.lbd{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lbd li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)}
+.lbd li.me{background:rgba(255,210,122,.14)}.lbd .rk{width:20px;font:800 14px Manrope;color:#9aa6c2}.lbd i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.lbd b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}.lbd .tm{font:800 14px Manrope;color:#fff}.lbd em{font-style:normal;font:700 11px Manrope;color:#ffd27a;width:42px;text-align:center}
+.lbd small{color:#9aa6c2;font-size:11px;width:42px;text-align:center}.lbd .icb{width:36px;height:36px;border-radius:10px}
+#helpo.ingame{z-index:9}
+/* header: avatar · Make[cards] · friends + leaderboard, all on one row */
+.hhead{grid-template-columns:44px minmax(0,1fr) auto!important;align-items:center}.hbar{display:contents!important}#meBtn{grid-column:1;grid-row:1}.hbtns{grid-column:3;grid-row:1}
+.hhero{grid-column:2;grid-row:1;margin:0!important;justify-content:center!important;padding:0!important}.hhero .htag{display:none}
+.hhero .hlogo{font-size:clamp(22px,7vw,30px)!important}
 </style>
 </head>
 <body>
@@ -164,7 +193,6 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
       <div class="hbtns">
       <button class="hb" id="frBtn" aria-label="Friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><em class="hbdg" id="frBadge" hidden></em></button>
       <button class="hb gold" id="lbBtn" aria-label="Leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></button>
-      <button class="hb" id="helpBtn" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/></svg></button>
       </div>
     </div>
     <div class="hhero">
@@ -187,7 +215,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
     <button class="mrow" id="personBtn"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M14 15.2c.8-.5 1.6-.7 2.5-.7 2.3 0 4.2 1.8 4.8 5.5"/></svg></span><span class="mtx"><b>In person</b><small>2 to 4 around one phone</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <button class="mrow" id="soloBtn"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span><span class="mtx"><b>Solo</b><small id="soloSub">Your pace, your streak</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   </section>
-  <button class="salert" id="syncAlert" hidden><i></i><span>Scores aren’t saving to Google Sheets</span><b>Fix</b></button>
+  <button class="salert" id="syncAlert" hidden style="display:none"><i></i><span>Scores aren’t saving to Google Sheets</span><b>Fix</b></button>
   <div class="setupv" id="setupv" hidden>
   <div class="shead"><button class="btn ibtn" id="toMenu" aria-label="Back to menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b id="setupT">In person</b><span></span></div>
   <div class="stepbar">
@@ -544,7 +572,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 <main id="solo" class="solo" hidden>
   <div class="shead">
     <h2 class="chip" id="soloWho"><i></i><span></span></h2>
-    <div class="sright"><span class="clock" id="sTime">0:00</span><button class="btn ibtn" id="sPause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></button><button class="btn ibtn" data-home aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sright"><span class="clock" id="sTime">0:00</span><button class="btn ibtn" data-help aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/></svg></button><button class="btn ibtn" id="sPause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></button><button class="btn ibtn" data-home aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   </div>
   <div class="bar obar" id="oBar"></div>
   <div class="bar"><span>Streak <b id="sStreak">0</b></span><span>Best <b id="sBest">0</b></span><span class="lvtag" id="sLv"></span></div>
@@ -772,10 +800,12 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 
 <div id="lbo" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="lbT">
   <div class="obox board">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="lbT">Leaderboard</h2><button class="btn" id="lbClose">Close</button></div>
+    <div class="olhd"><h2 id="lbT">Leaderboard</h2><button class="olx" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="seg two lbtabs" id="lbTabs" role="group" aria-label="Which board"><button data-t="daily" aria-pressed="true">Today’s Daily 24</button><button data-t="local" aria-pressed="false">On this phone</button></div>
+    <div id="lbD"></div>
     <div id="lb"></div>
-    <div class="sync" id="sync" role="status"><i></i><span id="syncT">Connecting to Google Sheets…</span><button id="syncBtn" hidden>Retry</button></div>
-    <p class="foot">Scores live in your <a id="sheetLink" href="#">Make 24 Google Sheet</a>.</p>
+    <div class="sync" id="sync" role="status" hidden><i></i><span id="syncT"></span><button id="syncBtn" hidden>Retry</button></div>
+    <p class="foot" id="lbFoot"><b>In a row</b>: hands solved in a row without missing one or using a hint.</p>
   </div>
 </div>
 <div id="tour" class="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tuT">
@@ -789,7 +819,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 </div>
 <div id="pauseo" class="ovl pauseo" hidden role="dialog" aria-modal="true" aria-labelledby="paT">
   <div class="obox pbox"><span class="pic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></span><h2 id="paT">Paused</h2><p class="olp" id="paS">The clock is stopped and the cards are hidden.</p>
-    <div class="obtns"><button class="btn main" id="paGo">Resume</button><button class="btn" id="paQuit">Quit game</button></div></div>
+    <div class="obtns"><button class="btn main" id="paGo">Resume</button><button class="btn" data-help>How to play</button><button class="btn" id="paQuit">Quit game</button></div></div>
 </div>
 <div id="profo" class="prof" hidden role="dialog" aria-modal="true" aria-labelledby="pfT">
   <div class="pin">
@@ -804,9 +834,10 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
     <div class="pffont" id="pfFont" role="group" aria-labelledby="pfFontL"><button data-f="fraunces">Classic 24</button><button data-f="rubik">Rounded 24</button></div>
     <button class="pfpush" id="pfPush" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">🔔</span><span><b>Challenge alerts</b><small id="pfPushS"></small></span><i class="tg" aria-hidden="true"></i></button>
     <button class="btn" id="pfPushTest" hidden>Send me test alerts</button>
-    <div class="pfcode" id="pfCode" hidden><span><small>Your friend code</small><b id="pfCodeV">…</b></span><button class="btn sm" id="pfCodeCopy">Copy</button><button class="btn sm" id="pfCodeShare">Share</button></div>
+    <div class="pfcode" id="pfCode" hidden><span><small>Your friend code</small><b id="pfCodeV">…</b></span><button class="icb" id="pfCodeCopy" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button><button class="icb" id="pfCodeShare" aria-label="Share code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
     <button class="pfpush pfsw" id="pfLb" aria-pressed="true" hidden><span class="pfpi" aria-hidden="true">🏆</span><span><b>Show me on leaderboards</b><small>Name and colour only</small></span><i class="tg" aria-hidden="true"></i></button>
     <button class="pfpush pfsw" id="pfOpen" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">⚡</span><span><b>Anyone can challenge me</b><small id="pfOpenS">Off: only friends can</small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="btn" id="pfTour" hidden>Replay “How to play”</button>
     <p class="olnote" id="pfNote" role="status"></p>
     <button class="go" id="pfGo">LET’S PLAY</button>
     <button class="btn" id="pfX" hidden>Cancel</button>
@@ -823,7 +854,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 </div>
 <div id="olo" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="olT">
   <div class="obox olbox">
-    <div class="olhd"><h2 id="olT">Daily 24</h2><p class="olsub" id="olS"></p></div>
+    <div class="olhd"><h2 id="olT">Daily 24</h2><p class="olsub" id="olS"></p><button class="olx" data-olclose aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="olbody" id="olB"></div>
     <p class="olnote" id="olN" role="status" aria-live="polite"></p>
     <div class="obtns" id="olX"></div>
@@ -1017,7 +1048,7 @@ function push(){
   });
 }
 $('#syncBtn').onclick=()=>{loadSheet()};
-$('#sheetLink').href='https://docs.google.com/spreadsheets/d/'+SHEET+'/edit';
+// (the Google Sheet still keeps scores in the background; it just isn't mentioned in the game)
 if(window.claude&&typeof window.claude.use==='function'){
   window.claude.use('mcp').then(m=>{mcp=m;if(m)loadSheet();else setSync('','Scores are saved on this device.')}).catch(()=>setSync('','Scores are saved on this device.'));
 }else setSync('','Scores are saved on this device.');
@@ -1046,7 +1077,7 @@ function renderSetup(){
 function renderBoard(){
   const list=Object.values(P).filter(s=>s.solved||s.missed).sort((a,b)=>b.solved-a.solved||b.best-a.best);
   const top=list[0];$('#ribbon').hidden=true;if(top)$('#ribbon span').textContent=top.name+' leads with '+top.solved+' solved';
-  $('#lb').innerHTML=list.length?`<table><thead><tr><th>Player</th><th>Solved</th><th>Streak</th><th>Best</th><th class="opt2">Fastest</th></tr></thead><tbody>${list.map(s=>`<tr><td><span class="dot" style="background:${COLORS.includes(s.color)?s.color:'#999'}"></span>${esc(s.name)}</td><td>${+s.solved||0}</td><td>${+s.cur||0}</td><td>${+s.best||0}</td><td class="opt2">${s.fast===''?'–':esc(s.fast)+' s'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No games yet. Solve one to get on the board.</p>';
+  $('#lb').innerHTML=list.length?`<table><thead><tr><th>Player</th><th>Solved</th><th>In a row</th><th>Best</th><th class="opt2">Fastest</th></tr></thead><tbody>${list.map(s=>`<tr><td><span class="dot" style="background:${COLORS.includes(s.color)?s.color:'#999'}"></span>${esc(s.name)}</td><td>${+s.solved||0}</td><td>${+s.cur||0}</td><td>${+s.best||0}</td><td class="opt2">${s.fast===''?'–':esc(s.fast)+' s'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No games yet. Solve one to get on the board.</p>';
 }
 const saveSetup=()=>lsSet('make24setup',setup);
 $('#count').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.n=+b.dataset.n;
@@ -1081,9 +1112,9 @@ const namesOk=()=>!namesBad();
 $('#next').onclick=()=>{if(stepN===2&&namesBad()){alertMsg(namesBad());const i=setup.players.slice(0,setup.n).findIndex(p=>!p.name.trim());if(i>=0)$('#pn'+i).focus();return}showStep(stepN+1)};
 $('#back').onclick=()=>showStep(Math.max(1,stepN-1));
 $('#steps').onclick=e=>{const b=e.target.closest('button');if(b)showStep(+b.dataset.step)};
-$('#lbBtn').onclick=()=>{renderBoard();$('#lbo').hidden=false};$('#lbClose').onclick=()=>{$('#lbo').hidden=true};
+$('#lbBtn').onclick=()=>{renderBoard();$('#lbo').hidden=false;lbPaint()};$('#lbClose').onclick=()=>{$('#lbo').hidden=true};
 $('#ribbon').onclick=()=>$('#lbBtn').click();$('#syncAlert').onclick=()=>$('#lbBtn').click();
-$('#helpBtn').onclick=()=>startTour();$('#helpClose').onclick=()=>{$('#helpo').hidden=true};$('#hpTour').onclick=()=>{$('#helpo').hidden=true;startTour()};
+$('#helpClose').onclick=()=>{$('#helpo').hidden=true};$('#hpTour').onclick=()=>{$('#helpo').hidden=true;startTour()};
 let players=[];
 function homeView(v){$('#menu').hidden=v!=='menu';$('#setupv').hidden=v==='menu';$('#home').classList.toggle('insetup',v!=='menu');if(v==='menu')renderOnline&&renderOnline()}
 $('#personBtn').onclick=()=>{if(setup.n<2)setup.n=2;saveSetup();renderSetup();$('#setupT').textContent='In person';homeView('setup');showStep(1)};
@@ -1296,7 +1327,7 @@ function olOpen(view,title,sub,body,btns){
   clearInterval(olTimer);olTimer=null;olView=view;
   $('#olT').textContent=title;$('#olS').textContent=sub||'';$('#olS').hidden=!sub;
   $('#olB').innerHTML=body;$('#olN').textContent='';$('#olN').className='olnote';
-  $('#olX').innerHTML=(btns||'')+'<button class="btn" data-olclose>Close</button>';
+  $('#olX').innerHTML=btns||'';$('#olX').hidden=!btns;
   $('#olo').hidden=false;
 }
 function olClose(){clearInterval(olTimer);olTimer=null;olView=null;$('#olo').hidden=true;renderOnline()}
@@ -1425,7 +1456,7 @@ const MODE={live:'Live race',turns:'Take turns'};
 const handOf=(d,i)=>String(d.hands[i]).split(',').map(Number);
 $('#chalBtn').onclick=()=>chalList();
 function chalList(){
-  olOpen('clist','Challenges','Play the same hands as your friends',`<div id="chL"></div>`,`<button class="btn main" id="cNew">New challenge</button>`);
+  olOpen('clist','Challenges','Play the same hands as your friends',`<div id="chL"></div>`,`<button class="btn red" id="cNew">New challenge</button>`);
   $('#cNew').onclick=()=>{CH_TO=null;newChal()};paintChalList();loadChals();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b)openChal(b.dataset.ch)});
@@ -1509,21 +1540,33 @@ function renderChal(){
   }
   if(inIt&&over)btns=d.rematch?`<button class="btn main" id="cRe">Join the rematch</button>`:`<button class="btn main" id="cRe">Rematch</button>`;
   if(over&&d.endedBy&&d.players[d.endedBy])body+=`<p class="olp">${d.endedBy===uid?'You':esc(d.players[d.endedBy].name)} ended this challenge.</p>`;
-  const canInvite=inIt&&open&&!full,canEnd=inIt&&!over;
+  const canInvite=inIt&&open&&!full,canEnd=inIt&&!over,endLabel=ps.length<2&&d.host===uid?'Cancel':'End';
   if(inIt&&!over)body+=pushRow();
   $('#olB').innerHTML=body;
-  $('#olX').innerHTML=btns+(canInvite?`<button class="btn" id="cInvite">Invite</button>`:'')+(canEnd?`<button class="btn" id="cEnd">End</button>`:'')+'<button class="btn" data-olclose>Close</button>';
+  $('#olX').innerHTML=btns+(canInvite?`<button class="btn" id="cInvite">Invite</button>`:'')+(canEnd?`<button class="btn" id="cEnd">${endLabel}</button>`:'')+(over||!inIt?`<button class="btn" id="cHide">Remove from my list</button>`:'');$('#olX').hidden=false;
   const on=(s,f)=>{const b=$(s);if(b)b.onclick=f};
-  on('#cJoin',joinChal);on('#cInvite',shareChal);on('#cPlay',playTurns);on('#cStart',startRace);on('#cRace',enterRace);on('#cEnd',endChal);on('#cRe',rematch);
+  on('#cJoin',joinChal);on('#cInvite',shareChal);on('#cPlay',playTurns);on('#cStart',startRace);on('#cRace',enterRace);on('#cEnd',endChal);on('#cHide',()=>{forgetChal(CC.id);CC=null;chalList()});on('#cRe',rematch);
   if(d.mode==='live'&&d.status==='live'&&inIt&&!LR)enterRace();
   if(!$('#cres').hidden)$('#crRe').textContent=d.rematch?'Join the rematch':'Rematch';
   maybeResult();
 }
 async function endChal(){
-  const b=$('#cEnd');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap to confirm';olNote('End the challenge for everyone? Points so far decide the winner.');clearInterval(olTimer);olTimer=null;return}
-  busy(b,true,'Ending…');
-  try{await FB.patch('/challenges/'+CC.id,{status:'done',endedBy:FB.uid()},['status','endedBy']);PUSH.tell(CC.id,'end');await chRefresh();olTimer=setInterval(chRefresh,5000)}catch(e){busy(b,false);olFail(e)}
+  const d=CC.d,uid=FB.uid(),alone=playersOf(d).length<2,host=d.host===uid;
+  const what=alone&&host?'Cancel this challenge? Nobody has joined yet, so it’s simply removed.':'End this challenge for everyone? Points so far decide the winner.';
+  $('#olB').insertAdjacentHTML('beforeend',`<div class="confirm" id="cConf"><p>${what}</p><div><button class="btn" id="cNo">Keep it</button><button class="btn red" id="cYes">${alone&&host?'Cancel challenge':'End challenge'}</button></div></div>`);
+  clearInterval(olTimer);olTimer=null;$('#olX').hidden=true;$('#cConf').scrollIntoView({block:'nearest'});
+  $('#cNo').onclick=()=>{$('#cConf').remove();renderChal();olTimer=setInterval(chRefresh,5000)};
+  $('#cYes').onclick=async()=>{const b=$('#cYes');busy(b,true,alone&&host?'Cancelling…':'Ending…');
+    try{
+      const fresh=await FB.get('/challenges/'+CC.id);            // someone may have joined since the panel was drawn
+      const still=fresh&&Object.keys(fresh.data.players||{}).length<2;
+      if(!fresh){forgetChal(CC.id)}
+      else if(alone&&host&&still){await FB.del('/challenges/'+CC.id);forgetChal(CC.id)}
+      else{await FB.patch('/challenges/'+CC.id,{status:'done',endedBy:uid},['status','endedBy']);PUSH.tell(CC.id,'end');SEEN[CC.id]=Date.now();lsSet('make24seen',SEEN);delete CHD[CC.id]}
+      const cancelled=alone&&host&&(!fresh||still);CC=null;chalList();olNote(cancelled?'Challenge cancelled.':'Challenge ended.','ok');
+    }catch(e){busy(b,false);olFail(e)}};
 }
+function forgetChal(id){CHS=CHS.filter(c=>c.id!==id);saveCHS();delete CHD[id];lsSet('make24chd',CHD);renderOnline()}
 async function rematch(){
   const d=CC.d;if(d.rematch){openChal(d.rematch);return}
   const b=$('#cRe');busy(b,true,'Setting up…');
@@ -1646,6 +1689,7 @@ function openProfile(first){
   $('#pfS').textContent=first?'Your name goes on the daily board and in challenges. You only do this once.':'This is the name your friends see.';
   $('#pfGo').textContent=first?'LET’S PLAY':'SAVE';$('#pfX').hidden=first;$('#pfNote').textContent='';
   pfPaint();pfFontPaint();$('#pfPush').hidden=true;$('#pfPushTest').hidden=true;if(!first)try{pfPushPaint()}catch(e){}
+  $('#pfTour').hidden=!!first;
   if(!first)try{pfPrivPaint();if(me&&!me.code)ensureProfile(true).then(pfPrivPaint).catch(()=>{})}catch(e){}else{['#pfCode','#pfLb','#pfOpen'].forEach(s=>$(s).hidden=true)}
   $('#profo').hidden=false;
 }
@@ -1839,7 +1883,7 @@ function friendsPaint(note){
   const inc=LINKS.filter(l=>l.status==='pending'&&l.from!==uid),out=LINKS.filter(l=>l.status==='pending'&&l.from===uid),fr=LINKS.filter(l=>l.status==='friends');
   const known=new Set(LINKS.map(l=>otherOf(l).uid));const played={};
   Object.values(CHD).forEach(s=>s.players.forEach(p=>{if(p.uid!==uid&&!known.has(p.uid))played[p.uid]=p}));
-  el.innerHTML=`<div class="frcode"><span><small>Your friend code</small><b>${esc(me.code||'…')}</b></span><button class="btn sm" data-frcopy>Copy</button><button class="btn sm" data-frshare>Share</button></div>
+  el.innerHTML=`<div class="frcode"><span><small>Your friend code</small><b>${esc(me.code||'…')}</b></span><button class="icb" data-frcopy aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button><button class="icb" data-frshare aria-label="Share code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
     <form class="fradd" id="frAdd"><input class="mein" id="frIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Add by friend code" aria-label="Friend code"><button class="btn sm main">Add</button></form>
     ${note?`<p class="olnote ${note[1]}" role="status">${note[0]}</p>`:''}
     ${inc.length?`<h3 class="olh">Requests</h3>`+inc.map(l=>frRow(otherOf(l),'Wants to be friends',`<button class="btn sm" data-frno="${l.id}">No</button><button class="btn sm main" data-fryes="${l.id}">Yes</button>`)).join(''):''}
@@ -1874,7 +1918,7 @@ document.addEventListener('click',async e=>{
     else if(t.dataset.frno){busy(t,true,'…');await dropLink(L(t.dataset.frno));friendsPaint()}
     else if(t.dataset.fradd){const p=Object.values(CHD).flatMap(s=>s.players).find(p=>p.uid===t.dataset.fradd);busy(t,true,'…');await sendRequest(p);friendsPaint([`Request sent to ${esc(p.name)}.`,'ok'])}
     else if(t.dataset.frch){const l=LINKS.find(l=>otherOf(l).uid===t.dataset.frch);CH_TO=otherOf(l);newChal()}
-    else if(t.dataset.frcopy){await navigator.clipboard.writeText(me.code);t.textContent='Copied'}
+    else if(t.dataset.frcopy){await navigator.clipboard.writeText(me.code);t.classList.add('done');setTimeout(()=>t.classList.remove('done'),1500);friendsPaint(['Code copied.','ok'])}
     else if(t.dataset.frshare)shareText(`Add me on Make 24! My friend code is ${me.code}.`,location.origin+location.pathname,t);
   }catch(err){friendsPaint(['Something went wrong. Try again.','no'])}
 });
@@ -1886,12 +1930,53 @@ function pfPrivPaint(){
 }
 $('#pfLb').onclick=()=>{PRIV.lb=PRIV.lb===false;lsSet('make24priv',PRIV);pfPrivPaint();ensureProfile(true).catch(()=>{})};
 $('#pfOpen').onclick=()=>{PRIV.open=!PRIV.open;lsSet('make24priv',PRIV);pfPrivPaint();ensureProfile(true).catch(()=>{})};
-$('#pfCodeCopy').onclick=async()=>{try{await navigator.clipboard.writeText(me.code);$('#pfCodeCopy').textContent='Copied'}catch(e){}};
+$('#pfCodeCopy').onclick=async()=>{try{await navigator.clipboard.writeText(me.code);$('#pfCodeCopy').classList.add('done');setTimeout(()=>$('#pfCodeCopy').classList.remove('done'),1500)}catch(e){}};
+$('#pfTour').onclick=()=>{$('#profo').hidden=true;startTour()};
 $('#pfCodeShare').onclick=()=>shareText(`Add me on Make 24! My friend code is ${me.code}.`,location.origin+location.pathname,$('#pfCodeShare'));
 // keep your profile fresh (and pick up friend requests and challenge invites) when the app opens or comes back
 async function socialRefresh(){if(!me||!navigator.onLine)return;try{await ensureProfile();await loadLinks();loadChals()}catch(e){}}
 setTimeout(socialRefresh,3000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(socialRefresh,1200)});
+
+
+/* ---------- How to play from inside a game: pause, then show the rules ---------- */
+document.addEventListener('click',e=>{if(!e.target.closest('[data-help]'))return;try{pauseGame()}catch(err){}$('#hpTour').hidden=true;$('#helpo').classList.add('ingame');$('#helpo').hidden=false});
+$('#helpClose').addEventListener('click',()=>{$('#hpTour').hidden=false;$('#helpo').classList.remove('ingame')});
+
+/* ---------- leaderboard: today's Daily 24 (challenge people from it) or this phone's games ---------- */
+let LBT='daily';
+$('#lbTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;LBT=b.dataset.t;lbPaint()};
+function lbPaint(){
+  $('#lbTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===LBT));
+  const daily=LBT==='daily';$('#lb').hidden=daily;$('#lbFoot').hidden=daily;$('#lbD').hidden=!daily;
+  if(daily)lbDaily();
+}
+async function lbDaily(){
+  const el=$('#lbD');el.innerHTML='<p class="empty">Loading today’s times…</p>';
+  try{
+    await FB.token();const uid=FB.uid(),k=dayKey();
+    const rows=(await FB.list(`/daily/${k}/times`)).filter(x=>x.data.solved).sort((a,b)=>a.data.ms-b.data.ms).slice(0,30);
+    if(!rows.length){el.innerHTML='<p class="empty">No one has solved today’s hand yet. Be the first!</p>';return}
+    if(me&&!LINKS.length)await loadLinks().catch(()=>{});
+    const ids=rows.map(r=>r.id).filter(i=>i!==uid),got=await FB.batchGet(ids.map(i=>'/players/'+i)).catch(()=>({}));
+    const fr=new Set(LINKS.filter(l=>l.status==='friends').map(l=>otherOf(l).uid)),pend=new Set(LINKS.filter(l=>l.status==='pending').map(l=>otherOf(l).uid));
+    el.innerHTML=`<ol class="lbd">${rows.map((r,i)=>{const d=r.data,p=(got['/players/'+r.id]||{}).data||{},hidden=p.lb===false||d.name==='Player';
+      let act='';
+      if(r.id===uid)act='<em>you</em>';
+      else if(fr.has(r.id)||p.open===true)act=`<button class="icb red" data-lbch="${r.id}" aria-label="Challenge ${esc(d.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z"/></svg></button>`;
+      else if(pend.has(r.id))act='<small>requested</small>';
+      else if(!hidden)act=`<button class="icb" data-lbadd="${r.id}" aria-label="Add ${esc(d.name)} as a friend"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg></button>`;
+      return`<li class="${r.id===uid?'me':''}"><span class="rk">${i+1}</span><i style="--c:${avC(d.color)}"></i><b>${esc(d.name)}</b><span class="tm">${fmtT(d.ms)}</span>${act}</li>`}).join('')}</ol>
+      <p class="foot">⚡ challenges friends and anyone open to challenges. <b>+</b> sends a friend request.</p>`;
+  }catch(e){el.innerHTML=`<p class="empty">${offline(e)?'You’re offline. Today’s board needs a connection.':'Couldn’t load today’s board.'}</p>`}
+}
+document.addEventListener('click',async e=>{
+  const c=e.target.closest('[data-lbch],[data-lbadd]');if(!c)return;
+  if(!me){$('#lbo').hidden=true;openProfile(true);return}
+  const li=c.closest('li'),name=li.querySelector('b').textContent,color=getComputedStyle(li.querySelector('i')).getPropertyValue('--c').trim();
+  if(c.dataset.lbch){$('#lbo').hidden=true;CH_TO={uid:c.dataset.lbch,name,color};newChal();return}
+  busy(c,true,'…');try{await ensureProfile();await loadLinks();await sendRequest({uid:c.dataset.lbadd,name,color});c.outerHTML='<small>requested</small>'}catch(err){busy(c,false)}
+});
 
 /* ---------- challenge results: a celebration for the winner, a clear "who won" for everyone else ---------- */
 let SEEN=lsGet('make24seen',{});
@@ -1930,7 +2015,7 @@ $('#crNew').onclick=()=>{crHide();olClose();newChal()};
 $('#crSolo').onclick=()=>{crHide();olClose();$('#soloBtn').click()};
 function maybeResult(){
   const d=CC&&CC.d,uid=FB.uid();if(!d||!uid||!d.players[uid]||SEEN[CC.id])return;
-  const o=outcome(d,CC.res);if(!o.over||o.rows.length<2)return;
+  const o=outcome(d,CC.res);if(!o.over||o.rows.length<2||!o.rows[0].pts)return;
   SEEN[CC.id]=Date.now();const keys=Object.keys(SEEN);if(keys.length>60)keys.sort((a,b)=>SEEN[a]-SEEN[b]).slice(0,keys.length-60).forEach(k=>delete SEEN[k]);lsSet('make24seen',SEEN);
   showResult(d,o);
 }
