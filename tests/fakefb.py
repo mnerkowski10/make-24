@@ -138,8 +138,27 @@ class FakeFB:
         if seg[0] == "ab" and len(seg) == 2:
             return seg[1] == uid and _plain(new.get("variant")) in ("fraunces", "rubik")
         if seg[0] == "players" and len(seg) == 2:
-            return seg[1] == uid
+            return seg[1] == uid and set(new) <= {"name", "color", "pushToken", "updatedAt", "code", "lb", "open", "seen"}
+        if seg[0] == "codes" and len(seg) == 2:
+            ok = re.match(r"^[A-Z]{3,4}-[A-Z0-9]{3}$", seg[1]) and _plain(new.get("uid")) == uid
+            return bool(ok) and (old is None or _plain(old.get("uid")) == uid)
+        if seg[0] == "links" and len(seg) == 2:
+            a, b = _plain(new.get("a")), _plain(new.get("b"))
+            if seg[1] != f"{a}_{b}" or not (a < b) or uid not in (a, b):
+                return False
+            if old is None:
+                return _plain(new.get("from")) == uid and _plain(new.get("status")) == "pending"
+            # only the person who was asked can accept; nothing else changes
+            return (_plain(old.get("from")) != uid and _plain(new.get("status")) == "friends"
+                    and all(_plain(new.get(k)) == _plain(old.get(k)) for k in ("a", "b", "from")))
         return False
+
+    def _can_read(self, uid, path):
+        seg = path.split("/")
+        if seg[0] == "links":
+            d = self.data(path) or {}
+            return uid in (d.get("a"), d.get("b"))
+        return True
 
     # ---- request handling ----
     def handle(self, route):
@@ -172,7 +191,43 @@ class FakeFB:
         if uid is None:
             return _err(401, "UNAUTHENTICATED")
         path = urllib.parse.unquote(u.path.split("/documents", 1)[1]).strip("/")
+        if path in (":batchGet", ":runQuery"):
+            body = json.loads(req.post_data or "{}")
+            if path == ":batchGet":
+                out = []
+                for name in body.get("documents", []):
+                    pth = name.split("/documents/", 1)[1]
+                    if pth in self.docs and self._can_read(uid, pth):
+                        out.append({"found": self._doc(pth)})
+                    else:
+                        out.append({"missing": name})
+                return 200, out
+            q2 = body["structuredQuery"]
+            coll = q2["from"][0]["collectionId"]
+            f = q2["where"]["fieldFilter"]
+            fld, op, val = f["field"]["fieldPath"], f["op"], _plain(f["value"])
+            if coll == "links" and not (op == "EQUAL" and fld in ("a", "b") and val == uid):
+                return _err(403, "PERMISSION_DENIED")      # the rules only allow asking for your own links
+            res = []
+            for k in sorted(self.docs):
+                ks = k.split("/")
+                if len(ks) != 2 or ks[0] != coll:
+                    continue
+                v = (self.data(k) or {}).get(fld)
+                if (op == "EQUAL" and v == val) or (op == "ARRAY_CONTAINS" and isinstance(v, list) and val in v):
+                    res.append({"document": self._doc(k)})
+            return 200, res or [{"readTime": "x"}]
         seg = path.split("/")
+        if req.method == "DELETE":
+            d = self.data(path)
+            if d is None:
+                return 200, {}
+            if not (seg[0] == "links" and uid in (d.get("a"), d.get("b"))) and not (seg[0] == "challenges" and len(seg) == 2 and d.get("host") == uid):
+                return _err(403, "PERMISSION_DENIED")
+            del self.docs[path]
+            return 200, {}
+        if req.method == "POST" and path in (":batchGet", ""):
+            pass
         if req.method == "GET":
             if len(seg) % 2 == 1:   # collection
                 pre = path + "/"
@@ -180,6 +235,8 @@ class FakeFB:
                 return 200, ({"documents": docs} if docs else {})
             if path not in self.docs:
                 return _err(404, "NOT_FOUND")
+            if not self._can_read(uid, path):
+                return _err(403, "PERMISSION_DENIED")
             return 200, self._doc(path)
         body = json.loads(req.post_data or "{}")
         fields = body.get("fields", {})

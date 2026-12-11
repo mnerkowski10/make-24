@@ -40,6 +40,17 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .blogo.logo .lmk{height:50px;width:auto;transform:none;margin:0}
 @media (orientation:portrait) and (max-height:800px),(orientation:landscape) and (max-height:900px){.hhero .hmk{height:50px;width:auto;margin:0 0 4px}}
 @media (orientation:portrait) and (max-height:700px),(orientation:landscape) and (max-height:600px){.hhero .hmk{height:36px;width:auto;margin:0}}
+
+/* header wordmark: "Make" then the 2 and 4 cards standing in for "24" */
+.hhero .hlogo{display:flex;align-items:center;gap:.28em}
+.hhero .hlogo .hmk{height:1.5em;width:auto;margin:-.2em 0 -.15em;transform:translateY(-.04em)}
+@media (orientation:portrait) and (max-height:800px),(orientation:landscape) and (max-height:900px){.hhero .hlogo .hmk{height:1.5em;width:auto;margin:-.2em 0 -.15em}}
+@media (orientation:portrait) and (max-height:700px),(orientation:landscape) and (max-height:600px){.hhero .hlogo .hmk{height:1.45em;width:auto;margin:-.2em 0}}
+
+/* the wordmark gets its own row under the buttons (inline only on very short screens) */
+.hhero{margin-top:2px!important;pointer-events:auto}
+@media (orientation:portrait) and (max-height:800px),(orientation:landscape) and (max-height:900px){.hhero{margin-top:-2px!important}.hhero .hlogo{font-size:28px}}
+@media (orientation:portrait) and (max-height:700px),(orientation:landscape) and (max-height:600px){.hhero{margin:0!important;justify-content:start!important;padding-left:8px}.hhero .hlogo{font-size:23px}}
 </style>
 </head>
 <body>
@@ -151,13 +162,13 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
     <div class="hbar">
       <button class="hb pchipb" id="meBtn" aria-label="Your profile"><span id="meAv">?</span></button>
       <div class="hbtns">
+      <button class="hb" id="frBtn" aria-label="Friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><em class="hbdg" id="frBadge" hidden></em></button>
       <button class="hb gold" id="lbBtn" aria-label="Leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></button>
       <button class="hb" id="helpBtn" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/></svg></button>
       </div>
     </div>
     <div class="hhero">
-      <span class="lmk hmk" aria-hidden="true"></span>
-      <h1 class="logo hlogo">Make <span>24</span></h1>
+      <h1 class="logo hlogo">Make <span class="lmk hmk" role="img" aria-label="24"></span></h1>
       <p class="htag">Four cards · one answer</p>
     </div>
   </header>
@@ -370,6 +381,22 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .pfpush .tg{width:46px;height:28px;border-radius:99px;background:#5b6b8f;position:relative;flex:none;transition:background .2s}.pfpush .tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
 .pfpush[aria-pressed="true"] .tg{background:#2f9e44}.pfpush[aria-pressed="true"] .tg::after{transform:translateX(18px)}
 
+
+/* challenges list (design A) */
+.chrow2{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 8px;padding:12px 14px;border:0;border-radius:16px;background:var(--card);color:var(--cink);text-align:left;font:inherit;box-shadow:inset 0 0 0 1px rgba(224,49,63,.3),0 3px 0 #c9bfa6;cursor:pointer}
+.cstack{display:flex;flex:none}.cav,.fav{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 15px var(--disp);box-shadow:0 0 0 2px var(--card);flex:none}
+.cstack .cav+.cav{margin-left:-10px}.fav{width:40px;height:40px;font-size:17px;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.cmain{flex:1;min-width:0;display:grid;gap:2px}.cmain b{font:700 16px/1.2 var(--disp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmain small{font-size:12.5px;color:#5b6684}
+.tagc{flex:none;font:800 11px Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:99px}
+.c-red{background:#fde3e5;color:#c41d2c}.c-gold{background:#fbefc9;color:#8a6300}.c-green{background:#dff3e4;color:#1f7a36}.c-navy{background:#e3e8f4;color:#243a6e}.c-live{background:#e0313f;color:#fff}
+/* friends */
+.hb{position:relative}.hbdg{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e0313f;color:#fff;font:800 11px/18px Manrope,sans-serif;font-style:normal;box-shadow:0 0 0 2px #0f2350}
+.frcode,.pfcode{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;background:var(--card);color:var(--cink)}
+.frcode>span,.pfcode>span{flex:1;display:grid}.frcode small,.pfcode small{font:800 10.5px Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#5b6684}.frcode b,.pfcode b{font:800 22px Manrope,sans-serif;letter-spacing:.12em}
+.frcode .btn.sm,.pfcode .btn.sm{background:#e3e8f4;color:#14213d;box-shadow:0 2px 0 #c3cbe0}
+.fradd{display:flex;gap:8px;margin-top:10px}.fradd .mein{flex:1;text-transform:uppercase;letter-spacing:.1em}
+.frrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}.frrow .cmain b{color:#fff;font-family:Manrope,sans-serif;font-size:15px}.frrow .cmain small{color:#9aa6c2}
+.btn.sm.main{background:#e0313f;color:#fff;border-color:#e0313f;box-shadow:0 3px 0 #9b1c28}
 /* challenge result */
 .ovl.cres{z-index:9;background:radial-gradient(60% 45% at 50% 30%,rgba(42,82,153,.9),rgba(6,14,34,.94) 75%);overflow:hidden}
 .crbox{position:relative;justify-items:center;text-align:center;width:min(100%,420px);padding-top:26px;animation:crIn .45s cubic-bezier(.2,1.4,.4,1) both}
@@ -777,6 +804,9 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
     <div class="pffont" id="pfFont" role="group" aria-labelledby="pfFontL"><button data-f="fraunces">Classic 24</button><button data-f="rubik">Rounded 24</button></div>
     <button class="pfpush" id="pfPush" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">🔔</span><span><b>Challenge alerts</b><small id="pfPushS"></small></span><i class="tg" aria-hidden="true"></i></button>
     <button class="btn" id="pfPushTest" hidden>Send me test alerts</button>
+    <div class="pfcode" id="pfCode" hidden><span><small>Your friend code</small><b id="pfCodeV">…</b></span><button class="btn sm" id="pfCodeCopy">Copy</button><button class="btn sm" id="pfCodeShare">Share</button></div>
+    <button class="pfpush pfsw" id="pfLb" aria-pressed="true" hidden><span class="pfpi" aria-hidden="true">🏆</span><span><b>Show me on leaderboards</b><small>Name and colour only</small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="pfpush pfsw" id="pfOpen" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">⚡</span><span><b>Anyone can challenge me</b><small id="pfOpenS">Off: only friends can</small></span><i class="tg" aria-hidden="true"></i></button>
     <p class="olnote" id="pfNote" role="status"></p>
     <button class="go" id="pfGo">LET’S PLAY</button>
     <button class="btn" id="pfX" hidden>Cancel</button>
@@ -1359,7 +1389,7 @@ function startDaily(k){
 async function sendDaily(k){
   const r=D[k];if(!r||!r.done||r.sent)return;
   await FB.token();const m=me||meNow();
-  try{await FB.req('PATCH',`/daily/${k}/times/${FB.uid()}`,{fields:toF({name:m.name||'Player',color:m.color,ms:r.ms,solved:!!r.solved,at:Date.now()})},'?currentDocument.exists=false')}
+  try{await FB.req('PATCH',`/daily/${k}/times/${FB.uid()}`,{fields:toF({name:PRIV.lb===false?'Player':(m.name||'Player'),color:m.color,ms:r.ms,solved:!!r.solved,at:Date.now()})},'?currentDocument.exists=false')}
   catch(e){if(!(e.status===409||e.code==='ALREADY_EXISTS'||e.code==='FAILED_PRECONDITION'))throw e}
   r.sent=true;saveD();
 }
@@ -1395,15 +1425,12 @@ const MODE={live:'Live race',turns:'Take turns'};
 const handOf=(d,i)=>String(d.hands[i]).split(',').map(Number);
 $('#chalBtn').onclick=()=>chalList();
 function chalList(){
-  const items=CHS.map(c=>`<button class="chrow" data-ch="${esc(c.id)}"><b>${esc(MODE[c.mode]||'Challenge')}</b><small>${esc(c.host)} · ${new Date(c.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</small></button>`).join('');
-  olOpen('clist','Challenge','Play the same hands as your friends',
-    `<p class="olp"><b>Live race:</b> everyone plays at the same time; first to 24 takes the point. <b>Take turns:</b> play whenever you like; fastest on each hand gets the point.</p>${items?`<div class="chlist">${items}</div>`:''}`,
-    `<button class="btn main" id="cNew">New challenge</button>`);
-  $('#cNew').onclick=newChal;
+  olOpen('clist','Challenges','Play the same hands as your friends',`<div id="chL"></div>`,`<button class="btn main" id="cNew">New challenge</button>`);
+  $('#cNew').onclick=()=>{CH_TO=null;newChal()};paintChalList();loadChals();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b)openChal(b.dataset.ch)});
 function newChal(){
-  olOpen('cnew','New challenge','Up to 4 players',
+  olOpen('cnew',CH_TO?'Challenge '+CH_TO.name:'New challenge',CH_TO?'They get an alert to join':'Up to 4 players',
     `${meFields('nc')}<h3 class="olh">How to play</h3><div class="seg two" id="ncMode" role="group" aria-label="Challenge type"><button data-m="live" aria-pressed="true">Live race<small>All at once</small></button><button data-m="turns" aria-pressed="false">Take turns<small>Anytime today</small></button></div>
      <h3 class="olh">Best of</h3><div class="seg" id="ncBo" role="group" aria-label="Best of"><button data-v="3" aria-pressed="false">3</button><button data-v="5" aria-pressed="true">5</button><button data-v="7" aria-pressed="false">7</button><button data-v="9" aria-pressed="false">9</button></div>
      <h3 class="olh">Difficulty</h3><div class="seg" id="ncLv" role="group" aria-label="Difficulty"><button data-l="mixed" aria-pressed="true">Mixed</button><button data-l="easy" aria-label="Easy" aria-pressed="false"><i class="dt" style="--d:#2f9e44"></i></button><button data-l="medium" aria-label="Medium" aria-pressed="false"><i class="dt" style="--d:#e8930c"></i><i class="dt" style="--d:#e8930c"></i></button><button data-l="hard" aria-label="Hard" aria-pressed="false"><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i></button></div>`,
@@ -1415,13 +1442,15 @@ async function createChal(){
   const m=meRead('nc');if(!m)return;
   const pick=s=>$(s+' [aria-pressed="true"]').dataset,mode=pick('#ncMode').m,bestOf=+pick('#ncBo').v,lv=pick('#ncLv').l;
   const btn=$('#ncGo');busy(btn,true,'Creating…');
-  try{const id=await makeChal(m,mode,bestOf,lv);await openChal(id);shareChal()}catch(e){busy(btn,false);olFail(e)}
+  const to=CH_TO;CH_TO=null;
+  try{const id=await makeChal(m,mode,bestOf,lv,to?[to.uid]:[]);await openChal(id);
+    if(to){PUSH.tell(id,'invite');olNote(`${to.name} gets an alert to join. You can also send the link.`,'ok')}else shareChal()}catch(e){busy(btn,false);olFail(e)}
 }
-async function makeChal(m,mode,bestOf,lv){
+async function makeChal(m,mode,bestOf,lv,invited=[]){
   const n=mode==='live'?bestOf*2:bestOf;   // a race keeps spare hands for rounds nobody wins
   await FB.token();const uid=FB.uid(),id=rid(),hands=[],lvs=[];
   for(let i=0;i<n;i++){const l=lv==='mixed'?['easy','medium','hard'][i%3]:lv;lvs.push(l);hands.push(deal(l).join(','))}
-  await FB.create('/challenges',id,{host:uid,hostName:m.name,mode,n,bestOf,lv,hands,lvs,players:{[uid]:{name:m.name,color:m.color,at:Date.now()}},
+  await FB.create('/challenges',id,{host:uid,hostName:m.name,mode,n,bestOf,lv,hands,lvs,players:{[uid]:{name:m.name,color:m.color,at:Date.now()}},invited,
     status:mode==='live'?'lobby':'open',round:0,wins:{},scores:{},pass:{},created:Date.now()});
   remember(id,mode,m.name);return id;
 }
@@ -1617,6 +1646,7 @@ function openProfile(first){
   $('#pfS').textContent=first?'Your name goes on the daily board and in challenges. You only do this once.':'This is the name your friends see.';
   $('#pfGo').textContent=first?'LET’S PLAY':'SAVE';$('#pfX').hidden=first;$('#pfNote').textContent='';
   pfPaint();pfFontPaint();$('#pfPush').hidden=true;$('#pfPushTest').hidden=true;if(!first)try{pfPushPaint()}catch(e){}
+  if(!first)try{pfPrivPaint();if(me&&!me.code)ensureProfile(true).then(pfPrivPaint).catch(()=>{})}catch(e){}else{['#pfCode','#pfLb','#pfOpen'].forEach(s=>$(s).hidden=true)}
   $('#profo').hidden=false;
 }
 $('#pfN').addEventListener('input',pfPaint);
@@ -1717,6 +1747,151 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-push
   pfPushPaint();if(r==='err')olNote('Couldn’t turn on alerts. Try again in a moment.','no')});
 function pfPushPaint(){const b=$('#pfPush');if(!b)return;const st=PUSH.state();b.hidden=st==='no';
   b.setAttribute('aria-pressed',st==='on');$('#pfPushTest').hidden=st!=='on';$('#pfPushS').textContent={on:'On for this phone',off:'Off',blocked:'Blocked in browser settings',homescreen:'Add to Home Screen first'}[st]||''}
+
+
+/* ---------- Firestore extras: several documents at once, simple queries, deletes ---------- */
+FB.batchGet=async function(paths){
+  if(!paths.length)return{};const base='projects/make-24-fe0cf/databases/(default)/documents';
+  const r=await this.req('POST',':batchGet',{documents:paths.map(p=>base+p)}),out={};
+  for(const x of Array.isArray(r)?r:[])if(x.found)out[x.found.name.split('/documents')[1]]={data:fromF(x.found.fields),ut:x.found.updateTime};
+  return out};
+FB.query=async function(coll,field,op,value){
+  const r=await this.req('POST',':runQuery',{structuredQuery:{from:[{collectionId:coll}],where:{fieldFilter:{field:{fieldPath:field},op,value:toV(value)}},limit:60}});
+  return(Array.isArray(r)?r:[]).filter(x=>x.document).map(x=>({id:x.document.name.split('/').pop(),data:fromF(x.document.fields),ut:x.document.updateTime}))};
+FB.del=async function(path){await this.req('DELETE',path)};
+PUSH.ping=function(ev,to){if(!navigator.onLine)return;this.post('/notify',{ev,to}).catch(()=>{})};
+
+/* ---------- challenges list: who you played, how it went ---------- */
+let CHD=lsGet('make24chd',{}),INV=[],CH_TO=null;
+function chSummary(id,d,res){
+  const uid=FB.uid(),o=outcome(d,res||{}),mine=(res||{})[uid],over=o.over&&o.rows.length>1;
+  let tag,cls;
+  if(!d.players[uid]){tag='Invited';cls='c-gold'}
+  else if(over&&!o.rows[0].pts){tag='Ended';cls='c-navy'}
+  else if(over){if(o.tie){tag='Tie';cls='c-navy'}else if(o.rows[0].uid===uid){tag='Won';cls='c-green'}else{tag='Lost';cls='c-red'}}
+  else if(d.status==='done'){tag='Ended';cls='c-navy'}
+  else if(d.mode==='live'){tag=d.status==='live'?'● Live':'Waiting';cls=d.status==='live'?'c-live':'c-navy'}
+  else if(mine&&mine.done){tag='Waiting';cls='c-navy'}else{tag='Your turn';cls='c-gold'}
+  let score='';if(over&&o.rows[0].pts){const my=(o.rows.find(r=>r.uid===uid)||{pts:0}).pts,best=Math.max(...o.rows.filter(r=>r.uid!==uid).map(r=>r.pts));score=my+'–'+best}
+  return{id,mode:d.mode,bestOf:d.bestOf||d.n,players:playersOf(d).map(p=>({uid:p.uid,name:p.name,color:p.color})),tag,cls,active:!over&&d.status!=='done',score,at:d.created||Date.now(),host:d.hostName};
+}
+const avC=c=>COLORS.includes(c)?c:'#7048e8';
+const face=(p,cls='cav')=>`<span class="${cls}" style="--c:${avC(p.color)}">${esc((p.name||'?')[0].toUpperCase())}</span>`;
+function chRow(s){
+  const uid=FB.uid(),others=s.players.filter(p=>p.uid!==uid),faces=(others.length?others:s.players).slice(0,3).map(p=>face(p)).join('');
+  const who=s.tag==='Invited'?esc(s.host)+' challenged you':others.length?'You vs '+others.map(p=>esc(p.name)).join(', '):'Waiting for friends to join';
+  const date=new Date(s.at).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  const meta=s.players.length?[(s.mode==='live'?'⚡ Live race':'⏱ Take turns'),'Best of '+s.bestOf,date,s.score].filter(Boolean).join(' · '):'Loading…';
+  return`<button class="chrow2" data-ch="${esc(s.id)}"><span class="cstack">${faces||'<span class="cav" style="--c:#5b6b8f">?</span>'}</span><span class="cmain"><b>${who}</b><small>${meta}</small></span><span class="tagc ${s.cls}">${esc(s.tag)}</span></button>`;
+}
+function paintChalList(){
+  const el=$('#chL');if(!el)return;
+  const ss=[...INV.filter(s=>!CHS.some(c=>c.id===s.id)),...CHS.map(c=>CHD[c.id]||{id:c.id,mode:c.mode,bestOf:'',players:[],tag:'…',cls:'c-navy',active:true,at:c.at,host:c.host})];
+  const act=ss.filter(s=>s.active),fin=ss.filter(s=>!s.active);
+  el.innerHTML=ss.length?(act.length?`<h3 class="olh">Active</h3>${act.map(chRow).join('')}`:'')+(fin.length?`<h3 class="olh">Finished</h3>${fin.map(chRow).join('')}`:'')
+    :`<p class="olp"><b>Live race:</b> everyone plays at the same time; first to 24 takes the point. <b>Take turns:</b> play whenever you like; fastest on each hand gets the point.</p>`;
+}
+async function loadChals(){
+  if(!navigator.onLine)return;
+  try{
+    await FB.token();const uid=FB.uid(),ids=CHS.slice(0,15).map(c=>c.id);
+    const [got,inv]=await Promise.all([FB.batchGet(ids.map(i=>'/challenges/'+i)),FB.query('challenges','invited','ARRAY_CONTAINS',uid).catch(()=>[])]);
+    const turns=ids.filter(i=>got['/challenges/'+i]&&got['/challenges/'+i].data.mode==='turns'&&!(CHD[i]&&!CHD[i].active));
+    const rl=await Promise.all(turns.map(i=>FB.list(`/challenges/${i}/results`).catch(()=>[])));
+    const RES={};turns.forEach((i,k)=>RES[i]=Object.fromEntries(rl[k].map(x=>[x.id,x.data])));
+    for(const i of ids){const g=got['/challenges/'+i];if(g&&(RES[i]||g.data.mode!=='turns'))CHD[i]=chSummary(i,g.data,RES[i])}
+    INV=inv.filter(x=>x.data.players&&!x.data.players[uid]&&x.data.status!=='done').map(x=>chSummary(x.id,x.data,{}));
+    lsSet('make24chd',CHD);paintChalList();
+    const b=$('#chalBadge');if(b){b.hidden=!INV.length;b.textContent=INV.length||''}
+  }catch(e){}
+}
+
+/* ---------- friends: a friend code, requests you accept, like connections ---------- */
+const CODECH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode=n=>(n||'PLAY').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4).padEnd(3,'X')+'-'+Array.from(crypto.getRandomValues(new Uint8Array(3)),b=>CODECH[b%32]).join('');
+let PRIV=lsGet('make24priv',{lb:true,open:false}),LINKS=[],FRP={};
+const pairId=(x,y)=>x<y?x+'_'+y:y+'_'+x;
+const otherOf=l=>{const o=l.a===FB.uid()?l.b:l.a;return Object.assign({uid:o,name:'Friend',color:'#7048e8'},(l.names||{})[o])};
+async function ensureProfile(force){
+  if(!me||!navigator.onLine)return null;
+  const last=+localStorage.getItem('make24seenAt')||0;if(!force&&me.code&&Date.now()-last<5*60000)return me.code;
+  await FB.token();const uid=FB.uid();
+  if(!me.code){for(let t=0;t<6&&!me.code;t++){const c=newCode(me.name);try{await FB.create('/codes',c,{uid,name:me.name,color:me.color});me.code=c;lsSet('make24me',me)}catch(e){if(e.status!==409&&e.code!=='ALREADY_EXISTS')throw e}}}
+  else await FB.patch('/codes/'+me.code,{uid,name:me.name,color:me.color},['uid','name','color']).catch(()=>{});
+  await FB.patch('/players/'+uid,{name:me.name,color:me.color,code:me.code||'',lb:PRIV.lb!==false,open:!!PRIV.open,seen:Date.now()},['name','color','code','lb','open','seen']);
+  localStorage.setItem('make24seenAt',Date.now());return me.code;
+}
+async function loadLinks(){await FB.token();const uid=FB.uid();const [A,B]=await Promise.all([FB.query('links','a','EQUAL',uid),FB.query('links','b','EQUAL',uid)]);LINKS=[...A,...B].map(x=>Object.assign({id:x.id},x.data));frBadgePaint();return LINKS}
+function frBadgePaint(){const n=LINKS.filter(l=>l.status==='pending'&&l.from!==FB.uid()).length,b=$('#frBadge');if(b){b.hidden=!n;b.textContent=n||''}}
+async function sendRequest(o){
+  const uid=FB.uid(),id=pairId(uid,o.uid),ex=LINKS.find(l=>l.id===id);
+  if(ex){if(ex.status==='friends')return'already';if(ex.from!==uid){await acceptLink(ex);return'accepted'}return'pending'}
+  const [a,b]=uid<o.uid?[uid,o.uid]:[o.uid,uid];
+  await FB.create('/links',id,{a,b,from:uid,status:'pending',names:{[uid]:{name:me.name,color:me.color},[o.uid]:{name:o.name,color:o.color}},at:Date.now()});
+  PUSH.ping('request',o.uid);await loadLinks();return'sent';
+}
+async function acceptLink(l){await FB.patch('/links/'+l.id,{status:'friends'},['status']);PUSH.ping('accepted',otherOf(l).uid);await loadLinks()}
+async function dropLink(l){await FB.del('/links/'+l.id);await loadLinks()}
+const seenTxt=p=>{if(!p||!p.seen)return'';const m=(Date.now()-p.seen)/60000;if(m<6)return'● Online now';const d=new Date(p.seen);return d.toDateString()===new Date().toDateString()?'Played today':'Last seen '+d.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+function frRow(p,status,btns){return`<div class="frrow">${face(p,'fav')}<span class="cmain"><b>${esc(p.name)}</b><small>${esc(status)}</small></span>${btns}</div>`}
+function friendsPaint(note){
+  const el=$('#frB');if(!el)return;const uid=FB.uid();
+  const inc=LINKS.filter(l=>l.status==='pending'&&l.from!==uid),out=LINKS.filter(l=>l.status==='pending'&&l.from===uid),fr=LINKS.filter(l=>l.status==='friends');
+  const known=new Set(LINKS.map(l=>otherOf(l).uid));const played={};
+  Object.values(CHD).forEach(s=>s.players.forEach(p=>{if(p.uid!==uid&&!known.has(p.uid))played[p.uid]=p}));
+  el.innerHTML=`<div class="frcode"><span><small>Your friend code</small><b>${esc(me.code||'…')}</b></span><button class="btn sm" data-frcopy>Copy</button><button class="btn sm" data-frshare>Share</button></div>
+    <form class="fradd" id="frAdd"><input class="mein" id="frIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Add by friend code" aria-label="Friend code"><button class="btn sm main">Add</button></form>
+    ${note?`<p class="olnote ${note[1]}" role="status">${note[0]}</p>`:''}
+    ${inc.length?`<h3 class="olh">Requests</h3>`+inc.map(l=>frRow(otherOf(l),'Wants to be friends',`<button class="btn sm" data-frno="${l.id}">No</button><button class="btn sm main" data-fryes="${l.id}">Yes</button>`)).join(''):''}
+    <h3 class="olh">${fr.length?fr.length+' friend'+(fr.length>1?'s':''):'Friends'}</h3>
+    ${fr.length?fr.map(l=>{const o=otherOf(l);return frRow(o,seenTxt(FRP[o.uid])||'Friends',`<button class="btn sm main" data-frch="${o.uid}">Challenge</button>`)}).join(''):'<p class="olp">No friends yet. Share your code, or add a friend with theirs.</p>'}
+    ${out.length?`<h3 class="olh">Sent</h3>`+out.map(l=>frRow(otherOf(l),'Request sent',`<button class="btn sm" data-frno="${l.id}">Cancel</button>`)).join(''):''}
+    ${Object.keys(played).length?`<h3 class="olh">People you’ve played</h3>`+Object.values(played).slice(0,8).map(p=>frRow(p,'From your challenges',`<button class="btn sm" data-fradd="${p.uid}">Add friend</button>`)).join(''):''}`;
+  $('#frAdd').onsubmit=e=>{e.preventDefault();addByCode($('#frIn').value)};
+}
+async function friendsOpen(){
+  if(!me){openProfile(true);return}
+  olOpen('friends','Friends','Add friends with their code',`<div id="frB"><p class="olp">Loading…</p></div>`,'');
+  try{await ensureProfile(true);await loadLinks();friendsPaint();
+    const ids=LINKS.filter(l=>l.status==='friends').map(l=>otherOf(l).uid);
+    const got=await FB.batchGet(ids.map(i=>'/players/'+i));ids.forEach(i=>{const g=got['/players/'+i];if(g)FRP[i]=g.data});friendsPaint();
+  }catch(e){if($('#frB'))$('#frB').innerHTML=`<p class="olp">${offline(e)?'You’re offline. Friends need a connection.':'Couldn’t load your friends. Try again in a moment.'}</p>`}
+}
+async function addByCode(raw){
+  const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^([A-Z]{3,4})([A-Z0-9]{3})$/,'$1-$2');
+  if(!/^[A-Z]{3,4}-[A-Z0-9]{3}$/.test(code)){friendsPaint(['Friend codes look like MARK-7Q4.','no']);return}
+  if(code===me.code){friendsPaint(['That’s your own code.','no']);return}
+  try{const g=await FB.get('/codes/'+code);if(!g){friendsPaint(['No one has that code. Check it and try again.','no']);return}
+    const r=await sendRequest({uid:g.data.uid,name:g.data.name,color:g.data.color});
+    friendsPaint([{sent:`Request sent to ${esc(g.data.name)}.`,pending:`You already asked ${esc(g.data.name)}.`,already:`You’re already friends with ${esc(g.data.name)}.`,accepted:`You and ${esc(g.data.name)} are now friends.`}[r],'ok']);
+  }catch(e){friendsPaint([offline(e)?'You’re offline.':'Couldn’t add that friend. Try again.','no'])}
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-fryes],[data-frno],[data-frch],[data-fradd],[data-frcopy],[data-frshare]');if(!t)return;
+  const L=id=>LINKS.find(l=>l.id===id);
+  try{
+    if(t.dataset.fryes){busy(t,true,'…');await acceptLink(L(t.dataset.fryes));friendsPaint(['You’re now friends.','ok'])}
+    else if(t.dataset.frno){busy(t,true,'…');await dropLink(L(t.dataset.frno));friendsPaint()}
+    else if(t.dataset.fradd){const p=Object.values(CHD).flatMap(s=>s.players).find(p=>p.uid===t.dataset.fradd);busy(t,true,'…');await sendRequest(p);friendsPaint([`Request sent to ${esc(p.name)}.`,'ok'])}
+    else if(t.dataset.frch){const l=LINKS.find(l=>otherOf(l).uid===t.dataset.frch);CH_TO=otherOf(l);newChal()}
+    else if(t.dataset.frcopy){await navigator.clipboard.writeText(me.code);t.textContent='Copied'}
+    else if(t.dataset.frshare)shareText(`Add me on Make 24! My friend code is ${me.code}.`,location.origin+location.pathname,t);
+  }catch(err){friendsPaint(['Something went wrong. Try again.','no'])}
+});
+$('#frBtn').onclick=friendsOpen;
+function pfPrivPaint(){
+  const has=!!me;['#pfCode','#pfLb','#pfOpen'].forEach(s=>$(s).hidden=!has);if(!has)return;
+  $('#pfCodeV').textContent=me.code||'…';$('#pfLb').setAttribute('aria-pressed',PRIV.lb!==false);$('#pfOpen').setAttribute('aria-pressed',!!PRIV.open);
+  $('#pfOpenS').textContent=PRIV.open?'On: anyone with your code can challenge you':'Off: only friends can';
+}
+$('#pfLb').onclick=()=>{PRIV.lb=PRIV.lb===false;lsSet('make24priv',PRIV);pfPrivPaint();ensureProfile(true).catch(()=>{})};
+$('#pfOpen').onclick=()=>{PRIV.open=!PRIV.open;lsSet('make24priv',PRIV);pfPrivPaint();ensureProfile(true).catch(()=>{})};
+$('#pfCodeCopy').onclick=async()=>{try{await navigator.clipboard.writeText(me.code);$('#pfCodeCopy').textContent='Copied'}catch(e){}};
+$('#pfCodeShare').onclick=()=>shareText(`Add me on Make 24! My friend code is ${me.code}.`,location.origin+location.pathname,$('#pfCodeShare'));
+// keep your profile fresh (and pick up friend requests and challenge invites) when the app opens or comes back
+async function socialRefresh(){if(!me||!navigator.onLine)return;try{await ensureProfile();await loadLinks();loadChals()}catch(e){}}
+setTimeout(socialRefresh,3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(socialRefresh,1200)});
 
 /* ---------- challenge results: a celebration for the winner, a clear "who won" for everyone else ---------- */
 let SEEN=lsGet('make24seen',{});
@@ -1832,7 +2007,7 @@ function endTour(){TS=null;TOUR.forEach(s=>s.done=false);$('#tour').hidden=true;
 for(const k of Object.keys(D))if(D[k].done&&!D[k].sent)sendDaily(k).catch(()=>{});
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-window.__m24={checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
+window.__m24={socialRefresh,checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
 renderSetup();renderBoard();renderOnline();showStep(1);
 }
 </script>

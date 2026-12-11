@@ -9,7 +9,7 @@ service cloud.firestore {
     match /players/{uid} {
       allow read: if signedIn();
       allow create, update: if me(uid) && okName(request.resource.data.name)
-                            && request.resource.data.keys().hasOnly(['name', 'color', 'pushToken', 'updatedAt']);
+                            && request.resource.data.keys().hasOnly(['name', 'color', 'pushToken', 'updatedAt', 'code', 'lb', 'open', 'seen']);
       allow delete: if me(uid);
     }
 
@@ -24,9 +24,41 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Challenges: anyone with the link (an unguessable id) can view and join.
+    // Friend codes (like MARK-7Q4): anyone signed in can look one up; only its owner writes it.
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && code.matches('^[A-Z]{3,4}-[A-Z0-9]{3}$')
+                    && request.resource.data.uid == request.auth.uid && okName(request.resource.data.name)
+                    && request.resource.data.keys().hasOnly(['uid', 'name', 'color']);
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+                    && request.resource.data.uid == request.auth.uid && okName(request.resource.data.name)
+                    && request.resource.data.keys().hasOnly(['uid', 'name', 'color']);
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Friends: one document per pair ("a_b", a < b). You ask; only the other person can accept; either can remove.
+    match /links/{id} {
+      function party() { return request.auth.uid == resource.data.a || request.auth.uid == resource.data.b; }
+      allow read: if signedIn() && party();
+      allow create: if signedIn()
+                    && id == request.resource.data.a + '_' + request.resource.data.b
+                    && request.resource.data.a < request.resource.data.b
+                    && (request.auth.uid == request.resource.data.a || request.auth.uid == request.resource.data.b)
+                    && request.resource.data.from == request.auth.uid
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.keys().hasOnly(['a', 'b', 'from', 'status', 'names', 'at']);
+      allow update: if signedIn() && party() && resource.data.from != request.auth.uid
+                    && request.resource.data.status == 'friends'
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if signedIn() && party();
+    }
+
+    // Challenges: anyone with the link (an unguessable id) can view and join;
+    // the only list you can ask for is the challenges you've been invited to.
     match /challenges/{cid} {
-      allow read: if signedIn();
+      allow get: if signedIn();
+      allow list: if signedIn() && request.auth.uid in resource.data.invited;
       allow create: if signedIn() && request.resource.data.host == request.auth.uid
                     && request.resource.data.mode in ['live', 'turns']
                     && request.resource.data.players.size() <= 4;

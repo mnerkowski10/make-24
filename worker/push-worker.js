@@ -118,6 +118,18 @@ async function messages(ev, cid, d, me, tok) {
   const url = `${APP}?c=${encodeURIComponent(cid)}`, ps = players(d), name = (d.players[me] || {}).name || 'A friend';
   const others = ps.filter(p => p.uid !== me), race = d.mode === 'live';
   if (ev === 'join') return others.map(p => ({ uid: p.uid, msg: { title: `${name} joined your challenge`, body: race ? (p.uid === d.host ? 'Everyone in? Start the race.' : 'Waiting for the host to start the race.') : 'Same hands, your own pace. Fastest on each hand scores.', url, tag: 'join-' + cid } }));
+  if (ev === 'invite') {
+    if (d.host !== me) return [];
+    const out = [];
+    for (const to of (d.invited || []).slice(0, 3)) {
+      if (to === me || (d.players || {})[to]) continue;
+      const link = await fsGet('links/' + (me < to ? me + '_' + to : to + '_' + me), tok);
+      const them = await fsGet('players/' + to, tok);
+      if (!((link && link.status === 'friends') || (them && them.open === true))) continue;
+      out.push({ uid: to, msg: { title: `${name} challenged you to Make 24`, body: `${race ? 'Live race' : 'Take turns'} · best of ${d.bestOf || d.n}. Tap to join.`, url, tag: 'invite-' + cid } });
+    }
+    return out;
+  }
   if (ev === 'start') return others.map(p => ({ uid: p.uid, msg: { title: 'The race is on!', body: `${d.hostName || name} started the live race. Jump in now.`, url, tag: 'start-' + cid } }));
   if (ev === 'done' || ev === 'end') {
     const o = await outcome(cid, d, tok);
@@ -178,9 +190,30 @@ export default {
       return json({ ok: true, sent, devices: subs.length });
     }
 
+    if (path === '/notify' && (body.ev === 'request' || body.ev === 'accepted')) {
+      const to = String(body.to || ''), ev = body.ev;
+      if (!/^[A-Za-z0-9]{6,64}$/.test(to) || to === who.uid) return json({ error: 'bad' }, 400);
+      const id = who.uid < to ? who.uid + '_' + to : to + '_' + who.uid;
+      const link = await fsGet('links/' + id, who.tok);
+      if (!link) return json({ error: 'no link' }, 403);
+      const ok = ev === 'request' ? (link.status === 'pending' && link.from === who.uid) : (link.status === 'friends' && link.from === to);
+      if (!ok) return json({ error: 'not allowed' }, 403);
+      const once = `f:${id}:${ev}`;
+      if (await env.SUBS.get(once)) return json({ ok: true, sent: 0, dup: true });
+      await env.SUBS.put(once, '1', { expirationTtl: 30 * 86400 });
+      const nm = ((link.names || {})[who.uid] || {}).name || 'A friend';
+      const msg = ev === 'request'
+        ? { title: `${nm} wants to be friends`, body: 'Open Make 24 to accept, then challenge each other.', url: APP, tag: 'friend-' + id }
+        : { title: `${nm} accepted your friend request`, body: 'You can challenge each other now.', url: APP, tag: 'friend-' + id };
+      let sent = 0; const subs = await subsOf(env, to), keep = [];
+      for (const s of subs) { try { const st = await sendPush(s, msg, env); if (st === 404 || st === 410) continue; if (st < 300) sent++ } catch (e) { } keep.push(s) }
+      if (keep.length !== subs.length) await env.SUBS.put('s:' + to, JSON.stringify(keep));
+      return json({ ok: true, sent });
+    }
+
     if (path === '/notify') {
       const cid = String(body.cid || ''), ev = String(body.ev || '');
-      if (!/^[A-Za-z0-9_-]{4,40}$/.test(cid) || !['join', 'start', 'done', 'end'].includes(ev)) return json({ error: 'bad' }, 400);
+      if (!/^[A-Za-z0-9_-]{4,40}$/.test(cid) || !['join', 'start', 'done', 'end', 'invite'].includes(ev)) return json({ error: 'bad' }, 400);
       const d = await fsGet('challenges/' + cid, who.tok);
       if (!d || !d.players || !d.players[who.uid]) return json({ error: 'not in it' }, 403);
       const once = `n:${cid}:${ev}:${who.uid}`;              // each phone triggers each event once per challenge

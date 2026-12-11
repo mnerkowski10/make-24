@@ -139,8 +139,10 @@ def test_daily_cannot_post_twice_or_fake_a_time(open_game):
 # ---------- challenges ----------
 
 def make_chal(pg, mode, hands=5, name="Mark"):
+    if not pg.is_hidden("#olo"):
+        pg.click("#olX [data-olclose]")
     pg.click("#chalBtn")
-    wait_panel(pg, "Live race")
+    wait_panel(pg, "Challenges")
     pg.click("#cNew")
     name_me(pg, "nc", name)
     pg.click(f'#ncMode button[data-m="{mode}"]')
