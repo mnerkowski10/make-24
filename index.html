@@ -1114,7 +1114,7 @@ $('#back').onclick=()=>showStep(Math.max(1,stepN-1));
 $('#steps').onclick=e=>{const b=e.target.closest('button');if(b)showStep(+b.dataset.step)};
 $('#lbBtn').onclick=()=>{renderBoard();$('#lbo').hidden=false;lbPaint()};$('#lbClose').onclick=()=>{$('#lbo').hidden=true};
 $('#ribbon').onclick=()=>$('#lbBtn').click();$('#syncAlert').onclick=()=>$('#lbBtn').click();
-$('#helpClose').onclick=()=>{$('#helpo').hidden=true};$('#hpTour').onclick=()=>{$('#helpo').hidden=true;startTour()};
+$('#helpClose').onclick=()=>{$('#helpo').hidden=true};$('#hpTour').onclick=()=>{$('#helpo').hidden=true;$('#helpo').classList.remove('ingame');startTour()};
 let players=[];
 function homeView(v){$('#menu').hidden=v!=='menu';$('#setupv').hidden=v==='menu';$('#home').classList.toggle('insetup',v!=='menu');if(v==='menu')renderOnline&&renderOnline()}
 $('#personBtn').onclick=()=>{if(setup.n<2)setup.n=2;saveSetup();renderSetup();$('#setupT').textContent='In person';homeView('setup');showStep(1)};
@@ -1126,8 +1126,8 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){if(sol
 /* ---------- solo ---------- */
 let soloState=null,clock=null;
 function startSolo(){show('solo');const p=players[0];$('#soloWho').style.setProperty('--c',p.color);$('#soloWho span').textContent=p.name+', make 24';soloDeal()}
-function soloDeal(){
-  const lv=pickLevel(),nums=deal(lv);
+function soloDeal(f){
+  const lv=f?f.lv:pickLevel(),nums=f?f.nums:deal(lv);
   soloState={nums,lv,start:Date.now(),helped:false};curLv=lv;
   $('#sLv').innerHTML=dotsHTML(lv).replace('cdots','ldots')+' '+LVNAME[lv];
   E.start(nums,{root:$('#solo'),cards:$('#sCards'),msg:$('#sMsg'),trail:null},soloWin);
@@ -1184,9 +1184,9 @@ const seatOf=i=>SEATS[players.length][i];
 let bannerT=null;
 function banner(t,sticky){clearTimeout(bannerT);const b=$('#fBanner');if(!t){b.hidden=true;return}b.querySelector('.up').textContent=t;b.querySelector('.dn').textContent=t;b.hidden=false;if(!sticky)bannerT=setTimeout(()=>{b.hidden=true},2800)}
 function clearFlip(){banner('');if(T){clearTimeout(T.timer);(T.cd||[]).forEach(clearTimeout)}$('#who').hidden=true}
-function tableDeal(){
-  clearFlip();const lv=pickLevel(),flip=setup.style==='flip'&&players.length>1;
-  curLv=lv;T={nums:deal(lv),lv,start:Date.now(),locked:new Set(),busy:false,revealed:false,ended:false,timer:null,flip,ready:!flip,cd:[]};
+function tableDeal(f){
+  clearFlip();const lv=f?f.lv:pickLevel(),flip=setup.style==='flip'&&players.length>1;
+  curLv=lv;T={nums:f?f.nums:deal(lv),lv,start:Date.now(),locked:new Set(),busy:false,revealed:false,ended:false,timer:null,flip,ready:!flip,cd:[]};
   $('#tLv').innerHTML=dotsHTML(lv).replace('cdots','ldots')+' '+LVNAME[lv]+' deal';
   $('#tCards').hidden=flip;$('#flipBox').hidden=!flip;$('#tLv').hidden=flip;$('#table').classList.toggle('flipmode',flip);$('#table').classList.toggle('many',flip&&players.length>2);
   if(!flip){tMsg('First to tap their corner solves it.');renderTable(true);return}
@@ -1546,7 +1546,8 @@ function renderChal(){
   $('#olX').innerHTML=btns+(canInvite?`<button class="btn" id="cInvite">Invite</button>`:'')+(canEnd?`<button class="btn" id="cEnd">${endLabel}</button>`:'')+(over||!inIt?`<button class="btn" id="cHide">Remove from my list</button>`:'');$('#olX').hidden=false;
   const on=(s,f)=>{const b=$(s);if(b)b.onclick=f};
   on('#cJoin',joinChal);on('#cInvite',shareChal);on('#cPlay',playTurns);on('#cStart',startRace);on('#cRace',enterRace);on('#cEnd',endChal);on('#cHide',()=>{forgetChal(CC.id);CC=null;chalList()});on('#cRe',rematch);
-  if(d.mode==='live'&&d.status==='live'&&inIt&&!LR)enterRace();
+  if(d.mode==='live'&&d.status==='live'&&inIt&&!LR&&CC.was==='lobby')enterRace();
+  CC.was=d.status;
   if(!$('#cres').hidden)$('#crRe').textContent=d.rematch?'Join the rematch':'Rematch';
   maybeResult();
 }
@@ -1940,8 +1941,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 
 
 /* ---------- How to play from inside a game: pause, then show the rules ---------- */
-document.addEventListener('click',e=>{if(!e.target.closest('[data-help]'))return;try{pauseGame()}catch(err){}$('#hpTour').hidden=true;$('#helpo').classList.add('ingame');$('#helpo').hidden=false});
-$('#helpClose').addEventListener('click',()=>{$('#hpTour').hidden=false;$('#helpo').classList.remove('ingame')});
+document.addEventListener('click',e=>{const h=e.target.closest('[data-help]');if(!h)return;
+  if(h.closest('#solo')){startTour();return}                        // the ? in a game plays the walkthrough
+  $('#helpo').classList.add('ingame');$('#helpo').hidden=false});      // Pause > How to play: rules, with "Show me how"
+$('#helpClose').addEventListener('click',()=>{$('#helpo').classList.remove('ingame')});
 
 /* ---------- leaderboard: today's Daily 24 (challenge people from it) or this phone's games ---------- */
 let LBT='daily';
@@ -2092,7 +2095,50 @@ function endTour(){TS=null;TOUR.forEach(s=>s.done=false);$('#tour').hidden=true;
 for(const k of Object.keys(D))if(D[k].done&&!D[k].sent)sendDaily(k).catch(()=>{});
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-window.__m24={socialRefresh,checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
+
+/* ---------- pick up where you left off: phones often close the app in the background ---------- */
+const RES_KEY='make24resume';
+function snapState(){
+  try{
+    const at=Date.now(),stop=PZ?PZ.at:at;let s={at,view:'home'};
+    if(!$('#solo').hidden&&!OL&&soloState&&!E.done&&!$('#solo').classList.contains('touring'))
+      s={at,view:'solo',nums:soloState.nums,lv:soloState.lv,el:stop-soloState.start,helped:!!soloState.helped,players:players.map(p=>({name:p.name,color:p.color,score:p.score||0}))};
+    else if(!$('#table').hidden&&T&&G&&!G.over)
+      s={at,view:'table',nums:T.nums,lv:T.lv,el:stop-T.start,G:{bestOf:G.bestOf,target:G.target,rounds:G.rounds||[]},players:players.map(p=>({name:p.name,color:p.color,score:p.score||0,won:p.won||0,lost:p.lost||0}))};
+    else if(LR)s={at,view:'chal',id:LR.id};
+    else if(OL&&/^Daily 24/.test(OL.title||''))s={at,view:'daily'};
+    else if(OL&&CC&&CC.id)s={at,view:'turns',id:CC.id};
+    else if(!$('#olo').hidden&&olView==='chal'&&CC&&CC.id)s={at,view:'chal',id:CC.id};
+    else if(!$('#olo').hidden&&(olView==='clist'||olView==='friends'))s={at,view:olView};
+    lsSet(RES_KEY,s);
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)snapState()});
+window.addEventListener('pagehide',snapState);
+function resumeState(){
+  const s=lsGet(RES_KEY,null);
+  if(!s||!me||s.view==='home'||Date.now()-s.at>45*60000)return false;
+  lsSet(RES_KEY,{at:0,view:'home'});
+  try{
+    if(s.view==='solo'){
+      players=s.players;show('solo');const p=players[0];$('#soloWho').style.setProperty('--c',p.color);$('#soloWho span').textContent=p.name+', make 24';
+      soloDeal({nums:s.nums,lv:s.lv});soloState.start=Date.now()-s.el;soloState.helped=s.helped;pauseGame();return true;
+    }
+    if(s.view==='table'){
+      players=s.players;G={...s.G,over:false};show('table');tableDeal({nums:s.nums,lv:s.lv});T.start=Date.now()-s.el;pauseGame();return true;
+    }
+    if(s.view==='daily'){const k=dayKey(),r=D[k]||{};if(r.start&&!r.done){startDaily(k);return true}return false}
+    if(s.view==='turns'){openChal(s.id).then(()=>{if(CC&&CC.id===s.id&&$('#cPlay'))playTurns()});return true}
+    if(s.view==='chal'){openChal(s.id);return true}
+    if(s.view==='clist'){chalList();return true}
+    if(s.view==='friends'){friendsOpen();return true}
+  }catch(e){}
+  return false;
+}
+// runs after everything above is set up; a resumed app skips the loading screen
+if(resumeState()){const b=$('#boot');if(b)b.remove()}
+
+window.__m24={snapState,socialRefresh,checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
 renderSetup();renderBoard();renderOnline();showStep(1);
 }
 </script>

@@ -721,14 +721,13 @@ def test_walkthrough_steps_through_a_real_hand(open_game):
     assert pg.evaluate("JSON.parse(localStorage.make24players || '{}')") == {} or True   # the tour doesn't count as a game
 
 
-def test_help_inside_a_game_pauses_and_shows_rules(open_game):
+def test_question_mark_in_a_game_plays_the_walkthrough(open_game):
     pg = open_game()
     setup_players(pg, ["Solo"])
     assert pg.query_selector("#helpBtn") is None                     # no ? on the home screen any more
     pg.click("#solo [data-help]")
-    assert pg.is_visible("#helpo") and pg.is_hidden("#hpTour") and pg.is_visible("#pauseo")
-    pg.click("#helpClose")
-    assert pg.is_hidden("#helpo") and pg.is_visible("#pauseo")       # still paused until you resume
+    pg.wait_for_selector("#tour", state="visible")
+    assert pg.inner_text("#tStep").lower() == "1 of 10"
 
 
 def test_how_to_play_from_the_pause_screen(open_game):
@@ -737,5 +736,39 @@ def test_how_to_play_from_the_pause_screen(open_game):
     start_flip(pg, ["Ann", "Ben"])
     pg.click("#tPause")
     pg.click("#pauseo [data-help]")
-    assert pg.is_visible("#helpo") and pg.is_visible("#pauseo")
-    pg.click("#helpClose"); assert pg.is_hidden("#helpo")
+    assert pg.is_visible("#helpo") and pg.is_visible("#pauseo") and pg.is_visible("#hpTour")
+    pg.click("#helpClose"); assert pg.is_hidden("#helpo") and pg.is_visible("#pauseo")
+
+
+def test_leaving_the_app_mid_game_comes_back_to_the_same_hand_paused(open_game):
+    pg = open_game()
+    setup_players(pg, ["Solo"])
+    nums = pg.evaluate("__m24.E.nums ? __m24.E.nums : null") or pg.evaluate("[...document.querySelectorAll('#sCards .card .n')].map(n => n.textContent)")
+    cards = pg.evaluate("[...document.querySelectorAll('#sCards .card .n')].map(n => n.textContent)")
+    pg.wait_for_timeout(1200)
+    pg.evaluate("__m24.snapState()")                                 # what happens when the phone hides the app
+    pg.reload(); pg.wait_for_function("window.__m24")
+    assert pg.is_visible("#solo") and pg.is_visible("#pauseo")      # same screen, paused
+    assert pg.evaluate("[...document.querySelectorAll('#sCards .card .n')].map(n => n.textContent)") == cards
+    pg.click("#paGo")
+    secs = pg.evaluate("document.querySelector('#sTime').textContent")
+    assert secs != "0:00"                                            # the clock carries on from where it was
+
+
+def test_leaving_an_in_person_game_keeps_scores(open_game):
+    pg = open_game(844, 390)
+    start_flip(pg, ["Ann", "Ben"])
+    pg.evaluate("__m24.snapState()")
+    snap = pg.evaluate("JSON.parse(localStorage.getItem('make24resume'))")
+    assert snap["view"] == "table" and [p["name"] for p in snap["players"]] == ["Ann", "Ben"]
+    pg.reload(); pg.wait_for_function("window.__m24")
+    assert pg.is_visible("#table") and pg.is_visible("#pauseo")
+
+
+def test_back_home_means_no_resume(open_game):
+    pg = open_game()
+    setup_players(pg, ["Solo"])
+    pg.click("#solo [data-home]")
+    pg.evaluate("__m24.snapState()")
+    pg.reload(); pg.wait_for_function("window.__m24")
+    assert pg.is_visible("#menu")

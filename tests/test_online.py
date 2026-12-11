@@ -437,3 +437,20 @@ def test_host_can_cancel_a_challenge_nobody_joined(open_game):
     assert fb.data(f"challenges/{cid}") is None
     assert a.query_selector(f'#chL [data-ch="{cid}"]') is None
     assert a.evaluate("cid => !JSON.parse(localStorage.getItem('make24chals')).some(c => c.id === cid)", cid)
+
+
+def test_old_live_race_opens_on_its_card_and_can_be_ended(open_game):
+    fb = FakeFB()
+    a = open_game(fb=fb)
+    cid = make_chal(a, "live", 3)
+    b = open_game(fb=fb, path=f"/index.html?c={cid}", me={"name": "Ben", "color": "#1c7ed6"})
+    join(b, "Ben"); wait_panel(b, "Ben")
+    d = fb.data(f"challenges/{cid}"); d["status"] = "live"; fb.put(f"challenges/{cid}", d)   # a race left running from yesterday
+    a.click("#olo [data-olclose]")
+    a.click("#chalBtn"); a.click(f'#chL [data-ch="{cid}"]')
+    a.wait_for_selector("#cRace")
+    a.wait_for_timeout(1500)
+    assert a.is_visible("#olo") and a.is_hidden("#solo")           # not dropped into the race
+    a.click("#cEnd"); a.click("#cYes")
+    wait_panel(a, "Challenge ended.")
+    assert fb.data(f"challenges/{cid}")["status"] == "done"
