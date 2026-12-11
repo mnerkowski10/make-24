@@ -112,6 +112,7 @@ def test_privacy_switches_and_code_on_profile(open_game):
     a = open_game(fb=fb)
     a.click("#meBtn")
     a.wait_for_function("() => /^[A-Z]{3,4}-[A-Z0-9]{3}$/.test(document.querySelector('#pfCodeV').textContent)", timeout=8000)
+    a.click('#pfTabs [data-t="set"]')
     assert a.is_visible("#pfLb") and a.is_visible("#pfOpen")
     assert a.get_attribute("#pfOpen", "aria-pressed") == "false" and a.get_attribute("#pfLb", "aria-pressed") == "true"
     a.click("#pfOpen")

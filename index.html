@@ -799,6 +799,20 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .olbk{position:absolute;top:-4px;left:-4px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;display:grid;place-items:center;cursor:pointer}
 .olbk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .olhd.hasbk{padding-left:44px}
+
+/* pause: Resume on its own row, the two others side by side, never wrapping */
+.pbox .obtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pbox .obtns .btn{white-space:nowrap;min-width:0;padding:0 10px}.pbox #paGo{grid-column:1/-1}
+.olbox .obtns .go{min-height:54px;font-size:17px}
+/* profile card: two tabs, nothing busy */
+.pftabs{display:none}.prof.modal .pftabs{display:grid;margin:2px 0 4px}
+.prof.modal[data-tab="me"] [data-pft="set"]{display:none!important}
+.prof.modal[data-tab="set"] .pft-me{display:none!important}
+.prof.modal .pfcode{display:none!important}
+.prof.modal .pfpush{min-height:60px}
+.prof.modal .pfpush b{font-size:15px;line-height:1.25}.prof.modal .pfpush small{font-size:12.5px;line-height:1.3}
+
+.prof:not(.modal) .pfmore{display:none}
+.pfmore{color:var(--mute);font-size:13px;text-align:center;margin:2px 0 0}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -838,19 +852,21 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
     <span class="pav" id="pfAv" aria-hidden="true">?</span>
     <h1 id="pfT">What should we call you?</h1>
     <p class="olp" id="pfS">Your name goes on the daily board and in challenges. You only do this once.</p>
-    <label class="mef" for="pfN">Your name</label>
-    <input class="mein" id="pfN" maxlength="24" autocomplete="nickname" placeholder="Your name">
-    <div class="mesw" id="pfC" role="group" aria-label="Your colour"></div>
-    <label class="mef" id="pfFontL">Card font</label>
-    <div class="pffont" id="pfFont" role="group" aria-labelledby="pfFontL"><button data-f="fraunces">Classic 24</button><button data-f="rubik">Rounded 24</button></div>
-    <button class="pfpush" id="pfPush" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">🔔</span><span><b>Challenge alerts</b><small id="pfPushS"></small></span><i class="tg" aria-hidden="true"></i></button>
-    <button class="btn" id="pfPushTest" hidden>Send me test alerts</button>
+    <div class="seg two pftabs" id="pfTabs" role="group" aria-label="Profile sections"><button data-t="me" aria-pressed="true">Profile</button><button data-t="set" aria-pressed="false">Settings</button></div>
+    <label class="mef pft-me" for="pfN">Your name</label>
+    <input class="mein pft-me" id="pfN" maxlength="24" autocomplete="nickname" placeholder="Your name">
+    <div class="mesw pft-me" id="pfC" role="group" aria-label="Your colour"></div>
+    <label class="mef pft-me" id="pfFontL">Card font</label>
+    <div class="pffont pft-me" id="pfFont" role="group" aria-labelledby="pfFontL"><button data-f="fraunces">Classic 24</button><button data-f="rubik">Rounded 24</button></div>
+    <button class="pfpush" id="pfPush" data-pft="set" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">🔔</span><span><b>Challenge alerts</b><small id="pfPushS"></small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="btn" id="pfPushTest" data-pft="set" hidden>Send me test alerts</button>
     <div class="pfcode" id="pfCode" hidden><span><small>Your friend code</small><b id="pfCodeV">…</b></span><button class="icb" id="pfCodeCopy" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button><button class="icb" id="pfCodeShare" aria-label="Share code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
-    <button class="pfpush pfsw" id="pfLb" aria-pressed="true" hidden><span class="pfpi" aria-hidden="true">🏆</span><span><b>Show me on leaderboards</b><small>Name and colour only</small></span><i class="tg" aria-hidden="true"></i></button>
-    <button class="pfpush pfsw" id="pfOpen" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">⚡</span><span><b>Anyone can challenge me</b><small id="pfOpenS">Off: only friends can</small></span><i class="tg" aria-hidden="true"></i></button>
-    <button class="btn" id="pfTour" hidden>Replay “How to play”</button>
+    <button class="pfpush pfsw" id="pfLb" data-pft="set" aria-pressed="true" hidden><span class="pfpi" aria-hidden="true">🏆</span><span><b>On leaderboards</b><small>Name and colour only</small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="pfpush pfsw" id="pfOpen" data-pft="set" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">⚡</span><span><b>Open to challenges</b><small id="pfOpenS">Off: only friends can</small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="btn" id="pfTour" data-pft="set" hidden>Replay “How to play”</button>
+    <p class="pfmore" data-pft="set">Your friend code is on the Friends screen.</p>
     <p class="olnote" id="pfNote" role="status"></p>
-    <button class="go" id="pfGo">LET’S PLAY</button>
+    <button class="go pft-me" id="pfGo">LET’S PLAY</button>
     
   </div>
 </div>
@@ -1472,7 +1488,7 @@ const MODE={live:'Live race',turns:'Take turns'};
 const handOf=(d,i)=>String(d.hands[i]).split(',').map(Number);
 $('#chalBtn').onclick=()=>chalList();
 function chalList(){
-  olOpen('clist','Challenges','Play the same hands as your friends',`<div id="chL"></div>`,`<button class="btn red" id="cNew">New challenge</button>`);
+  olOpen('clist','Challenges','Play the same hands as your friends',`<div id="chL"></div>`,`<button class="go" id="cNew">NEW CHALLENGE</button>`);
   $('#cNew').onclick=()=>{CH_TO=null;newChal()};paintChalList();loadChals();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b)openChal(b.dataset.ch)});
@@ -1704,7 +1720,7 @@ function openProfile(first){
   pfColor=me?me.color:COLORS[4];$('#pfN').value=me?me.name:'';
   $('#pfT').textContent=first?'What should we call you?':'Your profile';
   $('#pfS').textContent=first?'Your name goes on the daily board and in challenges. You only do this once.':'This is the name your friends see.';
-  $('#pfGo').textContent=first?'LET’S PLAY':'SAVE';$('#pfX').hidden=first;$('#profo').classList.toggle('modal',!first);$('#pfNote').textContent='';
+  $('#pfGo').textContent=first?'LET’S PLAY':'SAVE';$('#pfX').hidden=first;$('#profo').classList.toggle('modal',!first);pfTab('me');$('#pfNote').textContent='';
   pfPaint();pfFontPaint();$('#pfPush').hidden=true;$('#pfPushTest').hidden=true;if(!first)try{pfPushPaint()}catch(e){}
   $('#pfTour').hidden=!!first;
   if(!first)try{pfPrivPaint();if(me&&!me.code)ensureProfile(true).then(pfPrivPaint).catch(()=>{})}catch(e){}else{['#pfCode','#pfLb','#pfOpen'].forEach(s=>$(s).hidden=true)}
@@ -1722,7 +1738,9 @@ $('#pfGo').onclick=()=>{
   $$('.asme b').forEach(b=>b.textContent=n);$$('.asme i').forEach(i=>i.style.setProperty('--c',pfColor));
   if(olView==='chal'&&CC&&CC.d)renderChal();else if(olView==='dintro'&&$('#dmN')){const k=dayKey();dailyIntro(k)}
 };
-$('#pfX').onclick=()=>{$('#profo').hidden=true};$('#profo').addEventListener('click',e=>{if(e.target.id==='profo'&&!$('#pfX').hidden)$('#profo').hidden=true});
+$('#pfX').onclick=()=>{$('#profo').hidden=true};
+function pfTab(t){$('#profo').dataset.tab=t;$$('#pfTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('#profo .pin').scrollTop=0}
+$('#pfTabs').onclick=e=>{const b=e.target.closest('button');if(b)pfTab(b.dataset.t)};$('#profo').addEventListener('click',e=>{if(e.target.id==='profo'&&!$('#pfX').hidden)$('#profo').hidden=true});
 $('#meBtn').onclick=()=>openProfile(!me);
 document.addEventListener('click',e=>{if(e.target.closest('[data-prof]'))openProfile(false)});
 renderMe();

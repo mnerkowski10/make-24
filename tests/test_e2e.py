@@ -545,7 +545,7 @@ def test_leaderboard_and_help_panels(open_game):
     pg.click('#lbTabs [data-t="local"]'); assert "Ava" in pg.inner_text("#lb") and "In a row" in pg.inner_text("#lb")
     assert "Google" not in pg.inner_text("#lbo")
     pg.click("#lbClose"); assert pg.is_hidden("#lbo")
-    pg.click("#meBtn"); pg.click("#pfTour"); pg.wait_for_selector("#tour", state="visible")
+    pg.click("#meBtn"); pg.click('#pfTabs [data-t="set"]'); pg.click("#pfTour"); pg.wait_for_selector("#tour", state="visible")
     pg.click("#tSkip"); assert pg.is_visible("#menu")
 
 
@@ -694,7 +694,7 @@ def test_left_over_card_is_centred(open_game):
 
 def test_walkthrough_steps_through_a_real_hand(open_game):
     pg = open_game()
-    pg.click("#meBtn"); pg.click("#pfTour")
+    pg.click("#meBtn"); pg.click('#pfTabs [data-t="set"]'); pg.click("#pfTour")
     pg.wait_for_selector("#tour", state="visible")
     assert pg.is_visible("#solo") and pg.inner_text("#soloWho").endswith("How to play")
     assert pg.is_hidden("#tBack") and pg.inner_text("#tStep").lower() == "1 of 10"
