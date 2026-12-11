@@ -132,8 +132,12 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
   <button class="ribbon" id="ribbon" hidden data-off><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg><span></span></button>
   <section class="menu" id="menu" aria-label="Ways to play">
     <div class="daily" id="dailyCard">
-      <div class="dtop"><div><p class="dkick" id="dailyNo">DAILY 24 · #1</p><h1>Today’s hand</h1><p class="dsub" id="dailySub">Same four cards for everyone</p></div><span class="dstreak" id="dailyStreakBox" hidden><b id="dailyStreak">0</b><small>DAY STREAK</small></span></div>
+      <div class="dtop"><div><p class="dkick" id="dailyNo">DAILY 24 · #1</p><h1 id="dailyT">Today’s hand</h1><p class="dsub" id="dailySub">Same four cards for everyone</p></div><span class="dstreak" id="dailyStreakBox" hidden><b id="dailyStreak">0</b><small>DAY STREAK</small></span></div>
       <div class="dbacks" aria-hidden="true"><i><svg class="bseal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#10264f" stroke="#e9c46a" stroke-width="3.5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#e9c46a" stroke-width="1"/><circle cx="50" cy="50" r="27" fill="#e0313f"/><circle cx="50" cy="50" r="27" fill="none" stroke="#10264f" stroke-width="1.5"/><text class="bst"><textPath href="#sealTop" startOffset="50%">MAKE TWENTY-FOUR</textPath></text><text class="bsb"><textPath href="#sealBot" startOffset="50%">FOUR CARDS · ONE ANSWER</textPath></text><text x="50" y="35" class="bso">+ − × ÷</text><text x="50" y="59.5" class="bsn">24</text><text x="14" y="53" class="bss">★</text><text x="86" y="53" class="bss">★</text></svg></i><i><svg class="bseal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#10264f" stroke="#e9c46a" stroke-width="3.5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#e9c46a" stroke-width="1"/><circle cx="50" cy="50" r="27" fill="#e0313f"/><circle cx="50" cy="50" r="27" fill="none" stroke="#10264f" stroke-width="1.5"/><text class="bst"><textPath href="#sealTop" startOffset="50%">MAKE TWENTY-FOUR</textPath></text><text class="bsb"><textPath href="#sealBot" startOffset="50%">FOUR CARDS · ONE ANSWER</textPath></text><text x="50" y="35" class="bso">+ − × ÷</text><text x="50" y="59.5" class="bsn">24</text><text x="14" y="53" class="bss">★</text><text x="86" y="53" class="bss">★</text></svg></i><i><svg class="bseal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#10264f" stroke="#e9c46a" stroke-width="3.5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#e9c46a" stroke-width="1"/><circle cx="50" cy="50" r="27" fill="#e0313f"/><circle cx="50" cy="50" r="27" fill="none" stroke="#10264f" stroke-width="1.5"/><text class="bst"><textPath href="#sealTop" startOffset="50%">MAKE TWENTY-FOUR</textPath></text><text class="bsb"><textPath href="#sealBot" startOffset="50%">FOUR CARDS · ONE ANSWER</textPath></text><text x="50" y="35" class="bso">+ − × ÷</text><text x="50" y="59.5" class="bsn">24</text><text x="14" y="53" class="bss">★</text><text x="86" y="53" class="bss">★</text></svg></i><i><svg class="bseal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#10264f" stroke="#e9c46a" stroke-width="3.5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#e9c46a" stroke-width="1"/><circle cx="50" cy="50" r="27" fill="#e0313f"/><circle cx="50" cy="50" r="27" fill="none" stroke="#10264f" stroke-width="1.5"/><text class="bst"><textPath href="#sealTop" startOffset="50%">MAKE TWENTY-FOUR</textPath></text><text class="bsb"><textPath href="#sealBot" startOffset="50%">FOUR CARDS · ONE ANSWER</textPath></text><text x="50" y="35" class="bso">+ − × ÷</text><text x="50" y="59.5" class="bsn">24</text><text x="14" y="53" class="bss">★</text><text x="86" y="53" class="bss">★</text></svg></i></div>
+      <div class="dres" id="dailyRes" hidden>
+        <div class="drtiles"><span><b id="drTime">0:00.0</b><small id="drTimeL">YOUR TIME</small></span><span><b id="drRank">–</b><small id="drRankL">TODAY</small></span></div>
+        <ol class="drtop" id="drTop"></ol>
+      </div>
       <button class="go" id="dailyBtn">Flip the cards</button>
     </div>
     <button class="mrow" id="chalBtn"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z"/></svg></span><span class="mtx"><b>Challenge</b><small id="chalSub">Race friends by link</small></span><em class="mbadge" id="chalBadge" hidden></em><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -349,6 +353,19 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .dbacks{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center}
 .dbacks i{height:min(15vh,104px);aspect-ratio:5/7;border-radius:9px;display:grid;place-items:center;container-type:inline-size;background:var(--red) url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2714%27%20height%3D%2714%27%3E%3Cpath%20d%3D%27M7%200L14%207L7%2014L0%207Z%27%20fill%3D%27none%27%20stroke%3D%27%23fbf7ee%27%20stroke-opacity%3D%27.28%27%20stroke-width%3D%271%27%2F%3E%3C%2Fsvg%3E") center/14px 14px;box-shadow:inset 0 0 0 4px var(--red),inset 0 0 0 5.5px rgba(251,247,238,.75),0 3px 0 #9b1c28}
 .daily .go{position:relative;min-height:52px}
+.daily h1 b{font:inherit}
+.dsub b{color:var(--cink);font-variant-numeric:tabular-nums}
+.dres{position:relative;display:grid;gap:10px}.dres[hidden],.dbacks[hidden]{display:none}
+.drtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drtiles span{border-radius:14px;background:#f2ebd9;padding:10px 8px;display:grid;justify-items:center;gap:4px}
+.drtiles b{font:700 30px/1 var(--disp);color:var(--cink);font-variant-numeric:tabular-nums}.drtiles sup{font-size:.5em}
+.drtiles small{font:800 11px Manrope,sans-serif;letter-spacing:.06em;color:#566381;text-align:center}
+.drtop{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.drtop li{display:grid;grid-template-columns:20px 10px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 10px;border-radius:10px;font:600 14px Manrope,sans-serif;color:var(--cink)}
+.drtop li.me{background:#fff1c2}.drtop li>b:first-child{color:#566381}.drtop li i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.drtop li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.drtop li>b:last-child{font-variant-numeric:tabular-nums}
+.drtop:empty{display:none}
+@media (orientation:portrait) and (max-height:740px){.drtop{display:none}}
 .mrow{position:relative;display:flex;align-items:center;gap:14px;flex:1 1 0;min-height:64px;max-height:96px;padding:10px 18px 10px 14px;border:0;border-radius:18px;background:var(--card);color:var(--cink);text-align:left;box-shadow:0 4px 0 #cfc3a6,0 16px 22px -14px rgba(0,0,0,.7)}
 .mrow::before{border-radius:12px;inset:7px}
 .mic{position:relative;width:50px;height:50px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 5px var(--red)}
@@ -1216,12 +1233,37 @@ function dailyStreak(){let n=0;const d=new Date();if(!(D[dayKey(d)]||{}).solved)
 function renderOnline(){
   const k=dayKey(),r=D[k],s=dailyStreak();
   $('#dailyNo').textContent='DAILY 24 · #'+dayNum(k);
-  $('#dailySub').textContent=r&&r.done?(r.solved?'You solved it in '+fmtT(r.ms):'You gave up today'):r&&r.start?'Your clock is running':'Same four cards for everyone';
-  $('#dailyBtn').textContent=r&&r.done?'See today’s board':r&&r.start?'Keep going':'Flip the cards';
+  const done=!!(r&&r.done);
+  $('#dailyT').textContent=done?(r.solved?'You solved it!':'Nice try!'):'Today’s hand';
+  $('#dailySub').innerHTML=done?'Next hand in <b id="dNext">'+untilTomorrow()+'</b>':r&&r.start?'Your clock is running':'Same four cards for everyone';
+  $('#dailyBtn').textContent=done?'See the full board':r&&r.start?'Keep going':'Flip the cards';
+  $('.dbacks').hidden=done;$('#dailyRes').hidden=!done;$('#dailyCard').classList.toggle('isdone',done);
+  if(done){$('#drTime').textContent=r.solved?fmtT(r.ms):'—';$('#drTimeL').textContent=r.solved?'YOUR TIME':'GAVE UP';dailyRes(k)}
   $('#dailyStreakBox').hidden=!s;$('#dailyStreak').textContent=s;
   const live=CHS.length;$('#chalSub').textContent=live?live+' challenge'+(live>1?'s':'')+' on the go':'Race friends by link';
 }
 $('#dailyBtn').onclick=()=>{const k=dayKey(),r=D[k];if(r&&r.done)dailyBoard(k);else dailyIntro(k)};
+/* once you've played: your time, your place and the top 3, plus a countdown to tomorrow */
+const untilTomorrow=()=>{const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,Math.floor((t-n)/1000)),p=x=>String(x).padStart(2,'0');return Math.floor(s/3600)+':'+p(Math.floor(s%3600/60))+':'+p(s%60)};
+setInterval(()=>{const e=$('#dNext');if(e&&!$('#menu').hidden){e.textContent=untilTomorrow();if(e.textContent==='0:00:00')setTimeout(renderOnline,1500)}},1000);
+let DRES={};
+async function dailyRes(k){
+  const c=DRES[k];if(c)drPaint(c);
+  if(c&&Date.now()-c.at<60000)return;
+  try{await sendDaily(k)}catch(e){}
+  try{const rows=(await FB.list(`/daily/${k}/times`)).map(x=>Object.assign({id:x.id},x.data));
+    rows.sort((a,b)=>(b.solved-a.solved)||(a.solved?a.ms-b.ms:0)||a.at-b.at);DRES[k]={rows,at:Date.now(),me:FB.uid()};drPaint(DRES[k])}
+  catch(e){if(!c)drPaint(null)}
+}
+function drPaint(c){
+  const r=D[dayKey()]||{};
+  if(!c||!c.rows.length){$('#drRank').textContent='–';$('#drRankL').textContent=r.sent?'TODAY':'NOT POSTED YET';$('#drTop').innerHTML='';return}
+  const i=c.rows.findIndex(x=>x.id===c.me),n=c.rows.length;
+  if(i>=0&&c.rows[i].solved){$('#drRank').innerHTML=(i+1)+'<sup>'+ord(i+1).replace(/^\d+/,'')+'</sup>';$('#drRankL').textContent='OF '+n+' TODAY'}
+  else{$('#drRank').textContent=n;$('#drRankL').textContent=n===1?'PLAYER TODAY':'PLAYERS TODAY'}
+  const show=i>2?[0,1,i]:[0,1,2].filter(k=>k<n);
+  $('#drTop').innerHTML=show.map(k=>{const x=c.rows[k],mine=k===i;return`<li class="${mine?'me':''}"><b>${x.solved?k+1:'–'}</b><i style="--c:${COLORS.includes(x.color)?x.color:'#9aa6c2'}"></i><span>${esc(x.name)}${mine?' (you)':''}</span><b>${x.solved?fmtT(x.ms):'gave up'}</b></li>`}).join('');
+}
 function dailyIntro(k){
   const r=D[k]||{};
   olOpen('dintro','Daily 24 #'+dayNum(k),dayLabel(k),

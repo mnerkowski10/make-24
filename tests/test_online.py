@@ -1,4 +1,6 @@
 """Online play against a fake Firebase: the daily puzzle and challenges (take turns, live race)."""
+import re
+
 import pytest
 
 from conftest import solve_hand, shot
@@ -68,7 +70,14 @@ def test_daily_play_posts_time_and_ranks_everyone(open_game):
     doc = fb.data(f"daily/{k}/times/{uid}")
     assert doc["name"] == "Mark" and doc["solved"] is True and doc["ms"] >= 2000 and doc["color"] == "#7048e8"
     pg.click("[data-olclose]")
-    assert "solved it in" in pg.inner_text("#dailySub") and pg.inner_text("#dailyBtn") == "See today’s board"
+    # the Daily card now shows your result (option B)
+    assert pg.inner_text("#dailyT") == "You solved it!" and pg.inner_text("#dailyBtn") == "See the full board"
+    assert pg.is_hidden(".dbacks") and pg.is_visible("#dailyRes")
+    assert re.match(r"Next hand in \d+:\d\d:\d\d", pg.inner_text("#dailySub"))
+    pg.wait_for_function("document.querySelector('#drRankL').innerText === 'OF 3 TODAY'")
+    assert pg.inner_text("#drRank").replace("\n", "") == "1st" and pg.inner_text("#drTime") == pg.inner_text("#dailyRes .drtiles b")
+    top = pg.eval_on_selector_all("#drTop li", "ls => ls.map(l => [l.className, l.innerText.replace(/\\s+/g, ' ')])")
+    assert len(top) == 3 and top[0][0] == "me" and "Mark (you)" in top[0][1] and "Ann" in top[1][1] and "gave up" in top[2][1]
     assert pg.inner_text("#dailyStreak") == "1"
     pg.click("#dailyBtn")                     # one try: second tap shows the board, not the cards
     wait_panel(pg, "Daily 24")
@@ -362,3 +371,22 @@ def test_end_challenge_then_rematch(open_game):
     wait_panel(b, "invited you")
     b.click("#cJoin")
     b.wait_for_function("n => __m24.chal().id === n && Object.keys(__m24.chal().d.players).length === 2", arg=new, timeout=6000)
+
+
+@pytest.mark.parametrize("w,h", [(360, 640), (375, 667), (360, 780), (390, 844), (430, 932)])
+def test_daily_result_card_fits_and_shows_you_when_not_top3(open_game, w, h):
+    from test_layout import FIT_JS
+    fb = FakeFB()
+    pg = open_game(w, h, fb=fb)
+    k, uid = today(pg), None
+    for i, n in enumerate(["Ava", "Ben", "Cat", "Dee"]):
+        fb.put(f"daily/{k}/times/z{i}", {"name": n, "color": "#2f9e44", "ms": 1000 + i * 100, "solved": True, "at": i})   # all faster than you
+    pg.click("#dailyBtn"); pg.click("#dGo"); solve_hand(pg, "#solo")
+    wait_panel(pg, "Ava"); pg.click("[data-olclose]")
+    pg.evaluate("() => { const D = JSON.parse(localStorage.make24daily); }")
+    pg.wait_for_function("document.querySelector('#drRankL').innerText.startsWith('OF 5')")
+    assert pg.inner_text("#drRank").replace("\n", "") == "5th"
+    top = pg.eval_on_selector_all("#drTop li", "ls => ls.map(l => l.className)")
+    assert top == ["", "", "me"]                          # top 2, then you (hidden on short phones)
+    shot(pg, f"daily-done-{_tag(w, h)}")
+    assert pg.evaluate(FIT_JS) == []
