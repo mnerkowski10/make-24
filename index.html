@@ -438,11 +438,12 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 /* cards: plain cream with a thin red frame and one corner number */
 /* classic playing card: double frame, a number in two corners with the difficulty dots under it */
 .card::before,.card::after{content:"";position:absolute;pointer-events:none;border-radius:clamp(5px,4.5cqw,11px)}
-.card::before{inset:4.5cqw;border:1.5px solid #ddcfae}
-.card::after{inset:7.5cqw;border:1px solid #e6dbc1;border-radius:clamp(4px,3cqw,8px)}
+.card::before{inset:4.5cqw;border:1.5px solid #e0313f}
+.card::after{inset:7.5cqw;border:1px solid rgba(224,49,63,.45);border-radius:clamp(4px,3cqw,8px)}
 .card .c{display:grid;justify-items:center;gap:2cqw;color:var(--cink);z-index:1}
 .card .c b{font:inherit}
-.card .c .cdots{position:static;display:flex;gap:1.6cqw}.card .c .cdots i{width:4.6cqw;height:4.6cqw;min-width:3px;min-height:3px}
+.card .ck{position:absolute;z-index:1;line-height:0}.card .ck.t{top:12cqw;right:11.5cqw}.card .ck.b{bottom:12cqw;left:11.5cqw;transform:rotate(180deg)}
+.card .ck .cdots{position:static;display:flex;gap:1.6cqw}.card .ck .cdots i{width:4.6cqw;height:4.6cqw;min-width:3px;min-height:3px}
 .card .c.t{top:10cqw;left:10.5cqw}.card .c.b{bottom:10cqw;right:10.5cqw}
 .card.win::before,.card.win::after{border-color:rgba(20,33,61,.18)}
 .tbl{background:transparent!important}
@@ -701,7 +702,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .nfront{transform:rotateY(180deg);background:var(--card);color:var(--cink)}
 .nbig{position:absolute;inset:0;display:grid;place-items:center;font:700 46cqw/1 var(--disp);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .np{position:absolute;font:700 14cqw/1 var(--disp);color:var(--red)}.np.t{top:8cqw;left:9cqw}.np.b{bottom:8cqw;right:9cqw;transform:rotate(180deg)}
-.nd{position:absolute;top:9cqw;right:9cqw;display:flex;gap:3cqw}.nd i{width:6.5cqw;height:6.5cqw;border-radius:50%;background:var(--d)}
+.nd{position:absolute;top:9cqw;right:9cqw;display:flex;gap:3cqw}.nd.b{top:auto;right:auto;bottom:9cqw;left:9cqw;transform:rotate(180deg)}.nd i{width:6.5cqw;height:6.5cqw;border-radius:50%;background:var(--d)}
 .nbig.u,.np.u{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.1em;text-decoration-skip-ink:none}
 .ftap{position:absolute;left:50%;top:50%;z-index:2;width:var(--d);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:#fff;color:var(--red);font:700 calc(var(--d) * .2) var(--disp);letter-spacing:.06em;box-shadow:0 0 0 5px var(--red),0 10px 22px -8px rgba(0,0,0,.6);transition:transform .1s}
 .ftap:active{transform:translate(-50%,-50%) scale(.94)}
@@ -864,7 +865,7 @@ const confusable=t=>{if(![...t].every(c=>c in FLIP))return false;const r=[...t].
 const DOTS={easy:['#2f9e44',1],medium:['#e8930c',2],hard:['#e0313f',3]};
 let curLv='medium';
 const dotsHTML=lv=>{const [c,k]=DOTS[lv]||DOTS.medium;return`<span class="cdots" style="--d:${c}" aria-hidden="true">${'<i></i>'.repeat(k)}</span>`};
-const cardHTML=(f,i,pressed,cls,tag,anim=true)=>{const t=fs(f),u=confusable(t)?' u':'';return`<${tag} class="card${cls||''}" ${tag==='button'?`data-i="${i}" aria-pressed="${!!pressed}" aria-label="Card ${t}"`:`role="img" aria-label="${t}"`} style="${anim?`animation-delay:${i*60}ms`:'animation:none'}"><span class="c t"><b class="${u}">${t}</b>${dotsHTML(curLv)}</span><span class="n${u}${t.length>3?' n4':''}">${t}</span><span class="c b"><b class="${u}">${t}</b>${dotsHTML(curLv)}</span></${tag}>`};
+const cardHTML=(f,i,pressed,cls,tag,anim=true)=>{const t=fs(f),u=confusable(t)?' u':'';return`<${tag} class="card${cls||''}" ${tag==='button'?`data-i="${i}" aria-pressed="${!!pressed}" aria-label="Card ${t}"`:`role="img" aria-label="${t}"`} style="${anim?`animation-delay:${i*60}ms`:'animation:none'}"><span class="c t"><b class="${u}">${t}</b></span><span class="ck t">${dotsHTML(curLv)}</span><span class="n${u}${t.length>3?' n4':''}">${t}</span><span class="c b"><b class="${u}">${t}</b></span><span class="ck b">${dotsHTML(curLv)}</span></${tag}>`};
 const E={cards:[],hist:[],sel:null,op:null,steps:[],els:null,done:false,onEnd:null,
   start(nums,els,onEnd){this.cards=nums.map(n=>F(n));this.hist=[];this.sel=null;this.op=null;this.steps=[];this.els=els;this.done=false;this.onEnd=onEnd;this.fresh=true;this.say('Tap a card, an operator, then another card.');this.render()},
   say(t,c=''){if(!this.els)return;this.els.msg.textContent=t;this.els.msg.className='msg '+c},
@@ -1121,7 +1122,7 @@ function tableDeal(){
   $('#tCards').hidden=flip;$('#flipBox').hidden=!flip;$('#tLv').hidden=flip;$('#table').classList.toggle('flipmode',flip);$('#table').classList.toggle('many',flip&&players.length>2);
   if(!flip){tMsg('First to tap their corner solves it.');renderTable(true);return}
   renderTable(true);tMsg('Get ready…',{quiet:true});
-  $('#fStrips').innerHTML=players.map((p,i)=>`<div class="strip seat-${seatOf(i)}" data-pi="${i}" style="--c:${p.color}"><div class="slab"><i></i><span></span><small></small></div><div class="scards">`+'<div class="scard"><div class="nin"><div class="nback" aria-hidden="true"><svg class="bseal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#10264f" stroke="#e9c46a" stroke-width="3.5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#e9c46a" stroke-width="1"/><circle cx="50" cy="50" r="27" fill="#e0313f"/><circle cx="50" cy="50" r="24.5" fill="none" stroke="#fbf7ee" stroke-opacity=".5" stroke-width=".7"/><text class="bst"><textPath href="#sealTop" startOffset="50%">MAKE TWENTY-FOUR</textPath></text><text class="bsb"><textPath href="#sealBot" startOffset="50%">FOUR CARDS · ONE ANSWER</textPath></text><text x="50" y="36" class="bso">+ − × ÷</text><text x="50" y="59.5" class="bsn">24</text><text x="14" y="53" class="bss">★</text><text x="86" y="53" class="bss">★</text></svg></div><div class="nfront"><span class="np t"></span><span class="nbig"></span><span class="np b"></span><span class="nd" aria-hidden="true"></span></div></div></div>'.repeat(4)+'</div></div>').join('');renderFlip();renderLabels();
+  $('#fStrips').innerHTML=players.map((p,i)=>`<div class="strip seat-${seatOf(i)}" data-pi="${i}" style="--c:${p.color}"><div class="slab"><i></i><span></span><small></small></div><div class="scards">`+'<div class="scard"><div class="nin"><div class="nback" aria-hidden="true"><svg class="bseal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#10264f" stroke="#e9c46a" stroke-width="3.5"/><circle cx="50" cy="50" r="41.5" fill="none" stroke="#e9c46a" stroke-width="1"/><circle cx="50" cy="50" r="27" fill="#e0313f"/><circle cx="50" cy="50" r="24.5" fill="none" stroke="#fbf7ee" stroke-opacity=".5" stroke-width=".7"/><text class="bst"><textPath href="#sealTop" startOffset="50%">MAKE TWENTY-FOUR</textPath></text><text class="bsb"><textPath href="#sealBot" startOffset="50%">FOUR CARDS · ONE ANSWER</textPath></text><text x="50" y="36" class="bso">+ − × ÷</text><text x="50" y="59.5" class="bsn">24</text><text x="14" y="53" class="bss">★</text><text x="86" y="53" class="bss">★</text></svg></div><div class="nfront"><span class="np t"></span><span class="nbig"></span><span class="np b"></span><span class="nd" aria-hidden="true"></span><span class="nd b" aria-hidden="true"></span></div></div></div>'.repeat(4)+'</div></div>').join('');renderFlip();renderLabels();
   $('#flipBox').classList.remove('up');const tap=$('#fTap');tap.disabled=true;tap.classList.add('count');
   const cnt=n=>{tap.innerHTML=`<span>${n}</span>`};
   [3,2,1].forEach((n,k)=>T.cd.push(setTimeout(()=>cnt(n),k*1000)));
@@ -1132,7 +1133,7 @@ function renderFlip(){
   const [c,k]=DOTS[T.lv];
   $$('#fStrips .strip').forEach(st=>st.querySelectorAll('.scard').forEach((cd,i)=>{const t=String(T.nums[i]);
     cd.querySelectorAll('.nbig,.np').forEach(el=>{el.textContent=t;el.classList.toggle('u',confusable(t))});
-    const d=cd.querySelector('.nd');d.style.setProperty('--d',c);d.innerHTML='<i></i>'.repeat(k)}));
+    cd.querySelectorAll('.nd').forEach(d=>{d.style.setProperty('--d',c);d.innerHTML='<i></i>'.repeat(k)})}));
   $('#fTap').setAttribute('aria-label','Tap to solve. Cards: '+T.nums.join(', '));
 }
 $('#fTap').onclick=()=>{

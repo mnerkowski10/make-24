@@ -499,8 +499,10 @@ def test_flip_solve_screen_fills_the_phone_for_top_players(open_game):
 def test_difficulty_dots_on_cards(open_game, level, dots):
     pg = open_game()
     setup_players(pg, ["Dot"], level=level)
-    counts = pg.eval_on_selector_all("#sCards .card", "cs => cs.map(c => [...c.querySelectorAll('.c')].map(k => k.querySelectorAll('.cdots i').length))")
-    assert counts == [[dots, dots]] * 4                       # under the number in both corners
+    counts = pg.eval_on_selector_all("#sCards .card", "cs => cs.map(c => [...c.querySelectorAll('.ck')].map(k => k.querySelectorAll('.cdots i').length))")
+    assert counts == [[dots, dots]] * 4                       # opposite the numbers: top right and bottom left
+    box = pg.eval_on_selector("#sCards .card", "c => { const r = c.getBoundingClientRect(), t = c.querySelector('.ck.t').getBoundingClientRect(), b = c.querySelector('.ck.b').getBoundingClientRect(); return [t.left > r.left + r.width / 2, t.top < r.top + r.height / 3, b.right < r.left + r.width / 2, b.bottom > r.bottom - r.height / 3] }")
+    assert box == [True, True, True, True]
     assert pg.locator("#sLv .ldots i").count() == dots
 
 
