@@ -183,7 +183,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="sealSym" viewBox="0 0 512 512"><circle cx="256.0" cy="267.8" r="236" fill="#000" opacity=".35"/><circle cx="256.0" cy="256.0" r="236" fill="#10234d" stroke="#e9c46a" stroke-width="11.8"/><circle cx="256.0" cy="256.0" r="212.4" fill="none" stroke="#e9c46a" stroke-width="2.8"/><circle cx="459.0" cy="256.0" r="3.1" fill="#e9c46a"/><circle cx="457.8" cy="277.2" r="3.1" fill="#e9c46a"/><circle cx="454.5" cy="298.2" r="3.1" fill="#e9c46a"/><circle cx="449.0" cy="318.7" r="3.1" fill="#e9c46a"/><circle cx="63.0" cy="318.7" r="3.1" fill="#e9c46a"/><circle cx="57.5" cy="298.2" r="3.1" fill="#e9c46a"/><circle cx="54.2" cy="277.2" r="3.1" fill="#e9c46a"/><circle cx="53.0" cy="256.0" r="3.1" fill="#e9c46a"/><circle cx="54.2" cy="234.8" r="3.1" fill="#e9c46a"/><circle cx="57.5" cy="213.8" r="3.1" fill="#e9c46a"/><circle cx="63.0" cy="193.3" r="3.1" fill="#e9c46a"/><circle cx="449.0" cy="193.3" r="3.1" fill="#e9c46a"/><circle cx="454.5" cy="213.8" r="3.1" fill="#e9c46a"/><circle cx="457.8" cy="234.8" r="3.1" fill="#e9c46a"/><path id="sealT" d="M 93.16000000000003,256.0 a 162.83999999999997,162.83999999999997 0 1,1 325.67999999999995,0 a 162.83999999999997,162.83999999999997 0 1,1 -325.67999999999995,0" fill="none"/><text font-family="Fraunces,serif" font-weight="700" font-size="27.848" letter-spacing="4.72" fill="#fbf4e4" text-anchor="middle"><textPath href="#sealT" startOffset="25%">MAKE TWENTY-FOUR</textPath></text><path id="sealB" d="M 76.63999999999999,256.0 a 179.36,179.36 0 1,0 358.72,0 a 179.36,179.36 0 1,0 -358.72,0" fill="none"/><text font-family="Fraunces,serif" font-weight="600" font-size="16.991999999999997" letter-spacing="4.72" fill="#e9c46a" text-anchor="middle"><textPath href="#sealB" startOffset="25%">FOUR CARDS · ONE ANSWER</textPath></text><text x="69.6" y="264.3" text-anchor="middle" font-size="24" fill="#e9c46a">★</text><text x="442.4" y="264.3" text-anchor="middle" font-size="24" fill="#e9c46a">★</text><circle cx="256.0" cy="256.0" r="129.8" fill="#e0313f"/><circle cx="256.0" cy="256.0" r="118.1" fill="none" stroke="#fbf4e4" stroke-opacity=".55" stroke-width="2.8"/><text x="256.0" y="302.7" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="123" letter-spacing="-3" fill="#fbf4e4">24</text></symbol></defs></svg>
 <div id="boot" class="boot" aria-hidden="true">
   <div class="bfan"><span class="bc"><i>3</i><b>3</b></span><span class="bc"><i>8</i><b>8</b></span><span class="bc back"><svg class="bseal" viewBox="0 0 512 512" aria-hidden="true"><use href="#sealSym"/></svg></span><span class="bc back"><svg class="bseal" viewBox="0 0 512 512" aria-hidden="true"><use href="#sealSym"/></svg></span></div>
-  <div class="blogo logo"><span class="lmk" aria-hidden="true"></span>Make <span>24</span></div><p>Shuffling the deck…</p><div class="bbar"><i></i></div>
+  <div class="blogo logo">Make <span class="lmk" role="img" aria-label="24"></span></div><p>Shuffling the deck…</p><div class="bbar"><i></i></div>
 </div>
 <main id="home" class="home">
 
@@ -382,7 +382,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .bc:nth-child(1){--x:-84px;--r:-14deg;animation-delay:.05s}.bc:nth-child(2){--x:-28px;--r:-5deg;animation-delay:.17s}.bc:nth-child(3){--x:28px;--r:5deg;animation-delay:.29s}.bc:nth-child(4){--x:84px;--r:14deg;animation-delay:.41s}
 .bc{transform:translateX(var(--x)) rotate(var(--r))}
 @keyframes bdeal{from{transform:translate(0,-60px) rotate(0);opacity:0}}
-.blogo.logo{font:700 40px/1 var(--disp);letter-spacing:0;color:#fff;gap:14px}.blogo.logo>span:last-child{color:#ff5a67}.blogo .lmk{transform:scale(1.35);transform-origin:right center;margin-left:16px}
+.blogo.logo{font:700 40px/1 var(--disp);letter-spacing:0;color:#fff;gap:14px}.blogo.logo>span:last-child{color:#ff5a67}.blogo .lmk{transform:scale(1.35);transform-origin:left center;margin-right:16px}
 .boot p{margin:0;color:#b9c4de;font-size:15px}
 .bbar{width:160px;height:6px;margin-top:20px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}.bbar i{display:block;height:100%;width:0;border-radius:3px;background:var(--card);animation:bload .9s ease forwards}
 @keyframes bload{to{width:100%}}
@@ -789,6 +789,16 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .pad.quiet b{font:600 13px/1.2 Manrope,sans-serif;color:#dfe5f2;text-shadow:none}.pad.quiet small{font-size:11px;font-weight:500;color:#9aa6c2}
 .whoList{display:grid;gap:10px}
 .whoList button{min-height:56px;border:0;border-radius:14px;background:var(--c);color:#fff;font:700 20px var(--disp);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+
+/* profile as a modal card once you have one */
+.prof.modal{background:rgba(4,10,28,.84);display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));overflow:hidden}
+.prof.modal .pin{position:relative;min-height:0;max-height:100%;overflow:auto;width:min(100%,440px);background:var(--felt);border-radius:22px;padding:18px clamp(14px,3vw,22px);box-shadow:0 20px 50px -10px #000;gap:10px}
+.prof.modal .pflogo,.prof.modal .pav{display:none}
+.prof.modal .pin h1{font-size:24px;text-align:left;padding-right:44px}.prof.modal .pin #pfS{text-align:left;align-self:flex-start;margin:-4px 0 0}
+.prof.modal #pfX{top:14px;right:14px}.prof.modal #pfGo{margin-top:4px}
+.olbk{position:absolute;top:-4px;left:-4px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;display:grid;place-items:center;cursor:pointer}
+.olbk svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.olhd.hasbk{padding-left:44px}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -823,7 +833,8 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 </div>
 <div id="profo" class="prof" hidden role="dialog" aria-modal="true" aria-labelledby="pfT">
   <div class="pin">
-    <div class="logo"><span class="lmk" aria-hidden="true"></span>Make <span>24</span></div>
+    <button class="olx" id="pfX" aria-label="Close" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="logo pflogo">Make <span class="lmk" role="img" aria-label="24"></span></div>
     <span class="pav" id="pfAv" aria-hidden="true">?</span>
     <h1 id="pfT">What should we call you?</h1>
     <p class="olp" id="pfS">Your name goes on the daily board and in challenges. You only do this once.</p>
@@ -840,7 +851,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
     <button class="btn" id="pfTour" hidden>Replay “How to play”</button>
     <p class="olnote" id="pfNote" role="status"></p>
     <button class="go" id="pfGo">LET’S PLAY</button>
-    <button class="btn" id="pfX" hidden>Cancel</button>
+    
   </div>
 </div>
 <div id="cres" class="ovl cres" hidden role="dialog" aria-modal="true" aria-labelledby="crT">
@@ -854,7 +865,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 </div>
 <div id="olo" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="olT">
   <div class="obox olbox">
-    <div class="olhd"><h2 id="olT">Daily 24</h2><p class="olsub" id="olS"></p><button class="olx" data-olclose aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="olhd"><button class="olbk" id="olBk" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="olT">Daily 24</h2><p class="olsub" id="olS"></p><button class="olx" data-olclose aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="olbody" id="olB"></div>
     <p class="olnote" id="olN" role="status" aria-live="polite"></p>
     <div class="obtns" id="olX"></div>
@@ -1323,14 +1334,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('.mesw button');i
 
 /* ---------- the online panel (one overlay, filled per view) ---------- */
 let olTimer=null,olView=null;
+const OL_PARENT={clist:()=>chalList(),friends:()=>friendsOpen()};
+let OLBACK=null;
 function olOpen(view,title,sub,body,btns){
+  if($('#olo').hidden)OLBACK=null;else if(olView!==view)OLBACK=OL_PARENT[olView]||OLBACK;
+  if(view in OL_PARENT)OLBACK=null;
+  $('#olBk').hidden=!OLBACK;$('#olBk').parentNode.classList.toggle('hasbk',!!OLBACK);
   clearInterval(olTimer);olTimer=null;olView=view;
   $('#olT').textContent=title;$('#olS').textContent=sub||'';$('#olS').hidden=!sub;
   $('#olB').innerHTML=body;$('#olN').textContent='';$('#olN').className='olnote';
   $('#olX').innerHTML=btns||'';$('#olX').hidden=!btns;
   $('#olo').hidden=false;
 }
-function olClose(){clearInterval(olTimer);olTimer=null;olView=null;$('#olo').hidden=true;renderOnline()}
+function olClose(){OLBACK=null;clearInterval(olTimer);olTimer=null;olView=null;$('#olo').hidden=true;renderOnline()}
 function olNote(t,c=''){const n=$('#olN');n.textContent=t;n.className='olnote '+c}
 const olFail=e=>olNote(offline(e)?'Can’t reach the online board. Check your connection, or open Make 24 from your Home Screen app.':conflict(e)?'Someone else just made a move. Try again.':'Something went wrong ('+(e.message||e)+'). Try again.','no');
 document.addEventListener('click',e=>{if(e.target.closest('[data-olclose]'))olClose()});
@@ -1688,7 +1704,7 @@ function openProfile(first){
   pfColor=me?me.color:COLORS[4];$('#pfN').value=me?me.name:'';
   $('#pfT').textContent=first?'What should we call you?':'Your profile';
   $('#pfS').textContent=first?'Your name goes on the daily board and in challenges. You only do this once.':'This is the name your friends see.';
-  $('#pfGo').textContent=first?'LET’S PLAY':'SAVE';$('#pfX').hidden=first;$('#pfNote').textContent='';
+  $('#pfGo').textContent=first?'LET’S PLAY':'SAVE';$('#pfX').hidden=first;$('#profo').classList.toggle('modal',!first);$('#pfNote').textContent='';
   pfPaint();pfFontPaint();$('#pfPush').hidden=true;$('#pfPushTest').hidden=true;if(!first)try{pfPushPaint()}catch(e){}
   $('#pfTour').hidden=!!first;
   if(!first)try{pfPrivPaint();if(me&&!me.code)ensureProfile(true).then(pfPrivPaint).catch(()=>{})}catch(e){}else{['#pfCode','#pfLb','#pfOpen'].forEach(s=>$(s).hidden=true)}
@@ -1706,7 +1722,7 @@ $('#pfGo').onclick=()=>{
   $$('.asme b').forEach(b=>b.textContent=n);$$('.asme i').forEach(i=>i.style.setProperty('--c',pfColor));
   if(olView==='chal'&&CC&&CC.d)renderChal();else if(olView==='dintro'&&$('#dmN')){const k=dayKey();dailyIntro(k)}
 };
-$('#pfX').onclick=()=>{$('#profo').hidden=true};
+$('#pfX').onclick=()=>{$('#profo').hidden=true};$('#profo').addEventListener('click',e=>{if(e.target.id==='profo'&&!$('#pfX').hidden)$('#profo').hidden=true});
 $('#meBtn').onclick=()=>openProfile(!me);
 document.addEventListener('click',e=>{if(e.target.closest('[data-prof]'))openProfile(false)});
 renderMe();
@@ -2054,7 +2070,8 @@ let TS=null;
 const idxOf=(n,last)=>{const a=E.cards.map(f=>f[0]===n&&f[1]===1);return last?a.lastIndexOf(true):a.indexOf(true)};
 const cardEl=(n,last)=>{const i=idxOf(n,last);return i<0?null:$$('#sCards .card')[i]};
 function startTour(){
-  $('#helpo').hidden=true;
+  try{TOUR_RET=(!$('#solo').hidden&&!$('#solo').classList.contains('touring'))||(!$('#table').hidden)?snap():null}catch(e){TOUR_RET=null}
+  $('#helpo').hidden=true;$('#helpo').classList.remove('ingame');
   show('solo');$('#solo').classList.add('touring');soloState=null;
   $('#soloWho span').textContent='How to play';$('#sTime').textContent='';
   E.start([6,4,2,1],{root:$('#solo'),cards:$('#sCards'),msg:$('#sMsg'),trail:null},()=>{});
@@ -2088,7 +2105,10 @@ $('#tBack').onclick=()=>{if(!TS||TS.i===0)return;
   const to=TS.i-1;E.start([6,4,2,1],E.els,()=>{});TOUR.forEach(s=>s.done=false);
   (async()=>{for(let k=0;k<to;k++){const s=TOUR[k];if(s.go){await s.go();s.done=true}}tourGo(to)})()};
 $('#tSkip').onclick=()=>endTour();
-function endTour(){TS=null;TOUR.forEach(s=>s.done=false);$('#tour').hidden=true;$('#solo').classList.remove('touring');lsSet('make24toured',1);show('home');renderSetup();renderBoard()}
+function endTour(){TS=null;TOUR.forEach(s=>s.done=false);$('#tour').hidden=true;$('#solo').classList.remove('touring');lsSet('make24toured',1);
+  const r=TOUR_RET;TOUR_RET=null;if(r&&r.view!=='home'&&applySnap(r))return;   // back to the game you were playing, paused
+  show('home');renderSetup();renderBoard()}
+let TOUR_RET=null;
 
 /* open a challenge link: ?c=<id> */
 {const q=new URLSearchParams(location.search).get('c');if(q&&/^[a-z0-9]{6,40}$/.test(q)){history.replaceState(null,'',location.pathname);setTimeout(()=>openChal(q),0)}}
@@ -2098,8 +2118,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname
 
 /* ---------- pick up where you left off: phones often close the app in the background ---------- */
 const RES_KEY='make24resume';
-function snapState(){
-  try{
+function snap(){
+  {
     const at=Date.now(),stop=PZ?PZ.at:at;let s={at,view:'home'};
     if(!$('#solo').hidden&&!OL&&soloState&&!E.done&&!$('#solo').classList.contains('touring'))
       s={at,view:'solo',nums:soloState.nums,lv:soloState.lv,el:stop-soloState.start,helped:!!soloState.helped,players:players.map(p=>({name:p.name,color:p.color,score:p.score||0}))};
@@ -2110,15 +2130,19 @@ function snapState(){
     else if(OL&&CC&&CC.id)s={at,view:'turns',id:CC.id};
     else if(!$('#olo').hidden&&olView==='chal'&&CC&&CC.id)s={at,view:'chal',id:CC.id};
     else if(!$('#olo').hidden&&(olView==='clist'||olView==='friends'))s={at,view:olView};
-    lsSet(RES_KEY,s);
-  }catch(e){}
+    return s;
+  }
 }
+function snapState(){try{lsSet(RES_KEY,TS?(TOUR_RET||{at:Date.now(),view:'home'}):snap())}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)snapState()});
 window.addEventListener('pagehide',snapState);
 function resumeState(){
   const s=lsGet(RES_KEY,null);
   if(!s||!me||s.view==='home'||Date.now()-s.at>45*60000)return false;
   lsSet(RES_KEY,{at:0,view:'home'});
+  return applySnap(s);
+}
+function applySnap(s){
   try{
     if(s.view==='solo'){
       players=s.players;show('solo');const p=players[0];$('#soloWho').style.setProperty('--c',p.color);$('#soloWho span').textContent=p.name+', make 24';
@@ -2138,7 +2162,37 @@ function resumeState(){
 // runs after everything above is set up; a resumed app skips the loading screen
 if(resumeState()){const b=$('#boot');if(b)b.remove()}
 
-window.__m24={snapState,socialRefresh,checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
+
+/* ---------- the phone's back button walks back one screen ---------- */
+const vis=sel=>{const e=$(sel);return e&&!e.hidden};
+function atRoot(){return !$('#home').hidden&&!$('#menu').hidden&&!['#olo','#lbo','#helpo','#tour','#cres','#scores','#winner','#solve','#pauseo'].some(vis)&&(!vis('#profo')||$('#pfX').hidden)}
+function goBack(){
+  if(vis('#tour')){endTour();return}
+  if(vis('#helpo')){$('#helpClose').click();return}
+  if(vis('#profo')){if(!$('#pfX').hidden)$('#profo').hidden=true;return}
+  if(vis('#cres')){$('#crClose').click();return}
+  if(vis('#lbo')){$('#lbo').hidden=true;return}
+  if(vis('#olo')){const c=$('#cConf');if(c){c.querySelector('#cNo').click();return}if(OLBACK){const f=OLBACK;OLBACK=null;f()}else olClose();return}
+  if(vis('#scores')){$('#scClose').click();return}
+  if(vis('#pauseo')){$('#paQuit').click();return}                 // back on the pause screen leaves the game
+  if(vis('#winner')){$('#winner [data-home]').click();return}
+  if(!$('#solo').hidden||!$('#table').hidden){
+    const live=(!$('#solo').hidden&&soloState&&!E.done)||(!$('#table').hidden&&T&&G&&!G.over)||LR;
+    if(live&&!LR)pauseGame();else $('[data-home]').click();return}   // first back pauses, the next one leaves
+  if(!$('#setupv').hidden){if(stepN>1&&setup.n>1)showStep(stepN-1);else homeView('menu');return}
+}
+let NAV_G=false,NAV_SKIP=false;
+function navSync(){
+  const root=atRoot();
+  if(!root&&!NAV_G){history.pushState({m24:1},'');NAV_G=true}
+  else if(root&&NAV_G&&history.state&&history.state.m24){NAV_G=false;NAV_SKIP=true;history.back()}
+}
+addEventListener('popstate',()=>{if(NAV_SKIP){NAV_SKIP=false;return}NAV_G=false;goBack();setTimeout(navSync,0)});
+document.addEventListener('click',()=>setTimeout(navSync,0));
+setInterval(navSync,400);
+$('#olBk').onclick=()=>goBack();
+
+window.__m24={snapState,goBack,socialRefresh,checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
 renderSetup();renderBoard();renderOnline();showStep(1);
 }
 </script>

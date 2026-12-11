@@ -769,6 +769,49 @@ def test_back_home_means_no_resume(open_game):
     pg = open_game()
     setup_players(pg, ["Solo"])
     pg.click("#solo [data-home]")
+    pg.wait_for_timeout(600)
     pg.evaluate("__m24.snapState()")
     pg.reload(); pg.wait_for_function("window.__m24")
     assert pg.is_visible("#menu")
+
+
+def test_walkthrough_from_a_game_returns_to_that_game(open_game):
+    pg = open_game()
+    setup_players(pg, ["Solo"])
+    cards = pg.evaluate("[...document.querySelectorAll('#sCards .card .n')].map(n => n.textContent)")
+    pg.click("#solo [data-help]")
+    pg.wait_for_selector("#tour", state="visible")
+    pg.click("#tSkip")
+    assert pg.is_visible("#solo") and pg.is_visible("#pauseo")      # same game, paused
+    assert pg.evaluate("[...document.querySelectorAll('#sCards .card .n')].map(n => n.textContent)") == cards
+
+
+def test_phone_back_button_walks_back(open_game):
+    pg = open_game()
+    pg.evaluate("([n, c]) => __m24.setMe(n, c)", ["Mark", None])
+    pg.click("#chalBtn"); pg.wait_for_selector("#olo", state="visible")
+    pg.wait_for_timeout(500)
+    pg.go_back(); pg.wait_for_timeout(300)
+    assert pg.is_hidden("#olo") and pg.is_visible("#menu")
+    setup_players(pg, ["Solo"]); pg.wait_for_timeout(500)
+    pg.go_back(); pg.wait_for_timeout(300)
+    assert pg.is_visible("#pauseo")                                    # first back pauses the game
+    pg.wait_for_timeout(500)
+    pg.go_back(); pg.wait_for_timeout(300)
+    assert pg.is_visible("#menu")                                      # the next one leaves it
+
+
+def test_profile_is_a_card_with_a_close_icon(open_game):
+    pg = open_game()
+    pg.evaluate("([n, c]) => __m24.setMe(n, c)", ["Mark", None])
+    pg.click("#meBtn")
+    assert pg.evaluate("document.querySelector('#profo').classList.contains('modal')")
+    pg.click("#pfX"); assert pg.is_hidden("#profo")
+
+
+def test_logos_read_make_and_the_cards(open_game):
+    pg = open_game()
+    assert "Make <span>24" not in open(__file__.replace("tests/test_e2e.py", "index.html")).read()
+    for sel in [".pflogo", ".hlogo"]:
+        txt = pg.evaluate(f"document.querySelector('{sel}').textContent.trim()")
+        assert txt == "Make", (sel, txt)
