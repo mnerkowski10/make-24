@@ -813,6 +813,36 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 
 .prof:not(.modal) .pfmore{display:none}
 .pfmore{color:var(--mute);font-size:13px;text-align:center;margin:2px 0 0}
+
+/* accounts */
+.pfacct{display:grid;gap:8px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(5,14,36,.45)}
+.pfacct p{margin:0;font-size:14px;line-height:1.35;color:#fff}.pfacct small{color:var(--mute);font-size:12.5px}
+.pfacct .btn{min-height:42px}.pfacct .row{display:flex;flex-wrap:wrap;gap:8px}.pfacct .row .btn{flex:1 1 auto;white-space:nowrap}
+.pfhave{align-self:center;margin-top:2px}
+.pin #pfMake{margin-top:auto}.pin #pfMake:not([hidden])~#pfGo{margin-top:0}.pfguest{min-height:50px;width:100%}
+.acct{display:grid;gap:10px}
+.acct .gwrap{display:grid;place-items:center;min-height:44px}
+.acct .or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12.5px;margin:2px 0}.acct .or::before,.acct .or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.18)}
+.acct .mein{width:100%;box-sizing:border-box}
+.acct .lnks{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px}
+.acct .warn{margin:0;font-size:13px;color:#ffd8a8;line-height:1.35}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#fbf7ee;color:#14213d;font-weight:700;font-size:15px;padding:12px 18px;border-radius:99px;box-shadow:0 10px 30px -6px #000;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:90vw;text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* stats */
+.seg.lbtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.lbtabs button{white-space:nowrap;padding:0 4px;min-width:0;font-size:14px}
+.stgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stgrid span{display:grid;gap:2px;padding:10px 6px;border-radius:12px;background:rgba(5,14,36,.45);text-align:center}
+.stgrid b{font:700 22px/1.1 var(--disp);color:#fff}.stgrid small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.sth{margin:14px 0 6px;font:800 11px Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.stlv{display:grid;gap:6px}.stlv div{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;font-size:14px;color:#fff}
+.stlv .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.stlv .bar i{display:block;height:100%;background:var(--c,#2f9e44)}
+.stlv small{color:var(--mute);font-size:12.5px;white-space:nowrap}
+.lbname{all:unset;cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:3px}
+/* install nudge */
+.inst{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(5,14,36,.55);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:14px}
+.inst span{flex:1;line-height:1.3}.inst .btn{min-height:38px;padding:0 12px}.inst .x{all:unset;cursor:pointer;color:var(--mute);font-size:20px;padding:0 4px}
+.acts .btn{padding:0 2px;min-width:0;font-size:14px;letter-spacing:-.01em}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -825,9 +855,9 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 <div id="lbo" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="lbT">
   <div class="obox board">
     <div class="olhd"><h2 id="lbT">Leaderboard</h2><button class="olx" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="seg two lbtabs" id="lbTabs" role="group" aria-label="Which board"><button data-t="daily" aria-pressed="true">Today’s Daily 24</button><button data-t="local" aria-pressed="false">On this phone</button></div>
+    <div class="seg lbtabs" id="lbTabs" role="group" aria-label="Which board"><button data-t="daily" aria-pressed="true">Today</button><button data-t="local" aria-pressed="false">This phone</button><button data-t="me" aria-pressed="false">My stats</button></div>
     <div id="lbD"></div>
-    <div id="lb"></div>
+    <div id="lb"></div><div id="lbMe" hidden></div>
     <div class="sync" id="sync" role="status" hidden><i></i><span id="syncT"></span><button id="syncBtn" hidden>Retry</button></div>
     <p class="foot" id="lbFoot"><b>In a row</b>: hands solved in a row without missing one or using a hint.</p>
   </div>
@@ -859,14 +889,19 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
     <label class="mef pft-me" id="pfFontL">Card font</label>
     <div class="pffont pft-me" id="pfFont" role="group" aria-labelledby="pfFontL"><button data-f="fraunces">Classic 24</button><button data-f="rubik">Rounded 24</button></div>
     <button class="pfpush" id="pfPush" data-pft="set" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">🔔</span><span><b>Challenge alerts</b><small id="pfPushS"></small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="pfpush pfsw" id="pfFx" data-pft="set" aria-pressed="true"><span class="pfpi" aria-hidden="true">🔊</span><span><b>Sound and buzz</b><small>When you make 24, or miss</small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="pfpush pfsw" id="pfDaily" data-pft="set" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">🃏</span><span><b>Daily reminder</b><small>5 PM, only if you haven’t played</small></span><i class="tg" aria-hidden="true"></i></button>
     <button class="btn" id="pfPushTest" data-pft="set" hidden>Send me test alerts</button>
     <div class="pfcode" id="pfCode" hidden><span><small>Your friend code</small><b id="pfCodeV">…</b></span><button class="icb" id="pfCodeCopy" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button><button class="icb" id="pfCodeShare" aria-label="Share code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
     <button class="pfpush pfsw" id="pfLb" data-pft="set" aria-pressed="true" hidden><span class="pfpi" aria-hidden="true">🏆</span><span><b>On leaderboards</b><small>Name and color only</small></span><i class="tg" aria-hidden="true"></i></button>
     <button class="pfpush pfsw" id="pfOpen" data-pft="set" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">⚡</span><span><b>Open to challenges</b><small id="pfOpenS">Only friends can challenge you</small></span><i class="tg" aria-hidden="true"></i></button>
+    <div class="pfacct" id="pfAcct" data-pft="set" hidden></div>
     <button class="btn" id="pfTour" data-pft="set" hidden>Replay “How to play”</button>
     <p class="pfmore" data-pft="set">Your friend code is on the Friends screen.</p>
     <p class="olnote" id="pfNote" role="status"></p>
+    <button class="go pfmake" id="pfMake" hidden>CREATE ACCOUNT</button>
     <button class="go pft-me" id="pfGo">LET’S PLAY</button>
+    <button class="lnk pfhave" id="pfHave" hidden>I already have an account</button>
     
   </div>
 </div>
@@ -980,14 +1015,14 @@ const E={cards:[],hist:[],sel:null,op:null,steps:[],els:null,done:false,onEnd:nu
     if(!f){this.say('Can’t divide by zero.','no');return}
     if(f[1]!==1){this.op=null;this.render();this.say(fs(a)+' ÷ '+fs(b)+' doesn’t come out even. Try another way.','no');return}
     if(f[0]<0){this.op=null;this.render();this.say('That goes below zero. Try the bigger number first.','no');return}
-    this.hist.push({cards:this.cards.slice(),steps:this.steps.slice()});
+    fx('tap');this.hist.push({cards:this.cards.slice(),steps:this.steps.slice()});
     this.steps.push(`${fs(a)} ${SYM[this.op]} ${fs(b)} = <strong>${fs(f)}</strong>`);
     const lo=Math.min(this.sel,i);
     this.cards=this.cards.filter((_,k)=>k!==this.sel&&k!==i);this.cards.splice(lo,0,f);
     this.sel=this.cards.length>1?lo:null;this.op=null;
     if(this.cards.length===1){
-      if(is24(f)){this.done=true;this.render();this.onEnd&&this.onEnd(true);return}
-      this.say(fs(f)+' isn’t 24. Undo and try another way.','no');
+      if(is24(f)){this.done=true;this.render();fx('win');this.onEnd&&this.onEnd(true);return}
+      fx('miss');this.say(fs(f)+' isn’t 24. Undo and try another way.','no');
     }else this.say('');
     this.render();
   },
@@ -1009,12 +1044,14 @@ let pendingLog=lsGet('make24log',[]);
 let setup=Object.assign({n:1,level:'mixed',players:[{name:'',color:COLORS[0]},{name:'',color:COLORS[3]},{name:'',color:COLORS[2]},{name:'',color:COLORS[1]}]},lsGet('make24setup',{}));
 const key=n=>n.trim().toLowerCase();
 const stat=p=>P[key(p.name)]||(P[key(p.name)]={name:p.name.trim(),color:p.color,solved:0,missed:0,cur:0,best:0,fast:'',total:0,last:'',matches:0});
+let STATS=lsGet('make24stats',{});
 function record(p,result,ms,nums,mode,level){
   const s=stat(p);s.color=p.color;s.last=now();
   const secs=Math.round(ms/100)/10;
   if(result==='solved'){s.solved++;s.cur++;s.best=Math.max(s.best,s.cur);s.total=Math.round((+s.total+secs)*10)/10;if(s.fast===''||secs<+s.fast)s.fast=secs}
   else if(result==='missed'){s.missed++;s.cur=0}
   else s.cur=0; // assisted or skipped
+  try{const k=key(s.name),st=STATS[k]||(STATS[k]={}),l=st[level]||(st[level]={n:0,s:0,t:0});l.n++;if(result==='solved'){l.s++;l.t=Math.round((l.t+secs)*10)/10}lsSet('make24stats',STATS)}catch(e){}
   pendingLog.push([now(),mode,LVNAME[level]||level,nums.join(' '),s.name,result,result==='solved'||result==='assisted'?secs:'',answer(nums)]);
   persist();
 }
@@ -1300,7 +1337,7 @@ function solveEnd(i,won,why){
 const FB={key:'AIzaSyCWum0p0bzFJNiALuo86h1YryqxzWCUxVk',
   db:'https://firestore.googleapis.com/v1/projects/make-24-fe0cf/databases/(default)/documents',
   a:lsGet('make24auth',null),
-  save(j){this.a={uid:j.uid,idToken:j.tok,refresh:j.ref,exp:Date.now()+(+j.exp||3600)*1000};lsSet('make24auth',this.a);return this.a.idToken},
+  save(j){const acct=this.a&&this.a.uid===j.uid?this.a.acct:undefined;this.a={uid:j.uid,idToken:j.tok,refresh:j.ref,exp:Date.now()+(+j.exp||3600)*1000,acct};lsSet('make24auth',this.a);return this.a.idToken},
   async token(force){
     const a=this.a;
     if(a&&!force&&a.exp>Date.now()+120000)return a.idToken;
@@ -1344,7 +1381,7 @@ const fmtT=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).pa
 let me=lsGet('make24me',null);
 const meNow=()=>me||{name:(setup.players[0].name||'').trim(),color:setup.players[0].color||COLORS[0]};
 function meFields(id){if(me)return`<p class="olp asme">Playing as <i style="--c:${me.color}"></i><b>${esc(me.name)}</b> · <button class="lnk" data-prof>Change</button></p>`;const m=meNow(),cs=COLORS.slice(0,6);if(!cs.includes(m.color))cs[5]=m.color;return`<label class="mef" for="${id}N">Your name</label><input class="mein" id="${id}N" maxlength="24" autocomplete="nickname" placeholder="Name" value="${esc(m.name)}"><div class="mesw" id="${id}C" role="group" aria-label="Your color">${cs.map(c=>`<button data-c="${c}" style="--c:${c}" aria-label="Color" aria-pressed="${c===m.color}"></button>`).join('')}</div>`}
-function meRead(id){const inp=$('#'+id+'N');if(!inp)return me;const n=inp.value.trim().slice(0,24);if(!n){inp.focus();inp.classList.add('err');olNote('Add your name first.','no');return null}
+function meRead(id){const inp=$('#'+id+'N');if(!inp)return me;const n=inp.value.trim().slice(0,24);if(!n){inp.focus();inp.classList.add('err');olNote('Add your name first.','no');return null}if(badName(n)){inp.focus();inp.classList.add('err');olNote('Please pick a different name. Everyone can see it.','no');return null}
   const b=$(`#${id}C [aria-pressed="true"]`);me={name:n,color:b?b.dataset.c:COLORS[0]};lsSet('make24me',me);return me}
 document.addEventListener('click',e=>{const b=e.target.closest('.mesw button');if(b)b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 
@@ -1362,7 +1399,8 @@ function olOpen(view,title,sub,body,btns){
   $('#olX').innerHTML=btns||'';$('#olX').hidden=!btns;
   $('#olo').hidden=false;
 }
-function olClose(){OLBACK=null;clearInterval(olTimer);olTimer=null;olView=null;$('#olo').hidden=true;renderOnline()}
+function olClose(){if(olView==='acct'&&ACFROM==='welcome'){ACFROM=null;if(!me)setTimeout(()=>openProfile(true),0);else if(!lsGet('make24toured',0))setTimeout(startTour,250)}OLBACK=null;clearInterval(olTimer);olTimer=null;olView=null;$('#olo').hidden=true;renderOnline()}
+function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
 function olNote(t,c=''){const n=$('#olN');n.textContent=t;n.className='olnote '+c}
 const olFail=e=>olNote(offline(e)?'Can’t reach the online board. Check your connection, or open Make 24 from your Home Screen app.':conflict(e)?'Someone else just made a move. Try again.':'Something went wrong ('+(e.message||e)+'). Try again.','no');
 document.addEventListener('click',e=>{if(e.target.closest('[data-olclose]'))olClose()});
@@ -1447,7 +1485,7 @@ function startDaily(k){
     bar:`<span>${esc(dayLabel(k))}</span><span>One try · fastest wins</span>`,
     onEnd:(solved,ms)=>{Object.assign(r,{done:true,solved,ms:Math.min(3600000,Math.max(2000,Math.round(ms)))});delete r.start;saveD();
       if(solved)E.say('24! '+fmtT(r.ms)+'. Posting your time…','ok');
-      sendDaily(k).catch(()=>{});setTimeout(()=>{if(OL&&OL.title==='Daily 24 #'+dayNum(k)){show('home');renderSetup();renderBoard();renderOnline()}dailyBoard(k)},solved?1200:2600)}});
+      sendDaily(k).catch(()=>{});try{dailySync()}catch(e){}setTimeout(()=>{if(OL&&OL.title==='Daily 24 #'+dayNum(k)){show('home');renderSetup();renderBoard();renderOnline()}dailyBoard(k)},solved?1200:2600)}});
 }
 async function sendDaily(k){
   const r=D[k];if(!r||!r.done||r.sent)return;
@@ -1461,17 +1499,19 @@ async function dailyBoard(k){
   const mine=r.done?`<p class="olme">${r.solved?'You solved it in <b>'+fmtT(r.ms)+'</b>':'You gave up today'}${s?` · <b>${s}</b> day streak`:''}</p>`:'';
   olOpen('dboard','Daily 24 #'+n,dayLabel(k),`${miniHTML(dailyHand(k))}${mine}<ol class="rank" id="dRank"><li class="wait">Loading today’s times…</li></ol>`,
     `<button class="btn main" id="dShare"${r.done?'':' hidden'}>Share</button>`);
-  $('#dShare').onclick=()=>shareText(`Make 24 #${n} · ${r.solved?fmtT(r.ms):'gave up'}${s>1?' · '+s+' day streak':''}`,location.origin+location.pathname);
+  let rankTxt='';
+  $('#dShare').onclick=()=>shareText(`Make 24 #${n} 🃏\n${r.solved?'⚡ '+fmtT(r.ms):'😅 gave up'}${rankTxt}${s>1?'\n🔥 '+s+'-day streak':''}\nCan you beat it?`,location.origin+location.pathname);
   const load=async()=>{
     try{await sendDaily(k)}catch(e){}
     try{const rows=(await FB.list(`/daily/${k}/times`)).map(x=>Object.assign({id:x.id},x.data));
       if(olView!=='dboard')return;rankList(rows,FB.uid());
+      {const ok=rows.filter(x=>x.solved).sort((a,b)=>a.ms-b.ms),i=ok.findIndex(x=>x.id===FB.uid());rankTxt=r.solved&&i>=0?` · #${i+1} of ${rows.length} today`:''}
       if(r.done&&!r.sent)olNote('Your time is saved on this phone and will post when you’re back online.')}
     catch(e){if(olView!=='dboard')return;$('#dRank').innerHTML=r.done?rankRow({id:'me',name:(me||meNow()).name,color:(me||meNow()).color,ms:r.ms,solved:r.solved},1,'me'):'';olFail(e)}
   };
   await load();if(olView==='dboard')olTimer=setInterval(load,15000);
 }
-const rankRow=(x,i,mine)=>`<li class="${x.id===mine?'me':''}"><span class="rk">${x.solved?i:'–'}</span><i style="--c:${COLORS.includes(x.color)?x.color:'#9aa6c2'}"></i><b>${esc(x.name)}${x.id===mine?' <em>you</em>':''}</b><span class="tm${x.solved?'':' gu'}">${x.solved?fmtT(x.ms):'gave up'}</span></li>`;
+const rankRow=(x,i,mine)=>`<li class="${x.id===mine?'me':''}"><span class="rk">${x.solved?i:'–'}</span><i style="--c:${COLORS.includes(x.color)?x.color:'#9aa6c2'}"></i><b>${esc(nm(x.name))}${x.id===mine?' <em>you</em>':''}</b><span class="tm${x.solved?'':' gu'}">${x.solved?fmtT(x.ms):'gave up'}</span></li>`;
 function rankList(rows,mine){
   rows.sort((a,b)=>(b.solved-a.solved)||(a.solved?a.ms-b.ms:0)||a.at-b.at);
   $('#dRank').innerHTML=rows.length?rows.map((x,i)=>rankRow(x,i+1,mine)).join(''):'<li class="wait">No times yet today. Be the first.</li>';
@@ -1480,6 +1520,7 @@ function rankList(rows,mine){
 const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10]||'th');
 
 /* ---------- challenges ---------- */
+const STALE=24*3600e3;   // a challenge left this long ends by itself
 let CHS=lsGet('make24chals',[]);   // challenges on this phone: [{id,mode,host,at}]
 const saveCHS=()=>lsSet('make24chals',CHS.slice(0,20));
 const chLink=id=>location.origin+location.pathname+'?c='+id;
@@ -1720,9 +1761,9 @@ function openProfile(first){
   pfColor=me?me.color:COLORS[4];$('#pfN').value=me?me.name:'';
   $('#pfT').textContent=first?'What should we call you?':'Your profile';
   $('#pfS').textContent=first?'Your name goes on the daily board and in challenges. You only do this once.':'This is the name your friends see.';
-  $('#pfGo').textContent=first?'LET’S PLAY':'SAVE';$('#pfX').hidden=first;$('#profo').classList.toggle('modal',!first);pfTab('me');$('#pfNote').textContent='';
+  $('#pfGo').textContent=first?'Play as guest':'SAVE';$('#pfGo').className=first?'btn pfguest pft-me':'go pft-me';$('#pfMake').hidden=!first;$('#pfX').hidden=first;$('#profo').classList.toggle('modal',!first);pfTab('me');$('#pfNote').textContent='';
   pfPaint();pfFontPaint();$('#pfPush').hidden=true;$('#pfPushTest').hidden=true;if(!first)try{pfPushPaint()}catch(e){}
-  $('#pfTour').hidden=!!first;
+  $('#pfTour').hidden=!!first;$('#pfHave').hidden=!first;$('#pfAcct').hidden=!!first;if(!first)acctPaint();
   if(!first)try{pfPrivPaint();if(me&&!me.code)ensureProfile(true).then(pfPrivPaint).catch(()=>{})}catch(e){}else{['#pfCode','#pfLb','#pfOpen'].forEach(s=>$(s).hidden=true)}
   $('#profo').hidden=false;
 }
@@ -1731,13 +1772,16 @@ $('#pfC').addEventListener('click',e=>{const b=e.target.closest('button');if(b){
 $('#pfN').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pfGo').click()});
 $('#pfGo').onclick=()=>{
   const n=$('#pfN').value.trim().slice(0,24);if(!n){$('#pfNote').textContent='Add your name to start.';$('#pfNote').className='olnote no';$('#pfN').focus();return}
+  if(badName(n)){$('#pfNote').textContent='Please pick a different name. Everyone can see it.';$('#pfNote').className='olnote no';$('#pfN').focus();return}
   const old=me;me={name:n,color:pfColor};lsSet('make24me',me);
   const p0=setup.players[0];if(!p0.name.trim()||(old&&key(p0.name)===key(old.name))){p0.name=n;p0.color=pfColor;saveSetup()}
   const firstTime=!old;$('#profo').hidden=true;renderMe();renderSetup();
-  if(firstTime&&!lsGet('make24toured',0)&&!olView)setTimeout(startTour,250);
+  if(PF_MAKE){PF_MAKE=false;acctOpen('save','welcome')}
+  else if(firstTime&&!lsGet('make24toured',0)&&!olView)setTimeout(startTour,250);
   $$('.asme b').forEach(b=>b.textContent=n);$$('.asme i').forEach(i=>i.style.setProperty('--c',pfColor));
   if(olView==='chal'&&CC&&CC.d)renderChal();else if(olView==='dintro'&&$('#dmN')){const k=dayKey();dailyIntro(k)}
 };
+let PF_MAKE=false;$('#pfMake').onclick=()=>{PF_MAKE=true;$('#pfGo').click();if($('#profo').hidden===false)PF_MAKE=false};
 $('#pfX').onclick=()=>{$('#profo').hidden=true};
 function pfTab(t){$('#profo').dataset.tab=t;if($('#profo').classList.contains('modal'))$('#pfS').textContent=t==='set'?'Alerts and privacy':'This is the name your friends see.';$$('#pfTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('#profo .pin').scrollTop=0}
 $('#pfTabs').onclick=e=>{const b=e.target.closest('button');if(b)pfTab(b.dataset.t)};$('#profo').addEventListener('click',e=>{if(e.target.id==='profo'&&!$('#pfX').hidden)$('#profo').hidden=true});
@@ -1825,7 +1869,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-push
   const row=b.closest('.pushrow');if(row)row.outerHTML=r==='on'?`<p class="pushrow ok"><span>✅</span><span>Alerts are on for this phone.</span></p>`:pushRow()||'';
   pfPushPaint();if(r==='err')olNote('Couldn’t turn on alerts. Try again in a moment.','no')});
 function pfPushPaint(){const b=$('#pfPush');if(!b)return;const st=PUSH.state();b.hidden=st==='no';
-  b.setAttribute('aria-pressed',st==='on');$('#pfPushTest').hidden=st!=='on';$('#pfPushS').textContent={on:'On for this phone',off:'Off',blocked:'Blocked in browser settings',homescreen:'Add to Home Screen first'}[st]||''}
+  b.setAttribute('aria-pressed',st==='on');$('#pfPushTest').hidden=st!=='on';$('#pfDaily').hidden=st!=='on';$('#pfDaily').setAttribute('aria-pressed',st==='on'&&DREM());$('#pfPushS').textContent={on:'On for this phone',off:'Off',blocked:'Blocked in browser settings',homescreen:'Add to Home Screen first'}[st]||''}
 
 
 /* ---------- Firestore extras: several documents at once, simple queries, deletes ---------- */
@@ -1879,7 +1923,12 @@ async function loadChals(){
     const rl=await Promise.all(turns.map(i=>FB.list(`/challenges/${i}/results`).catch(()=>[])));
     const RES={};turns.forEach((i,k)=>RES[i]=Object.fromEntries(rl[k].map(x=>[x.id,x.data])));
     for(const i of ids){const g=got['/challenges/'+i];if(g&&(RES[i]||g.data.mode!=='turns'))CHD[i]=chSummary(i,g.data,RES[i])}
-    INV=inv.filter(x=>x.data.players&&!x.data.players[uid]&&x.data.status!=='done').map(x=>chSummary(x.id,x.data,{}));
+    // tidy up: a challenge nobody finished within a day ends by itself; one nobody joined is removed
+    for(const i of ids){const g=got['/challenges/'+i],d=g&&g.data;if(!d||d.status==='done'||!d.players||!d.players[uid]||Date.now()-(+d.created||Date.now())<STALE)continue;
+      const alone=Object.keys(d.players).length<2;
+      try{if(alone&&d.host===uid){await FB.del('/challenges/'+i);forgetChal(i)}
+          else{await FB.patch('/challenges/'+i,{status:'done',endedBy:uid},['status','endedBy']);d.status='done';CHD[i]=chSummary(i,d,RES[i]||{});SEEN[i]=Date.now();lsSet('make24seen',SEEN)}}catch(e){}}
+    INV=inv.filter(x=>!HIDE[x.data.host]&&x.data.players&&!x.data.players[uid]&&x.data.status!=='done').map(x=>chSummary(x.id,x.data,{}));
     lsSet('make24chd',CHD);paintChalList();
     const b=$('#chalBadge');if(b){b.hidden=!INV.length;b.textContent=INV.length||''}
   }catch(e){}
@@ -1897,10 +1946,12 @@ async function ensureProfile(force){
   await FB.token();const uid=FB.uid();
   if(!me.code){for(let t=0;t<6&&!me.code;t++){const c=newCode(me.name);try{await FB.create('/codes',c,{uid,name:me.name,color:me.color});me.code=c;lsSet('make24me',me)}catch(e){if(e.status!==409&&e.code!=='ALREADY_EXISTS')throw e}}}
   else await FB.patch('/codes/'+me.code,{uid,name:me.name,color:me.color},['uid','name','color']).catch(()=>{});
-  await FB.patch('/players/'+uid,{name:me.name,color:me.color,code:me.code||'',lb:PRIV.lb!==false,open:!!PRIV.open,seen:Date.now()},['name','color','code','lb','open','seen']);
+  await FB.patch('/players/'+uid,{name:me.name,color:me.color,code:me.code||'',lb:PRIV.lb!==false,open:!!PRIV.open,seen:Date.now(),chals:CHS.slice(0,20).map(c=>c.id)},['name','color','code','lb','open','seen','chals']);
   localStorage.setItem('make24seenAt',Date.now());return me.code;
 }
-async function loadLinks(){await FB.token();const uid=FB.uid();const [A,B]=await Promise.all([FB.query('links','a','EQUAL',uid),FB.query('links','b','EQUAL',uid)]);LINKS=[...A,...B].map(x=>Object.assign({id:x.id},x.data));frBadgePaint();return LINKS}
+async function loadLinks(){await FB.token();const uid=FB.uid();const [A,B]=await Promise.all([FB.query('links','a','EQUAL',uid),FB.query('links','b','EQUAL',uid)]);LINKS=[...A,...B].map(x=>Object.assign({id:x.id},x.data));
+  for(const l of LINKS.filter(l=>l.status==='pending'&&l.from!==uid&&HIDE[l.from]))FB.del('/links/'+l.id).catch(()=>{});   // requests from hidden players are turned down
+  LINKS=LINKS.filter(l=>!(l.status==='pending'&&HIDE[otherOf(l).uid]));frBadgePaint();return LINKS}
 function frBadgePaint(){const n=LINKS.filter(l=>l.status==='pending'&&l.from!==FB.uid()).length,b=$('#frBadge');if(b){b.hidden=!n;b.textContent=n||''}}
 async function sendRequest(o){
   const uid=FB.uid(),id=pairId(uid,o.uid),ex=LINKS.find(l=>l.id===id);
@@ -1912,7 +1963,7 @@ async function sendRequest(o){
 async function acceptLink(l){await FB.patch('/links/'+l.id,{status:'friends'},['status']);PUSH.ping('accepted',otherOf(l).uid);await loadLinks()}
 async function dropLink(l){await FB.del('/links/'+l.id);await loadLinks()}
 const seenTxt=p=>{if(!p||!p.seen)return'';const m=(Date.now()-p.seen)/60000;if(m<6)return'● Online now';const d=new Date(p.seen);return d.toDateString()===new Date().toDateString()?'Played today':'Last seen '+d.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
-function frRow(p,status,btns){return`<div class="frrow">${face(p,'fav')}<span class="cmain"><b>${esc(p.name)}</b><small>${esc(status)}</small></span>${btns}</div>`}
+function frRow(p,status,btns){return`<div class="frrow">${face(p,'fav')}<span class="cmain"><b>${esc(nm(p.name))}</b><small>${esc(status)}</small></span>${btns}</div>`}
 function friendsPaint(note){
   const el=$('#frB');if(!el)return;const uid=FB.uid();
   const inc=LINKS.filter(l=>l.status==='pending'&&l.from!==uid),out=LINKS.filter(l=>l.status==='pending'&&l.from===uid),fr=LINKS.filter(l=>l.status==='friends');
@@ -1925,7 +1976,7 @@ function friendsPaint(note){
     <h3 class="olh">${fr.length?fr.length+' friend'+(fr.length>1?'s':''):'Friends'}</h3>
     ${fr.length?fr.map(l=>{const o=otherOf(l);return frRow(o,seenTxt(FRP[o.uid])||'Friends',`<button class="btn sm main" data-frch="${o.uid}">Challenge</button>`)}).join(''):'<p class="olp">No friends yet. Share your code, or add a friend with theirs.</p>'}
     ${out.length?`<h3 class="olh">Sent</h3>`+out.map(l=>frRow(otherOf(l),'Request sent',`<button class="btn sm" data-frno="${l.id}">Cancel</button>`)).join(''):''}
-    ${Object.keys(played).length?`<h3 class="olh">People you’ve played</h3>`+Object.values(played).slice(0,8).map(p=>frRow(p,'From your challenges',`<button class="btn sm" data-fradd="${p.uid}">Add friend</button>`)).join(''):''}`;
+    ${Object.keys(played).length?`<h3 class="olh">People you’ve played</h3>`+Object.values(played).slice(0,8).map(p=>frRow(p,'From your challenges',`<button class="btn sm" data-fradd="${p.uid}">Add friend</button>`)).join(''):''}${hiddenHTML()}`;
   $('#frAdd').onsubmit=e=>{e.preventDefault();addByCode($('#frIn').value)};
 }
 async function friendsOpen(){
@@ -1985,14 +2036,14 @@ let LBT='daily';
 $('#lbTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;LBT=b.dataset.t;lbPaint()};
 function lbPaint(){
   $('#lbTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===LBT));
-  const daily=LBT==='daily';$('#lb').hidden=daily;$('#lbFoot').hidden=daily;$('#lbD').hidden=!daily;
+  const daily=LBT==='daily',mine=LBT==='me';$('#lb').hidden=daily||mine;$('#lbFoot').hidden=daily||mine;$('#lbD').hidden=!daily;$('#lbMe').hidden=!mine;if(mine)lbMe();
   if(daily)lbDaily();
 }
 async function lbDaily(){
   const el=$('#lbD');el.innerHTML='<p class="empty">Loading today’s times…</p>';
   try{
     await FB.token();const uid=FB.uid(),k=dayKey();
-    const rows=(await FB.list(`/daily/${k}/times`)).filter(x=>x.data.solved).sort((a,b)=>a.data.ms-b.data.ms).slice(0,30);
+    const rows=(await FB.list(`/daily/${k}/times`)).filter(x=>x.data.solved&&!HIDE[x.id]).sort((a,b)=>a.data.ms-b.data.ms).slice(0,30);
     if(!rows.length){el.innerHTML='<p class="empty">No one has solved today’s hand yet. Be the first!</p>';return}
     if(me&&!LINKS.length)await loadLinks().catch(()=>{});
     const ids=rows.map(r=>r.id).filter(i=>i!==uid),got=await FB.batchGet(ids.map(i=>'/players/'+i)).catch(()=>({}));
@@ -2003,8 +2054,8 @@ async function lbDaily(){
       else if(fr.has(r.id)||p.open===true)act=`<button class="icb red" data-lbch="${r.id}" aria-label="Challenge ${esc(d.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z"/></svg></button>`;
       else if(pend.has(r.id))act='<small>requested</small>';
       else if(!hidden)act=`<button class="icb" data-lbadd="${r.id}" aria-label="Add ${esc(d.name)} as a friend"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg></button>`;
-      return`<li class="${r.id===uid?'me':''}"><span class="rk">${i+1}</span><i style="--c:${avC(d.color)}"></i><b>${esc(d.name)}</b><span class="tm">${fmtT(d.ms)}</span>${act}</li>`}).join('')}</ol>
-      <p class="foot">⚡ challenges friends and anyone open to challenges. <b>+</b> sends a friend request.</p>`;
+      return`<li class="${r.id===uid?'me':''}"><span class="rk">${i+1}</span><i style="--c:${avC(d.color)}"></i>${r.id===uid?`<b>${esc(nm(d.name))}</b>`:`<b><button class="lbname" data-lbhide="${r.id}" data-n="${esc(nm(d.name))}">${esc(nm(d.name))}</button></b>`}<span class="tm">${fmtT(d.ms)}</span>${act}</li>`}).join('')}</ol>
+      <p class="foot">⚡ challenges friends and anyone open to challenges. <b>+</b> sends a friend request. Tap a name to hide that player.</p>`;
   }catch(e){el.innerHTML=`<p class="empty">${offline(e)?'You’re offline. Today’s board needs a connection.':'Couldn’t load today’s board.'}</p>`}
 }
 document.addEventListener('click',async e=>{
@@ -2181,6 +2232,191 @@ function applySnap(s){
 if(resumeState()){const b=$('#boot');if(b)b.remove()}
 
 
+
+
+
+/* ---------- sound + buzz (switch in Settings) ---------- */
+const FXON=()=>localStorage.getItem('make24fx')!=='off';
+let AC=null;
+function fx(kind){
+  if(!FXON())return;
+  try{if(navigator.vibrate)navigator.vibrate(kind==='win'?[30,40,60]:kind==='miss'?[90]:8)}catch(e){}
+  if(kind==='tap')return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+    const notes=kind==='win'?[[523,0],[659,.09],[784,.18],[1047,.27]]:[[220,0],[175,.12]];
+    for(const [f,d] of notes){const o=AC.createOscillator(),g=AC.createGain();o.type=kind==='win'?'triangle':'sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.18,t+d+.015);g.gain.exponentialRampToValueAtTime(.001,t+d+(kind==='win'?.35:.25));
+      o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.4)}}catch(e){}
+}
+$('#pfFx').onclick=()=>{localStorage.setItem('make24fx',FXON()?'off':'on');$('#pfFx').setAttribute('aria-pressed',FXON());if(FXON())fx('win')};
+$('#pfFx').setAttribute('aria-pressed',FXON());
+
+/* ---------- names: keep it kind ---------- */
+const BAD_SUB=['fuck','fuk','shit','bitch','cunt','pussy','asshole','bastard','slut','whore','fag','nigg','nigga','retard','penis','vagina','porn','nazi','hitler','dildo','boob','tits','cum','jizz','wank','twat','rape','kkk','sexy','horny','nude','naked','piss','crap','damn','hell0'];
+const BAD_WORD=['ass','cock','dick','sex','kill','die','hoe','fat','ugly','stupid','idiot','dumb','loser','hate','poop','butt'];
+function badName(n){
+  const t=String(n||'').toLowerCase().replace(/[0@4]/g,c=>({'0':'o','@':'a','4':'a'}[c])).replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/[5$]/g,'s').replace(/7/g,'t');
+  const flat=t.replace(/[^a-z]/g,''),words=t.split(/[^a-z]+/).filter(Boolean);
+  return BAD_SUB.some(w=>flat.includes(w))||words.some(w=>BAD_WORD.includes(w));
+}
+const nm=n=>badName(n)?'Player':n;
+
+/* ---------- hide a player: off your boards; their requests and challenges don't reach you ---------- */
+let HIDE=lsGet('make24hide',{});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lbhide]');if(!b)return;e.stopPropagation();
+  const id=b.dataset.lbhide,n=b.dataset.n;$('#lbo').hidden=true;
+  olOpen('hide','Hide '+n+'?','',`<p class="olp">You won’t see ${esc(n)} on leaderboards, and their friend requests and challenges won’t reach you. You can undo this in Friends.</p>`,
+    `<button class="btn" data-olclose>Cancel</button><button class="btn red" id="hideGo">Hide</button>`);
+  $('#hideGo').onclick=async()=>{HIDE[id]={name:n,at:Date.now()};lsSet('make24hide',HIDE);
+    const l=LINKS.find(l=>otherOf(l).uid===id);if(l&&l.status!=='friends')await dropLink(l).catch(()=>{});
+    olClose();toast(n+' is hidden')};
+},true);
+function hiddenHTML(){const ids=Object.keys(HIDE);if(!ids.length)return'';
+  return`<h3 class="olh">Hidden players</h3>${ids.map(id=>`<div class="frrow"><span class="cmain"><b>${esc(HIDE[id].name)}</b><small>Hidden</small></span><button class="btn sm" data-unhide="${id}">Unhide</button></div>`).join('')}`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-unhide]');if(!b)return;delete HIDE[b.dataset.unhide];lsSet('make24hide',HIDE);b.closest('.frrow').remove()});
+
+/* ---------- my stats ---------- */
+function lbMe(){
+  const el=$('#lbMe'),m=me||meNow(),s=P[key(m.name)]||{solved:0,missed:0,best:0,fast:'',total:0},st=STATS[key(m.name)]||{};
+  const played=s.solved+s.missed,avg=s.solved?(s.total/s.solved):0;
+  const days=Object.keys(D).filter(k=>D[k].done),dsol=days.filter(k=>D[k].solved),dbest=dsol.length?Math.min(...dsol.map(k=>D[k].ms)):0;
+  const lvRow=(lv,label,c)=>{const l=st[lv]||{n:0,s:0,t:0},pc=l.n?Math.round(100*l.s/l.n):0;
+    return`<div><span>${label}</span><span class="bar"><i style="width:${pc}%;--c:${c}"></i></span><small>${l.n?`${pc}% · ${l.s?(l.t/l.s).toFixed(1)+'s':'–'}`:'not yet'}</small></div>`};
+  el.innerHTML=`<div class="stgrid"><span><b>${played}</b><small>Played</small></span><span><b>${played?Math.round(100*s.solved/played)+'%':'–'}</b><small>Solved</small></span><span><b>${s.best||0}</b><small>Best in a row</small></span>
+    <span><b>${s.fast!==''&&s.fast!==undefined?(+s.fast).toFixed(1)+'s':'–'}</b><small>Fastest</small></span><span><b>${avg?avg.toFixed(1)+'s':'–'}</b><small>Average</small></span><span><b>${dailyStreak()}</b><small>Daily streak</small></span></div>
+    <p class="sth">By difficulty · solved · average time</p><div class="stlv">${lvRow('easy','Easy','#2f9e44')}${lvRow('medium','Medium','#e8930c')}${lvRow('hard','Hard','#e0313f')}</div>
+    <p class="sth">Daily 24</p><div class="stgrid"><span><b>${days.length}</b><small>Days played</small></span><span><b>${dsol.length}</b><small>Solved</small></span><span><b>${dbest?fmtT(dbest):'–'}</b><small>Best time</small></span></div>
+    <p class="foot">Solo and in-person games played as ${esc(m.name)} on this phone.</p>`;
+}
+
+/* ---------- add to home screen ---------- */
+let INSTALL=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e;instPaint()});
+function instPaint(){
+  const old=$('#inst');if(old)old.remove();
+  if(PUSH.standalone||localStorage.getItem('make24inst')==='no'||!me)return;
+  const ios=PUSH.ios;if(!INSTALL&&!ios)return;
+  const n=+localStorage.getItem('make24opens')||0;if(n<2)return;     // not on the very first visit
+  const el=document.createElement('div');el.id='inst';el.className='inst';
+  el.innerHTML=`<span>📲 ${ios?'Add Make 24 to your Home Screen: tap Share, then “Add to Home Screen”.':'Add Make 24 to your home screen for quick play and alerts.'}</span>${ios?'':'<button class="btn main" id="instGo">Add</button>'}<button class="x" id="instX" aria-label="Not now">×</button>`;
+  const menu=$('#menu');if(!menu)return;menu.appendChild(el);
+  $('#instX').onclick=()=>{localStorage.setItem('make24inst','no');el.remove()};
+  const g=$('#instGo');if(g)g.onclick=async()=>{if(!INSTALL)return;INSTALL.prompt();const r=await INSTALL.userChoice.catch(()=>({}));INSTALL=null;if(r.outcome)localStorage.setItem('make24inst','no');el.remove()};
+}
+localStorage.setItem('make24opens',(+localStorage.getItem('make24opens')||0)+1);
+setTimeout(instPaint,1500);
+
+/* ---------- daily reminder: the alert worker nudges at 5 PM (your time) if today's hand isn't played ---------- */
+const DREM=()=>localStorage.getItem('make24drem')==='on';
+function dailySync(){
+  if(!DREM()||PUSH.state()!=='on'||!navigator.onLine)return;const k=dayKey();
+  PUSH.post('/daily',{on:true,hour:17,tz:new Date().getTimezoneOffset(),done:(D[k]||{}).done?k:'',streak:dailyStreak()}).catch(()=>{});
+}
+$('#pfDaily').onclick=async()=>{const b=$('#pfDaily');b.disabled=true;
+  try{if(DREM()){localStorage.setItem('make24drem','off');await PUSH.post('/daily',{on:false}).catch(()=>{})}
+      else{localStorage.setItem('make24drem','on');dailySync()}}
+  finally{b.disabled=false;pfPushPaint()}};
+// once per day per launch: keep the time zone and streak fresh
+if(DREM()&&localStorage.getItem('make24dremDay')!==dayKey()){localStorage.setItem('make24dremDay',dayKey());setTimeout(dailySync,4000)}
+
+/* ---------- accounts: guests by default; save with Google or email to get it back on another phone ---------- */
+const GOOGLE_CLIENT_ID='';   // filled in once Google sign-in is switched on in Firebase
+const IDT='https://identitytoolkit.googleapis.com/v1/accounts:';
+const ACC_ERR={EMAIL_EXISTS:'That email already has an account. Tap “I already have an account” to sign in.',INVALID_LOGIN_CREDENTIALS:'That email and password don’t match.',INVALID_PASSWORD:'That email and password don’t match.',EMAIL_NOT_FOUND:'That email and password don’t match.',INVALID_EMAIL:'That doesn’t look like an email address.',MISSING_PASSWORD:'Type a password.',WEAK_PASSWORD:'Use at least 6 characters for the password.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a few minutes and try again.',OPERATION_NOT_ALLOWED:'Signing in this way isn’t switched on yet.',CREDENTIAL_TOO_OLD_LOGIN_AGAIN:'Please sign in again.',FEDERATED_USER_ID_ALREADY_LINKED:'That Google account already has a Make 24 account.'};
+async function idt(op,body){
+  const r=await fetch(IDT+op+'?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const m=((j.error&&j.error.message)||'').split(' ')[0];throw Object.assign(new Error(m||'HTTP '+r.status),{acc:m})}
+  return j;
+}
+const accMsg=e=>ACC_ERR[e&&e.acc]||(offline(e)?'You’re offline. Try again when you’re connected.':'Something went wrong. Try again.');
+const acct=()=>FB.a&&FB.a.acct;
+function acctPaint(){
+  const el=$('#pfAcct');if(!el)return;const a=acct();
+  el.innerHTML=a?`<p>Signed in as <b>${esc(a.email||'your Google account')}</b><br><small>Use the same ${a.prov==='google'?'Google account':'email'} on another phone to get everything back.</small></p><button class="btn" id="acOut">Sign out</button>`
+    :`<p><b>You’re playing as a guest</b><br><small>Save your account to keep your friends, friend code and challenges if you change phones.</small></p><div class="row"><button class="btn main" id="acSave">Save my account</button><button class="btn" id="acIn">Sign in</button></div>`;
+  const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+  on('#acSave',()=>{$('#profo').hidden=true;acctOpen('save')});on('#acIn',()=>{$('#profo').hidden=true;acctOpen('in')});
+  on('#acOut',acctSignOutAsk);
+}
+let ACM='save',ACFROM=null;
+function acctOpen(mode,from){
+  ACM=mode;if(from!==undefined)ACFROM=from;const save=mode==='save';
+  olOpen('acct',save?'Save your account':'Sign in',save?'Keep everything if you change phones':'Get your friends and challenges back on this phone',
+   `<div class="acct">
+     ${GOOGLE_CLIENT_ID?`<div class="gwrap" id="gBtn"></div><p class="or">or</p>`:''}
+     <label class="mef" for="acE">Email</label><input class="mein" id="acE" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
+     <label class="mef" for="acP">Password</label><input class="mein" id="acP" type="password" autocomplete="${save?'new-password':'current-password'}" placeholder="${save?'At least 6 characters':'Your password'}">
+     ${!save&&me&&FB.uid()&&!acct()?'<p class="warn">This phone’s guest player will be replaced by your account.</p>':''}
+     <button class="go" id="acGo">${save?'SAVE ACCOUNT':'SIGN IN'}</button>
+     <div class="lnks">${save?'<span></span><button class="lnk" id="acSwap">I already have an account</button>':'<button class="lnk" id="acForgot">Forgot password?</button>'+(ACFROM==='welcome'?'':'<button class="lnk" id="acSwap">New here? Save this player</button>')}</div>
+   </div>`,'');
+  $('#acGo').onclick=acctEmail;$('#acP').onkeydown=e=>{if(e.key==='Enter')acctEmail()};
+  const sw=$('#acSwap');if(sw)sw.onclick=()=>acctOpen(save?'in':'save');
+  const fg=$('#acForgot');if(fg)fg.onclick=acctForgot;
+  if(GOOGLE_CLIENT_ID)gsiButton();
+}
+async function acctEmail(){
+  const email=$('#acE').value.trim(),pw=$('#acP').value,b=$('#acGo');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){olNote(ACC_ERR.INVALID_EMAIL,'no');return}
+  if(pw.length<6){olNote(ACC_ERR.WEAK_PASSWORD,'no');return}
+  b.disabled=true;
+  try{
+    if(ACM==='save'){const j=await idt('update',{idToken:await FB.token(),email,password:pw,returnSecureToken:true});await acctDone(j,'email',email)}
+    else{const j=await idt('signInWithPassword',{email,password:pw,returnSecureToken:true});await acctDone(j,'email',email)}
+  }catch(e){olNote(accMsg(e),'no')}finally{const g=$('#acGo');if(g)g.disabled=false}
+}
+async function acctForgot(){
+  const email=$('#acE').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){olNote('Type your email first, then tap “Forgot password?”.','no');return}
+  try{await idt('sendOobCode',{requestType:'PASSWORD_RESET',email});olNote('If that email has an account, a reset link is on its way.','ok')}catch(e){olNote(accMsg(e),'no')}
+}
+/* Google: the button comes from Google's own sign-in script */
+function gsiButton(){
+  const draw=()=>{const el=$('#gBtn');if(!el||!window.google||!google.accounts)return;
+    google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:r=>acctGoogle(r.credential),ux_mode:'popup'});
+    google.accounts.id.renderButton(el,{theme:'filled_black',size:'large',shape:'pill',text:ACM==='save'?'continue_with':'signin_with',width:Math.min(320,el.clientWidth||300)})};
+  if(window.google&&google.accounts)return draw();
+  if(!document.getElementById('gsiJs')){const sc=document.createElement('script');sc.id='gsiJs';sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=draw;document.head.appendChild(sc)}else document.getElementById('gsiJs').addEventListener('load',draw);
+}
+async function acctGoogle(cred){
+  const body={postBody:'id_token='+encodeURIComponent(cred)+'&providerId=google.com',requestUri:location.origin,returnSecureToken:true,returnIdpCredential:true};
+  try{
+    if(ACM==='save'){
+      try{const j=await idt('signInWithIdp',{...body,idToken:await FB.token()});return await acctDone(j,'google')}
+      catch(e){if(e.acc!=='FEDERATED_USER_ID_ALREADY_LINKED')throw e;
+        olNote('That Google account already has a Make 24 account. Signing you in to it…','ok')}
+    }
+    const j=await idt('signInWithIdp',body);await acctDone(j,'google');
+  }catch(e){olNote(accMsg(e),'no')}
+}
+/* after saving or signing in: same player → just remember it; another player → load their profile and restart */
+async function acctDone(j,prov,email){
+  const prev=FB.uid();
+  FB.a={uid:j.localId,idToken:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000,acct:{prov,email:email||j.email||''}};lsSet('make24auth',FB.a);
+  if(prev===j.localId){olClose();acctPaint();ensureProfile(true).catch(()=>{});toast('Account saved ✓');return}
+  const p=await FB.get('/players/'+j.localId).catch(()=>null),d=p&&p.data;
+  if(d&&d.name){me={name:d.name,color:d.color||COLORS[4]};if(d.code)me.code=d.code;lsSet('make24me',me);lsSet('make24priv',{lb:d.lb!==false,open:!!d.open});
+    lsSet('make24chals',(d.chals||[]).map(id=>({id,at:Date.now()})))}
+  else lsSet('make24chals',[]);
+  ['make24chd','make24seen','make24seenAt','make24chstart'].forEach(k=>localStorage.removeItem(k));
+  if(localStorage.getItem('make24push')==='on'){await PUSH.off().catch(()=>{});localStorage.setItem('make24push','resub')}
+  lsSet(RES_KEY,{at:0,view:'home'});lsSet('make24toured',1);sessionStorage.setItem('make24hello',me?me.name:'');
+  location.reload();
+}
+function acctSignOutAsk(){
+  $('#profo').hidden=true;
+  olOpen('acct','Sign out?','You can sign back in any time',`<p class="olp">This phone will start over as a new guest. Your account, friends and challenges stay saved with ${esc((acct()||{}).email||'your account')}.</p>`,
+    `<button class="btn" data-olclose>Stay signed in</button><button class="btn red" id="acOutGo">Sign out</button>`);
+  $('#acOutGo').onclick=async()=>{
+    if(localStorage.getItem('make24push')==='on')await PUSH.off().catch(()=>{});
+    ['make24auth','make24me','make24priv','make24chals','make24chd','make24seen','make24seenAt','make24chstart','make24push'].forEach(k=>localStorage.removeItem(k));
+    lsSet(RES_KEY,{at:0,view:'home'});location.reload()};
+}
+$('#pfHave').onclick=()=>{$('#profo').hidden=true;acctOpen('in','welcome')};
+// signed in on a new phone: switch alerts back on for this account, say hello
+if(localStorage.getItem('make24push')==='resub'){localStorage.setItem('make24push','off');PUSH.on().catch(()=>{})}
+{const h=sessionStorage.getItem('make24hello');if(h!==null){sessionStorage.removeItem('make24hello');setTimeout(()=>toast(h?'Welcome back, '+h+'!':'Signed in ✓'),600)}}
+
 /* ---------- the phone's back button walks back one screen ---------- */
 const vis=sel=>{const e=$(sel);return e&&!e.hidden};
 function atRoot(){return !$('#home').hidden&&!$('#menu').hidden&&!['#olo','#lbo','#helpo','#tour','#cres','#scores','#winner','#solve','#pauseo'].some(vis)&&(!vis('#profo')||$('#pfX').hidden)}
@@ -2210,7 +2446,7 @@ document.addEventListener('click',()=>setTimeout(navSync,0));
 setInterval(navSync,400);
 $('#olBk').onclick=()=>goBack();
 
-window.__m24={snapState,goBack,socialRefresh,checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
+window.__m24={snapState,goBack,badName,nm,dayKey,chs:()=>CHS,socialRefresh,checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
 renderSetup();renderBoard();renderOnline();showStep(1);
 }
 </script>

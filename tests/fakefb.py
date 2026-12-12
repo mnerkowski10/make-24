@@ -138,7 +138,7 @@ class FakeFB:
         if seg[0] == "ab" and len(seg) == 2:
             return seg[1] == uid and _plain(new.get("variant")) in ("fraunces", "rubik")
         if seg[0] == "players" and len(seg) == 2:
-            return seg[1] == uid and set(new) <= {"name", "color", "pushToken", "updatedAt", "code", "lb", "open", "seen"}
+            return seg[1] == uid and set(new) <= {"name", "color", "pushToken", "updatedAt", "code", "lb", "open", "seen", "chals"}
         if seg[0] == "codes" and len(seg) == 2:
             ok = re.match(r"^[A-Z]{3,4}-[A-Z0-9]{3}$", seg[1]) and _plain(new.get("uid")) == uid
             return bool(ok) and (old is None or _plain(old.get("uid")) == uid)
@@ -176,6 +176,25 @@ class FakeFB:
         u = urllib.parse.urlparse(req.url)
         q = urllib.parse.parse_qs(u.query)
         if "identitytoolkit" in u.netloc:
+            body = json.loads(req.post_data or "{}")
+            emails = self.__dict__.setdefault("emails", {})      # email -> (password, uid)
+            op = u.path.rsplit("/", 1)[-1]
+            if op == "accounts:update":                          # save a guest: add email + password to the same uid
+                uid = self.tokens.get(body.get("idToken"))
+                if uid is None: return _err(400, "INVALID_ID_TOKEN")
+                if body["email"] in emails: return 400, {"error": {"message": "EMAIL_EXISTS"}}
+                if len(body.get("password", "")) < 6: return 400, {"error": {"message": "WEAK_PASSWORD : Password should be at least 6 characters"}}
+                emails[body["email"]] = (body["password"], uid)
+                tok = "tok-" + uid + "-e"; self.tokens[tok] = uid
+                return 200, {"localId": uid, "email": body["email"], "idToken": tok, "refreshToken": "ref-" + uid, "expiresIn": "3600"}
+            if op == "accounts:signInWithPassword":
+                e = emails.get(body.get("email"))
+                if not e or e[0] != body.get("password"): return 400, {"error": {"message": "INVALID_LOGIN_CREDENTIALS"}}
+                uid = e[1]; tok = "tok-" + uid + "-s"; self.tokens[tok] = uid
+                return 200, {"localId": uid, "email": body["email"], "idToken": tok, "refreshToken": "ref-" + uid, "expiresIn": "3600"}
+            if op == "accounts:sendOobCode":
+                self.__dict__.setdefault("resets", []).append(body.get("email"))
+                return 200, {"email": body.get("email")}
             uid = f"{len(self.tokens) + 1}uid{self.n}"     # starts with a digit on purpose: field paths need backticks
             tok = "tok-" + uid
             self.tokens[tok] = uid

@@ -153,6 +153,28 @@ function cors(req) {
   return { 'Access-Control-Allow-Origin': ok ? o : ORIGINS[0], 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
 }
 
+
+// ---------- daily reminder: runs every hour (Cron Trigger "0 * * * *") ----------
+const localDay = (now, tz) => { const d = new Date(now - tz * 60000); return [d.getUTCFullYear(), String(d.getUTCMonth() + 1).padStart(2, '0'), String(d.getUTCDate()).padStart(2, '0')].join('-') };
+async function dailyReminders(env, now = Date.now()) {
+  let cursor, sent = 0;
+  do {
+    const page = await env.SUBS.list({ prefix: 'd:', cursor });
+    for (const k of page.keys) {
+      const rec = JSON.parse(await env.SUBS.get(k.name) || 'null'); if (!rec || !rec.on) continue;
+      const day = localDay(now, rec.tz), hour = new Date(now - rec.tz * 60000).getUTCHours();
+      if (hour !== rec.hour || rec.done === day || rec.sent === day) continue;
+      const uid = k.name.slice(2), subs = await subsOf(env, uid), keep = [];
+      const msg = { title: 'Today\u2019s hand is ready \u{1F0CF}', body: rec.streak > 1 ? `Keep your ${rec.streak}-day streak going. Can you make 24?` : 'Four new cards. Can you make 24?', url: APP, tag: 'daily-' + day };
+      for (const s of subs) { try { const st = await sendPush(s, msg, env); if (st === 404 || st === 410) continue; if (st < 300) sent++ } catch (e) { } keep.push(s) }
+      if (keep.length !== subs.length) await env.SUBS.put('s:' + uid, JSON.stringify(keep));
+      rec.sent = day; await env.SUBS.put(k.name, JSON.stringify(rec));
+    }
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  return sent;
+}
+
 export default {
   async fetch(req, env) {
     const h = cors(req), json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...h, 'Content-Type': 'application/json' } });
@@ -190,6 +212,15 @@ export default {
       return json({ ok: true, sent, devices: subs.length });
     }
 
+
+    if (path === '/daily') {                                     // daily reminder settings for the caller
+      const hour = Math.max(0, Math.min(23, parseInt(body.hour, 10) || 17)), tz = Math.max(-840, Math.min(840, parseInt(body.tz, 10) || 0));
+      const old = JSON.parse(await env.SUBS.get('d:' + who.uid) || '{}');
+      if (!body.on) { await env.SUBS.delete('d:' + who.uid); return json({ ok: true, on: false }) }
+      const rec = { on: true, hour, tz, done: /^\d{4}-\d\d-\d\d$/.test(body.done || '') ? body.done : (old.done || ''), streak: Math.max(0, Math.min(9999, parseInt(body.streak, 10) || 0)), sent: old.sent || '' };
+      await env.SUBS.put('d:' + who.uid, JSON.stringify(rec));
+      return json({ ok: true, on: true });
+    }
     if (path === '/notify' && (body.ev === 'request' || body.ev === 'accepted')) {
       const to = String(body.to || ''), ev = body.ev;
       if (!/^[A-Za-z0-9]{6,64}$/.test(to) || to === who.uid) return json({ error: 'bad' }, 400);
@@ -235,4 +266,5 @@ export default {
     }
     return json({ error: 'path' }, 404);
   },
+  async scheduled(event, env, ctx) { ctx.waitUntil(dailyReminders(env)) },
 };
