@@ -917,7 +917,9 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 #count button b::before{top:9px;left:10px}#count button b::after{bottom:9px;right:10px;transform:rotate(180deg)}
 #count button small{display:grid;gap:2px;font:600 13.5px/1.3 Manrope,sans-serif!important;color:#5b6684!important;text-align:left}
 #count button small::before{content:attr(data-t);font:700 21px/1.15 var(--disp);color:var(--cink)}
-#count button[aria-pressed=true]{transform:none;box-shadow:0 0 0 4px var(--red),0 3px 0 #d9d2c0,0 14px 22px -12px #000}
+#count button[aria-pressed=true]{transform:none;background:var(--red);box-shadow:inset 0 0 0 5px var(--red),inset 0 0 0 6.5px rgba(251,247,238,.75),0 3px 0 #9b1c28,0 14px 22px -12px #000}
+#count button[aria-pressed=true]::before{opacity:0}
+#count button[aria-pressed=true] small{color:rgba(255,255,255,.85)!important}#count button[aria-pressed=true] small::before{color:#fff}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
