@@ -19,6 +19,7 @@ def open_friends(pg):
 
 def add_code(pg, code):
     pg.evaluate("() => { const n = document.querySelector('#frB .olnote'); if (n) n.remove() }")
+    if pg.is_hidden("#frAdd"): pg.click("[data-fropen]")
     pg.fill("#frIn", code)
     pg.click("#frAdd button")
     pg.wait_for_selector("#frB .olnote")
@@ -42,13 +43,13 @@ def test_friend_code_request_accept_then_challenge(open_game):
     wait_push(b, ("notify", {"ev": "request", "to": ua}))
     link = fb.data(f"links/{'_'.join(sorted([ua, ub]))}")
     assert link["status"] == "pending" and link["from"] == ub
-    assert "Request sent" in b.inner_text("#frB")
+    assert "1 sent request" in b.inner_text("#frB")
 
     # Mark sees the request (badge on the Friends button), and accepts
     a.evaluate("__m24.socialRefresh()")
     a.wait_for_selector("#frBadge:not([hidden])")
     open_friends(a)
-    assert "Wants to be friends" in a.inner_text("#frB")
+    assert "Sent you a request" in a.inner_text("#frB")
     a.click("[data-fryes]")
     a.wait_for_function("() => document.querySelector('#frB').innerText.includes('now friends')")
     wait_push(a, ("notify", {"ev": "accepted", "to": ub}))
@@ -56,7 +57,7 @@ def test_friend_code_request_accept_then_challenge(open_game):
     assert a.is_hidden("#frBadge")
 
     # someone else can't accept on Mark's behalf, or read the link
-    assert "1 friend" in a.inner_text("#frB") and "Ben" in a.inner_text("#frB")
+    assert "FRIENDS · 1" in a.inner_text("#frB").upper() and "Ben" in a.inner_text("#frB")
 
     # challenge Ben straight from the friends list: he's invited and gets an alert
     a.click("[data-frch]")
@@ -129,3 +130,15 @@ def test_privacy_switches_and_code_on_profile(open_game):
         a.wait_for_timeout(100)
     assert fb.data(f"players/{ua}")["lb"] is False
     assert a.errors == []
+
+
+def test_invite_link_sends_a_friend_request(open_game):
+    fb = FakeFB()
+    a = open_game(fb=fb)
+    code_a = open_friends(a)
+    b = open_game(fb=fb, path=f"/index.html?add={code_a}", me={"name": "Ben", "color": "#1c7ed6"})
+    b.wait_for_function("() => !localStorage.getItem('make24addPending') && __m24.FB.uid()", timeout=8000)
+    b.wait_for_timeout(500)
+    assert "add=" not in b.url
+    b.click("#frBtn"); b.wait_for_selector("[data-frsent]")
+    b.click("[data-frsent]"); assert "Request sent" in b.inner_text("#frB")

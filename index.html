@@ -956,6 +956,25 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 @media (max-height:700px){.prof.modal .pfgrp>.pfpush,.prof.modal .pfgrp>.pfrow{min-height:46px;padding:5px 14px}.prof.modal .pfme{padding:8px 14px}.prof.modal .pin{gap:8px;padding-top:14px;padding-bottom:14px}.pfi{width:28px;height:28px}}
 @media (max-width:370px){.prof.modal .pfstyle .pffont button{padding:0 9px;font-size:13px}}
 .prof.modal .pfme{margin-top:4px}
+
+/* friends: add + invite on top, sections below */
+.frtop{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.frtop .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;font-weight:700}
+.frtop svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.frb-add{background:#fbf7ee!important;color:#14213d!important;box-shadow:0 3px 0 #c9bfa6!important;border:0!important}
+.frb-inv{background:var(--red)!important;color:#fff!important;box-shadow:0 3px 0 #9b1c28!important;border:0!important}
+.frcode{display:block!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:-2px 0 0;text-align:center;font:500 13.5px Manrope,sans-serif;color:#9aa6c2}
+.frcode b{color:#fff;letter-spacing:.08em;font:800 14px Manrope,sans-serif!important}.frcode .lnk{font-size:13.5px}
+.frh{margin:8px 2px 6px;font:800 11px Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9aa6c2}
+.frg{display:grid;background:rgba(5,14,36,.45);border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden}
+.frg .frrow{border:0!important;padding:10px 14px}.frg .frrow+.frrow{border-top:1px solid rgba(255,255,255,.08)!important}
+.frch{width:44px;padding:0!important;display:grid;place-items:center}.frch svg{width:18px;height:18px;fill:#fff;stroke:none}
+.btn.red{background:var(--red);color:#fff;border-color:transparent;box-shadow:0 3px 0 #9b1c28}
+.frsent{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%;color:#fff}
+.frsent b{flex:1;font:600 15px Manrope,sans-serif}.frsent small{color:#9aa6c2;font:500 13px Manrope,sans-serif}
+.frsent .chev{width:16px;height:16px;fill:none;stroke:#7c88a8;stroke-width:2.2}
+.fstack{display:flex}.fstack>*{width:32px!important;height:32px!important;font-size:14px!important}.fstack>*+*{margin-left:-10px}
+.frnone{margin:0}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -2122,24 +2141,27 @@ async function acceptLink(l){await FB.patch('/links/'+l.id,{status:'friends'},['
 async function dropLink(l){await FB.del('/links/'+l.id);await loadLinks()}
 const seenTxt=p=>{if(!p||!p.seen)return'';const m=(Date.now()-p.seen)/60000;if(m<6)return'● Online now';const d=new Date(p.seen);return d.toDateString()===new Date().toDateString()?'Played today':'Last seen '+d.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
 function frRow(p,status,btns){return`<div class="frrow">${face(p,'fav')}<span class="cmain"><b>${esc(nm(p.name))}</b><small>${esc(status)}</small></span>${btns}</div>`}
+let FR_ADD=false,FR_SENT=false;
+const ICON_PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',ICON_SHARE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',ICON_BOLT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
 function friendsPaint(note){
   const el=$('#frB');if(!el)return;const uid=FB.uid();
   const inc=LINKS.filter(l=>l.status==='pending'&&l.from!==uid),out=LINKS.filter(l=>l.status==='pending'&&l.from===uid),fr=LINKS.filter(l=>l.status==='friends');
   const known=new Set(LINKS.map(l=>otherOf(l).uid));const played={};
-  Object.values(CHD).forEach(s=>s.players.forEach(p=>{if(p.uid!==uid&&!known.has(p.uid))played[p.uid]=p}));
-  el.innerHTML=`<div class="frcode"><span><small>Your friend code</small><b>${esc(me.code||'…')}</b></span><button class="icb" data-frcopy aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button><button class="icb" data-frshare aria-label="Share code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
-    <form class="fradd" id="frAdd"><input class="mein" id="frIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Add by friend code" aria-label="Friend code"><button class="btn sm main">Add</button></form>
+  Object.values(CHD).forEach(s=>s.players.forEach(p=>{if(p.uid!==uid&&!known.has(p.uid)&&!HIDE[p.uid])played[p.uid]=p}));
+  const grp=(title,rows)=>rows?`<h3 class="frh">${title}</h3><div class="frg">${rows}</div>`:'';
+  el.innerHTML=`<div class="frtop"><button class="btn frb-add" data-fropen aria-expanded="${FR_ADD}">${ICON_PLUS}Add friend</button><button class="btn frb-inv" data-frshare>${ICON_SHARE}Invite</button></div>
+    <p class="frcode">Your code is <b>${esc(me.code||'…')}</b> · <button class="lnk" data-frcopy>copy</button></p>
+    <form class="fradd" id="frAdd" ${FR_ADD?'':'hidden'}><input class="mein" id="frIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Their code" aria-label="Friend code"><button class="btn sm main">Add</button></form>
     ${note?`<p class="olnote ${note[1]}" role="status">${note[0]}</p>`:''}
-    ${inc.length?`<h3 class="olh">Requests</h3>`+inc.map(l=>frRow(otherOf(l),'Wants to be friends',`<button class="btn sm" data-frno="${l.id}">No</button><button class="btn sm main" data-fryes="${l.id}">Yes</button>`)).join(''):''}
-    <h3 class="olh">${fr.length?fr.length+' friend'+(fr.length>1?'s':''):'Friends'}</h3>
-    ${fr.length?fr.map(l=>{const o=otherOf(l);return frRow(o,seenTxt(FRP[o.uid])||'Friends',`<button class="btn sm main" data-frch="${o.uid}">Challenge</button>`)}).join(''):'<p class="olp">No friends yet. Share your code, or add a friend with theirs.</p>'}
-    ${out.length?`<h3 class="olh">Sent</h3>`+out.map(l=>frRow(otherOf(l),'Request sent',`<button class="btn sm" data-frno="${l.id}">Cancel</button>`)).join(''):''}
-    ${Object.keys(played).length?`<h3 class="olh">People you’ve played</h3>`+Object.values(played).slice(0,8).map(p=>frRow(p,'From your challenges',`<button class="btn sm" data-fradd="${p.uid}">Add friend</button>`)).join(''):''}${hiddenHTML()}`;
+    ${grp('Wants to be friends',inc.map(l=>frRow(otherOf(l),'Sent you a request',`<button class="btn sm" data-frno="${l.id}">Decline</button><button class="btn sm main" data-fryes="${l.id}">Accept</button>`)).join(''))}
+    ${fr.length?grp('Friends · '+fr.length,fr.map(l=>{const o=otherOf(l);return frRow(o,seenTxt(FRP[o.uid])||'Friends',`<button class="btn sm red frch" data-frch="${o.uid}" aria-label="Challenge ${esc(nm(o.name))}">${ICON_BOLT}</button>`)}).join('')):`<h3 class="frh">Friends</h3><p class="olp frnone">No friends yet. Tap <b>Invite</b> to send your link, or <b>Add friend</b> if you have their code.</p>`}
+    ${out.length?`<h3 class="frh">Waiting on</h3><div class="frg">${FR_SENT?out.map(l=>frRow(otherOf(l),'Request sent',`<button class="btn sm" data-frno="${l.id}">Cancel</button>`)).join(''):`<button class="frsent" data-frsent><span class="fstack">${out.slice(0,3).map(l=>face(otherOf(l),'fav')).join('')}</span><b>${out.length} sent request${out.length>1?'s':''}</b><small>Manage</small><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`}</div>`:''}
+    ${grp('People you’ve played',Object.values(played).slice(0,6).map(p=>frRow(p,'From your challenges',`<button class="btn sm" data-fradd="${p.uid}">Add</button>`)).join(''))}${hiddenHTML()}`;
   $('#frAdd').onsubmit=e=>{e.preventDefault();addByCode($('#frIn').value)};
 }
 async function friendsOpen(){
   if(!me){openProfile(true);return}
-  olOpen('friends','Friends','Add friends with their code',`<div id="frB"><p class="olp">Loading…</p></div>`,'');
+  FR_SENT=false;olOpen('friends','Friends','',`<div id="frB"><p class="olp">Loading…</p></div>`,'');
   try{await ensureProfile(true);await loadLinks();friendsPaint();
     const ids=LINKS.filter(l=>l.status==='friends').map(l=>otherOf(l).uid);
     const got=await FB.batchGet(ids.map(i=>'/players/'+i));ids.forEach(i=>{const g=got['/players/'+i];if(g)FRP[i]=g.data});friendsPaint();
@@ -2155,15 +2177,17 @@ async function addByCode(raw){
   }catch(e){friendsPaint([offline(e)?'You’re offline.':'Couldn’t add that friend. Try again.','no'])}
 }
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-fryes],[data-frno],[data-frch],[data-fradd],[data-frcopy],[data-frshare]');if(!t)return;
+  const t=e.target.closest('[data-fryes],[data-frno],[data-frch],[data-fradd],[data-frcopy],[data-frshare],[data-fropen],[data-frsent]');if(!t)return;
+  if(t.hasAttribute('data-fropen')){FR_ADD=!FR_ADD;friendsPaint();if(FR_ADD)$('#frIn').focus();return}
+  if(t.hasAttribute('data-frsent')){FR_SENT=true;friendsPaint();return}
   const L=id=>LINKS.find(l=>l.id===id);
   try{
     if(t.dataset.fryes){busy(t,true,'…');await acceptLink(L(t.dataset.fryes));friendsPaint(['You’re now friends.','ok'])}
     else if(t.dataset.frno){busy(t,true,'…');await dropLink(L(t.dataset.frno));friendsPaint()}
     else if(t.dataset.fradd){const p=Object.values(CHD).flatMap(s=>s.players).find(p=>p.uid===t.dataset.fradd);busy(t,true,'…');await sendRequest(p);friendsPaint([`Request sent to ${esc(p.name)}.`,'ok'])}
     else if(t.dataset.frch){const l=LINKS.find(l=>otherOf(l).uid===t.dataset.frch);CH_TO=otherOf(l);newChal()}
-    else if(t.dataset.frcopy){await navigator.clipboard.writeText(me.code);t.classList.add('done');setTimeout(()=>t.classList.remove('done'),1500);friendsPaint(['Code copied.','ok'])}
-    else if(t.dataset.frshare)shareText(`Add me on Make 24! My friend code is ${me.code}.`,location.origin+location.pathname,t);
+    else if(t.hasAttribute('data-frcopy')){await navigator.clipboard.writeText(me.code);t.classList.add('done');setTimeout(()=>t.classList.remove('done'),1500);friendsPaint(['Code copied.','ok'])}
+    else if(t.hasAttribute('data-frshare'))shareText(`Play Make 24 with me! Tap the link to add me as a friend (my code is ${me.code}).`,location.origin+location.pathname+'?add='+encodeURIComponent(me.code),t);
   }catch(err){friendsPaint(['Something went wrong. Try again.','no'])}
 });
 $('#frBtn').onclick=friendsOpen;
@@ -2614,6 +2638,19 @@ function gateOpen(){
 $('#gtIn').onclick=()=>{$('#gate').hidden=true;acctOpen('in','gate')};
 $('#gtMake').onclick=()=>{$('#gate').hidden=true;if(me)acctOpen('save','gate');else{PF_MAKE=true;openProfile(true)}};
 $('#gtGuest').onclick=()=>{$('#gate').hidden=true;if(!me)openProfile(true)};
+
+
+/* ---------- invite links: opening ?add=CODE sends that player a friend request ---------- */
+{const m=/[?&]add=([A-Za-z0-9-]{6,9})/.exec(location.search);if(m){localStorage.setItem('make24addPending',m[1].toUpperCase());history.replaceState(history.state,'',location.pathname)}}
+async function addPending(){
+  const c=localStorage.getItem('make24addPending');if(!c||!me)return;localStorage.removeItem('make24addPending');
+  try{await ensureProfile(true);await loadLinks();const code=c.replace(/^([A-Z]{3,4})-?([A-Z0-9]{3})$/,'$1-$2');if(code===me.code)return;
+    const g=await FB.get('/codes/'+code);if(!g)return toast('That invite link has expired.');
+    const r=await sendRequest({uid:g.data.uid,name:g.data.name,color:g.data.color});
+    toast({sent:`Friend request sent to ${g.data.name}`,pending:`You already asked ${g.data.name}`,already:`You and ${g.data.name} are friends`,accepted:`You and ${g.data.name} are now friends`}[r]);
+  }catch(e){localStorage.setItem('make24addPending',c)}
+}
+setTimeout(addPending,1500);
 
 /* ---------- the phone's back button walks back one screen ---------- */
 const vis=sel=>{const e=$(sel);return e&&!e.hidden};
