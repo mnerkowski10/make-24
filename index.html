@@ -227,7 +227,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
     <h1 id="h1a">How many at the table?</h1>
     <div class="pick" id="count" role="group" aria-label="Number of players">
       <button data-n="2"><i>2</i><b>2</b><small>Head to head</small></button>
-      <button data-n="3"><i>3</i><b>3</b><small>Three at the table</small></button>
+      <button data-n="3"><i>3</i><b>3</b><small>Three-way</small></button>
       <button data-n="4"><i>4</i><b>4</b><small>Full table</small></button>
     </div>
     <p class="note" id="modeNote"></p>
@@ -496,9 +496,6 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .shead .ibtn{width:44px;padding:0;display:grid;place-items:center;border-color:rgba(255,255,255,.25)}.shead .ibtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .stepbar[hidden]{display:none}
 .home.insetup .hhead,.home.insetup #syncAlert{display:none}
-#count{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))}
-#count button{flex-direction:row;gap:18px;justify-content:center}
-#count button small{text-align:left;min-width:9em}
 /* cards: plain cream with a thin red frame and one corner number */
 /* classic playing card: double frame, a number in two corners with the difficulty dots under it */
 .card::before,.card::after{content:"";position:absolute;pointer-events:none;border-radius:clamp(5px,4.5cqw,11px)}
@@ -882,7 +879,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .vseg button[aria-pressed="true"]{background:#fbf7ee}
 .vseg svg{width:19px;height:19px;fill:none;stroke:#b9c4de;stroke-width:2}.vseg button[aria-pressed="true"] svg{stroke:#14213d}
 /* cards in one row */
-.solo.rowv #sCards{display:flex!important;justify-content:center;width:100%!important;gap:clamp(6px,2vw,12px)}
+.solo.rowv #sCards{display:flex!important;justify-content:center;align-items:center;width:100%!important;aspect-ratio:auto!important;height:auto!important;min-height:0!important;gap:clamp(6px,2vw,12px)}
 .solo.rowv #sCards>.card{flex:0 1 calc((100% - 3 * clamp(6px,2vw,12px)) / 4);width:auto!important;min-width:0}
 .smid .chip:has(span:empty){display:none}
 .smenu .mkey{cursor:default;display:grid;gap:6px;padding:12px}.smenu .mkey:active{background:none}
@@ -908,6 +905,17 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .lrows .rec{text-align:right;display:grid;gap:1px}.lrows .rec b{font:700 18px var(--disp)}.lrows button[aria-pressed="true"] .rec b{color:#c41d2c}
 .lrows .rec small{font:600 11.5px Manrope,sans-serif;color:#9aa6c2;white-space:nowrap}.lrows button[aria-pressed="true"] .rec small{color:#5b6684}
 .lrows button:focus-visible{outline:3px solid #e9c46a;outline-offset:2px}
+
+/* player count: three game cards side by side, label centered underneath */
+#count{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:none!important;gap:clamp(10px,3.5vw,18px);align-content:center;align-items:start;padding-bottom:34px;flex:1 1 auto!important;min-height:0;max-height:none!important;align-self:stretch}
+#count button{aspect-ratio:5/7!important;min-height:0;border-radius:14px;overflow:visible;container-type:normal!important;
+  box-shadow:inset 0 0 0 6px var(--card),inset 0 0 0 8px #e0313f,inset 0 0 0 10px var(--card),inset 0 0 0 11px rgba(224,49,63,.45),0 3px 0 #d9d2c0,0 14px 22px -12px #000}
+#count button b{font-size:clamp(40px,13vw,64px)!important}
+#count button i{top:14px;left:15px}
+#count button::after{content:attr(data-n);position:absolute;bottom:14px;right:15px;transform:rotate(180deg);font:700 15px var(--disp);color:var(--red)}
+#count button small{position:absolute;top:calc(100% + 12px);left:-6px;right:-6px;text-align:center;color:#d6ddee!important;font:600 13.5px/1.25 Manrope,sans-serif!important}
+#count button[aria-pressed=true]{transform:translateY(-4px);box-shadow:inset 0 0 0 6px var(--card),inset 0 0 0 8px #e0313f,inset 0 0 0 10px var(--card),inset 0 0 0 11px rgba(224,49,63,.45),0 0 0 4px #e9c46a,0 3px 0 #d9d2c0,0 18px 26px -12px #000}
+#count button[aria-pressed=true] small{color:#fff!important}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">

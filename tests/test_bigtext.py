@@ -50,3 +50,14 @@ def test_big_text_screens(open_game, w, h):
     pg.click("#lbClose")
     setup_players(pg, ["Mark"]); grow_and_check(pg, f"game-{w}")
     pg.click("#sPause"); grow_and_check(pg, f"pause-{w}")
+
+
+@pytest.mark.parametrize("w,h", [(360, 640), (360, 690), (390, 844), (412, 780)])
+def test_one_row_view_never_scrolls_even_with_big_text(open_game, w, h):
+    pg = open_game(w, h, storage={"make24view": "row"})
+    setup_players(pg, ["Mark"]); pg.wait_for_timeout(800)
+    pg.evaluate(GROW, 1.3); pg.wait_for_timeout(150)
+    assert pg.evaluate("document.documentElement.scrollHeight <= innerHeight + 1")
+    for sel in ['#solo [data-op="+"]', "#solo .acts .btn:last-child"]:
+        el = pg.query_selector(sel)
+        assert pg.evaluate("e => e.getBoundingClientRect().bottom <= innerHeight", el), sel
