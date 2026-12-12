@@ -49,7 +49,7 @@ def test_friend_code_request_accept_then_challenge(open_game):
     a.evaluate("__m24.socialRefresh()")
     a.wait_for_selector("#frBadge:not([hidden])")
     open_friends(a)
-    assert "Sent you a request" in a.inner_text("#frB")
+    assert "New request" in a.inner_text("#frB")
     a.click("[data-fryes]")
     a.wait_for_function("() => document.querySelector('#frB').innerText.includes('now friends')")
     wait_push(a, ("notify", {"ev": "accepted", "to": ub}))

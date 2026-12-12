@@ -975,6 +975,19 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .frsent .chev{width:16px;height:16px;fill:none;stroke:#7c88a8;stroke-width:2.2}
 .fstack{display:flex}.fstack>*{width:32px!important;height:32px!important;font-size:14px!important}.fstack>*+*{margin-left:-10px}
 .frnone{margin:0}
+
+/* friends: more breathing room */
+#frB{display:grid;gap:12px;padding-top:6px}
+#frB .frtop{gap:12px}
+#frB .frcode{margin:2px 0 6px}
+#frB .frh{margin:14px 4px 0}
+#frB .frg .frrow{padding:14px 16px;gap:14px;min-height:68px}
+#frB .frg .frrow .btn.sm{min-height:40px;padding:0 14px}
+#frB .frsent{padding:14px 16px;min-height:60px}
+#frB .fradd{margin:0}
+#frB .olnote{margin:0}
+#frB .frnone{padding:4px 4px 0;line-height:1.5}
+@media (min-height:701px){.prof.modal .pin{gap:14px;padding-top:22px;padding-bottom:22px}.prof.modal .pfgrp>.pfpush,.prof.modal .pfgrp>.pfrow{min-height:58px}}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -2153,7 +2166,7 @@ function friendsPaint(note){
     <p class="frcode">Your code is <b>${esc(me.code||'…')}</b> · <button class="lnk" data-frcopy>copy</button></p>
     <form class="fradd" id="frAdd" ${FR_ADD?'':'hidden'}><input class="mein" id="frIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Their code" aria-label="Friend code"><button class="btn sm main">Add</button></form>
     ${note?`<p class="olnote ${note[1]}" role="status">${note[0]}</p>`:''}
-    ${grp('Wants to be friends',inc.map(l=>frRow(otherOf(l),'Sent you a request',`<button class="btn sm" data-frno="${l.id}">Decline</button><button class="btn sm main" data-fryes="${l.id}">Accept</button>`)).join(''))}
+    ${grp('Wants to be friends',inc.map(l=>frRow(otherOf(l),'New request',`<button class="btn sm" data-frno="${l.id}">Decline</button><button class="btn sm main" data-fryes="${l.id}">Accept</button>`)).join(''))}
     ${fr.length?grp('Friends · '+fr.length,fr.map(l=>{const o=otherOf(l);return frRow(o,seenTxt(FRP[o.uid])||'Friends',`<button class="btn sm red frch" data-frch="${o.uid}" aria-label="Challenge ${esc(nm(o.name))}">${ICON_BOLT}</button>`)}).join('')):`<h3 class="frh">Friends</h3><p class="olp frnone">No friends yet. Tap <b>Invite</b> to send your link, or <b>Add friend</b> if you have their code.</p>`}
     ${out.length?`<h3 class="frh">Waiting on</h3><div class="frg">${FR_SENT?out.map(l=>frRow(otherOf(l),'Request sent',`<button class="btn sm" data-frno="${l.id}">Cancel</button>`)).join(''):`<button class="frsent" data-frsent><span class="fstack">${out.slice(0,3).map(l=>face(otherOf(l),'fav')).join('')}</span><b>${out.length} sent request${out.length>1?'s':''}</b><small>Manage</small><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`}</div>`:''}
     ${grp('People you’ve played',Object.values(played).slice(0,6).map(p=>frRow(p,'From your challenges',`<button class="btn sm" data-fradd="${p.uid}">Add</button>`)).join(''))}${hiddenHTML()}`;
