@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Make 24</title>
-<meta name="claude:search" content="A playable version of the classic 24 math card game for one to four players. Players pick names and colours, then either play solo or lay the phone flat in landscape table mode where each player has a corner buzzer and the first to tap solves the four cards with add, subtract, multiply and divide. Scores and streaks are kept in a Google Sheet. Also known as Make 24 or the 24 puzzle.">
+<meta name="claude:search" content="A playable version of the classic 24 math card game for one to four players. Players pick names and colors, then either play solo or lay the phone flat in landscape table mode where each player has a corner buzzer and the first to tap solves the four cards with add, subtract, multiply and divide. Scores and streaks are kept in a Google Sheet. Also known as Make 24 or the 24 puzzle.">
 <link rel="manifest" href="manifest.webmanifest?v=e4">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=e4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=e4">
@@ -237,7 +237,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
     <h1 id="h1b">Who's playing?</h1>
     <div class="pl" id="plist"></div>
     <datalist id="known"></datalist>
-    <p class="note" id="nameNote">Pick a name and a colour for each player.</p>
+    <p class="note" id="nameNote">Pick a name and a color for each player.</p>
   </section>
 
   <section class="step" data-step="3" aria-labelledby="h1c" hidden>
@@ -855,14 +855,14 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
     <div class="seg two pftabs" id="pfTabs" role="group" aria-label="Profile sections"><button data-t="me" aria-pressed="true">Profile</button><button data-t="set" aria-pressed="false">Settings</button></div>
     <label class="mef pft-me" for="pfN">Your name</label>
     <input class="mein pft-me" id="pfN" maxlength="24" autocomplete="nickname" placeholder="Your name">
-    <div class="mesw pft-me" id="pfC" role="group" aria-label="Your colour"></div>
+    <div class="mesw pft-me" id="pfC" role="group" aria-label="Your color"></div>
     <label class="mef pft-me" id="pfFontL">Card font</label>
     <div class="pffont pft-me" id="pfFont" role="group" aria-labelledby="pfFontL"><button data-f="fraunces">Classic 24</button><button data-f="rubik">Rounded 24</button></div>
     <button class="pfpush" id="pfPush" data-pft="set" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">🔔</span><span><b>Challenge alerts</b><small id="pfPushS"></small></span><i class="tg" aria-hidden="true"></i></button>
     <button class="btn" id="pfPushTest" data-pft="set" hidden>Send me test alerts</button>
     <div class="pfcode" id="pfCode" hidden><span><small>Your friend code</small><b id="pfCodeV">…</b></span><button class="icb" id="pfCodeCopy" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button><button class="icb" id="pfCodeShare" aria-label="Share code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
-    <button class="pfpush pfsw" id="pfLb" data-pft="set" aria-pressed="true" hidden><span class="pfpi" aria-hidden="true">🏆</span><span><b>On leaderboards</b><small>Name and colour only</small></span><i class="tg" aria-hidden="true"></i></button>
-    <button class="pfpush pfsw" id="pfOpen" data-pft="set" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">⚡</span><span><b>Open to challenges</b><small id="pfOpenS">Off: only friends can</small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="pfpush pfsw" id="pfLb" data-pft="set" aria-pressed="true" hidden><span class="pfpi" aria-hidden="true">🏆</span><span><b>On leaderboards</b><small>Name and color only</small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="pfpush pfsw" id="pfOpen" data-pft="set" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">⚡</span><span><b>Open to challenges</b><small id="pfOpenS">Only friends can challenge you</small></span><i class="tg" aria-hidden="true"></i></button>
     <button class="btn" id="pfTour" data-pft="set" hidden>Replay “How to play”</button>
     <p class="pfmore" data-pft="set">Your friend code is on the Friends screen.</p>
     <p class="olnote" id="pfNote" role="status"></p>
@@ -1097,7 +1097,7 @@ function renderSetup(){
       <span class="pchip" aria-hidden="true">${esc((p.name.trim()[0]||String(i+1)).toUpperCase())}</span>
       <label for="pn${i}">Player ${i+1}</label>
       <input id="pn${i}" data-p="${i}" list="known" maxlength="18" autocomplete="off" placeholder="Name" value="${esc(p.name)}">
-      <div class="sw" role="group" aria-label="Colour for player ${i+1}">${COLORS.map(c=>`<button style="--c:${c}" data-p="${i}" data-c="${c}" aria-label="Colour ${c}" aria-pressed="${p.color===c}" ${used.includes(c)&&p.color!==c?'disabled':''}></button>`).join('')}</div>
+      <div class="sw" role="group" aria-label="Color for player ${i+1}">${COLORS.map(c=>`<button style="--c:${c}" data-p="${i}" data-c="${c}" aria-label="Color ${c}" aria-pressed="${p.color===c}" ${used.includes(c)&&p.color!==c?'disabled':''}></button>`).join('')}</div>
     </div>`).join('');
   $('#known').innerHTML=Object.values(P).map(s=>`<option value="${esc(s.name)}"></option>`).join('');
 }
@@ -1114,7 +1114,7 @@ $('#sty').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.styl
 $('#tgt').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.target=+b.dataset.t;saveSetup();renderSetup()};
 $('#lvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.level=b.dataset.l;saveSetup();renderSetup()};
 $('#plist').addEventListener('input',e=>{const i=e.target.dataset.p;if(i==null||e.target.tagName!=='INPUT')return;setup.players[i].name=e.target.value;saveSetup();const ch=e.target.closest('.prow').querySelector('.pchip');ch.textContent=(e.target.value.trim()[0]||String(+i+1)).toUpperCase()});
-$('#plist').addEventListener('change',e=>{ // known player: bring back their colour if it's free
+$('#plist').addEventListener('change',e=>{ // known player: bring back their color if it's free
   const i=e.target.dataset.p;if(i==null||e.target.tagName!=='INPUT')return;
   const s=P[key(e.target.value)];if(s&&COLORS.includes(s.color)&&!setup.players.slice(0,setup.n).some((p,j)=>j!=i&&p.color===s.color)){setup.players[i].color=s.color;saveSetup();renderSetup()}
 });
@@ -1128,7 +1128,7 @@ $('#start').onclick=()=>{
   players.forEach(p=>{stat(p).color=p.color});
   if(setup.n===1)startSolo();else startTable();
 };
-function alertMsg(t){if(stepN!==2)showStep(2);const n=$('#nameNote');n.textContent=t;n.classList.add('err');setTimeout(()=>{n.classList.remove('err');n.textContent='Pick a name and a colour for each player.'},2500)}
+function alertMsg(t){if(stepN!==2)showStep(2);const n=$('#nameNote');n.textContent=t;n.classList.add('err');setTimeout(()=>{n.classList.remove('err');n.textContent='Pick a name and a color for each player.'},2500)}
 let stepN=1;
 function showStep(n){stepN=n;$('.stepbar').hidden=setup.n===1;$$('#home .step').forEach(st=>st.hidden=+st.dataset.step!==n);
   $$('#steps button').forEach(b=>{const k=+b.dataset.step;b.setAttribute('aria-current',k===n?'step':'false');b.classList.toggle('done',k<n)});
@@ -1343,7 +1343,7 @@ const fmtT=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).pa
 /* ---------- your online name ---------- */
 let me=lsGet('make24me',null);
 const meNow=()=>me||{name:(setup.players[0].name||'').trim(),color:setup.players[0].color||COLORS[0]};
-function meFields(id){if(me)return`<p class="olp asme">Playing as <i style="--c:${me.color}"></i><b>${esc(me.name)}</b> · <button class="lnk" data-prof>Change</button></p>`;const m=meNow(),cs=COLORS.slice(0,6);if(!cs.includes(m.color))cs[5]=m.color;return`<label class="mef" for="${id}N">Your name</label><input class="mein" id="${id}N" maxlength="24" autocomplete="nickname" placeholder="Name" value="${esc(m.name)}"><div class="mesw" id="${id}C" role="group" aria-label="Your colour">${cs.map(c=>`<button data-c="${c}" style="--c:${c}" aria-label="Colour" aria-pressed="${c===m.color}"></button>`).join('')}</div>`}
+function meFields(id){if(me)return`<p class="olp asme">Playing as <i style="--c:${me.color}"></i><b>${esc(me.name)}</b> · <button class="lnk" data-prof>Change</button></p>`;const m=meNow(),cs=COLORS.slice(0,6);if(!cs.includes(m.color))cs[5]=m.color;return`<label class="mef" for="${id}N">Your name</label><input class="mein" id="${id}N" maxlength="24" autocomplete="nickname" placeholder="Name" value="${esc(m.name)}"><div class="mesw" id="${id}C" role="group" aria-label="Your color">${cs.map(c=>`<button data-c="${c}" style="--c:${c}" aria-label="Color" aria-pressed="${c===m.color}"></button>`).join('')}</div>`}
 function meRead(id){const inp=$('#'+id+'N');if(!inp)return me;const n=inp.value.trim().slice(0,24);if(!n){inp.focus();inp.classList.add('err');olNote('Add your name first.','no');return null}
   const b=$(`#${id}C [aria-pressed="true"]`);me={name:n,color:b?b.dataset.c:COLORS[0]};lsSet('make24me',me);return me}
 document.addEventListener('click',e=>{const b=e.target.closest('.mesw button');if(b)b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
@@ -1715,7 +1715,7 @@ function renderMe(){$('#meAv').textContent=me?me.name[0].toUpperCase():'?';$('#m
 let pfColor=COLORS[4];
 function pfPaint(){const n=$('#pfN').value.trim();$('#pfAv').textContent=n?n[0].toUpperCase():'?';$('#pfAv').style.setProperty('--c',pfColor);
   const cs=COLORS.slice(0,6);if(!cs.includes(pfColor))cs[5]=pfColor;
-  $('#pfC').innerHTML=cs.map(c=>`<button data-c="${c}" style="--c:${c}" aria-label="Colour" aria-pressed="${c===pfColor}"></button>`).join('')}
+  $('#pfC').innerHTML=cs.map(c=>`<button data-c="${c}" style="--c:${c}" aria-label="Color" aria-pressed="${c===pfColor}"></button>`).join('')}
 function openProfile(first){
   pfColor=me?me.color:COLORS[4];$('#pfN').value=me?me.name:'';
   $('#pfT').textContent=first?'What should we call you?':'Your profile';
@@ -1739,7 +1739,7 @@ $('#pfGo').onclick=()=>{
   if(olView==='chal'&&CC&&CC.d)renderChal();else if(olView==='dintro'&&$('#dmN')){const k=dayKey();dailyIntro(k)}
 };
 $('#pfX').onclick=()=>{$('#profo').hidden=true};
-function pfTab(t){$('#profo').dataset.tab=t;$$('#pfTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('#profo .pin').scrollTop=0}
+function pfTab(t){$('#profo').dataset.tab=t;if($('#profo').classList.contains('modal'))$('#pfS').textContent=t==='set'?'Alerts and privacy':'This is the name your friends see.';$$('#pfTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('#profo .pin').scrollTop=0}
 $('#pfTabs').onclick=e=>{const b=e.target.closest('button');if(b)pfTab(b.dataset.t)};$('#profo').addEventListener('click',e=>{if(e.target.id==='profo'&&!$('#pfX').hidden)$('#profo').hidden=true});
 $('#meBtn').onclick=()=>openProfile(!me);
 document.addEventListener('click',e=>{if(e.target.closest('[data-prof]'))openProfile(false)});
@@ -1961,7 +1961,7 @@ $('#frBtn').onclick=friendsOpen;
 function pfPrivPaint(){
   const has=!!me;['#pfCode','#pfLb','#pfOpen'].forEach(s=>$(s).hidden=!has);if(!has)return;
   $('#pfCodeV').textContent=me.code||'…';$('#pfLb').setAttribute('aria-pressed',PRIV.lb!==false);$('#pfOpen').setAttribute('aria-pressed',!!PRIV.open);
-  $('#pfOpenS').textContent=PRIV.open?'On: anyone with your code can challenge you':'Off: only friends can';
+  $('#pfOpenS').textContent=PRIV.open?'Anyone can send you a challenge':'Only friends can challenge you';
 }
 $('#pfLb').onclick=()=>{PRIV.lb=PRIV.lb===false;lsSet('make24priv',PRIV);pfPrivPaint();ensureProfile(true).catch(()=>{})};
 $('#pfOpen').onclick=()=>{PRIV.open=!PRIV.open;lsSet('make24priv',PRIV);pfPrivPaint();ensureProfile(true).catch(()=>{})};
