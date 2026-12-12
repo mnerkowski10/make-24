@@ -576,12 +576,13 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
     <div class="sright"><button class="btn ibtn" id="sPause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></button><button class="btn ibtn" id="sMore" aria-label="More options" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button>
       <div class="smenu" id="sMenu" role="menu" hidden>
         <button class="mi sndb" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span class="ml">Sound</span><small class="mv"></small></button>
+        <div class="mi mkey" role="note" aria-label="Card dots: one is easy, two is medium, three is hard"><span class="kd" id="mKey"></span></div>
         <button class="mi" data-help role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 1 1 4.9 3.2c-.9.4-1.4 1.2-1.4 2.2V15M12 19.2v.3"/></svg><span class="ml">How to play</span></button>
       </div>
     </div>
   </div>
   <div class="bar obar" id="oBar"></div>
-  <div class="bar sbar"><span class="sst"><span>Streak <b id="sStreak">0</b></span><span>Best <b id="sBest">0</b></span></span><span class="lvtag" id="sLv"></span><span class="vseg" role="group" aria-label="Card layout"><button data-view="grid" aria-label="Cards in a grid" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button><button data-view="row" aria-label="Cards in one row" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="4.2" height="10" rx="1"/><rect x="7.3" y="7" width="4.2" height="10" rx="1"/><rect x="12.6" y="7" width="4.2" height="10" rx="1"/><rect x="17.9" y="7" width="4.2" height="10" rx="1"/></svg></button></span></div>
+  <div class="bar sbar"><span class="sst"><span>Streak <b id="sStreak">0</b></span><span>Best <b id="sBest">0</b></span></span><span class="lvtag" id="sLv" hidden></span><span class="vseg" role="group" aria-label="Card layout"><button data-view="grid" aria-label="Cards in a grid" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button><button data-view="row" aria-label="Cards in one row" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="4.2" height="10" rx="1"/><rect x="7.3" y="7" width="4.2" height="10" rx="1"/><rect x="12.6" y="7" width="4.2" height="10" rx="1"/><rect x="17.9" y="7" width="4.2" height="10" rx="1"/></svg></button></span></div>
   <section class="felt" aria-label="Cards">
     <div class="cards" id="sCards"></div>
     <p class="msg" id="sMsg" role="status" aria-live="polite"></p>
@@ -883,6 +884,11 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .solo.rowv #sCards{display:flex!important;justify-content:center;width:100%!important;gap:clamp(6px,2vw,12px)}
 .solo.rowv #sCards>.card{flex:0 1 calc((100% - 3 * clamp(6px,2vw,12px)) / 4);width:auto!important;min-width:0}
 .smid .chip:has(span:empty){display:none}
+.smenu .mkey{cursor:default;display:grid;gap:6px;padding:12px}.smenu .mkey:active{background:none}
+.kd{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font:600 14px Manrope,sans-serif;color:#14213d}
+.kd .cdots{display:inline-flex;gap:3px;justify-self:start;position:static!important;inset:auto!important;transform:none!important;margin:0!important}.kd .cdots i{width:9px;height:9px;border-radius:50%;background:var(--d)}
+.kd .now{color:#c41d2c;font-weight:800}
+.smenu .khd{grid-column:1/-1;font:800 11px Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7a8299}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -1248,6 +1254,7 @@ function soloDeal(f){
   const lv=f?f.lv:pickLevel(),nums=f?f.nums:deal(lv);
   soloState={nums,lv,start:Date.now(),helped:false};curLv=lv;
   $('#sLv').innerHTML=dotsHTML(lv).replace('cdots','ldots')+' '+LVNAME[lv];
+  $('#mKey').innerHTML='<span class="khd">Dots on the cards</span>'+['easy','medium','hard'].map(l=>dotsHTML(l)+`<span class="${l===lv?'now':''}">${LVNAME[l]}${l===lv?' · this hand':''}</span>`).join('');
   E.start(nums,{root:$('#solo'),cards:$('#sCards'),msg:$('#sMsg'),trail:null},soloWin);
   soloButtons();soloStats();
   clearInterval(clock);clock=setInterval(()=>{if(!E.done)$('#sTime').textContent=fmt(Date.now()-soloState.start)},250);

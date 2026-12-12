@@ -3,6 +3,7 @@ import json
 import re
 
 import pytest
+LV = {"easy": "Easy", "medium": "Medium", "hard": "Hard"}
 
 from conftest import setup_players, hclick, hfill, goto_step, solve_hand, shot
 
@@ -488,7 +489,9 @@ def test_difficulty_dots_on_cards(open_game, level, dots):
     assert counts == [[dots, dots]] * 4                       # opposite the numbers: top right and bottom left
     box = pg.eval_on_selector("#sCards .card", "c => { const r = c.getBoundingClientRect(), t = c.querySelector('.ck.t').getBoundingClientRect(), b = c.querySelector('.ck.b').getBoundingClientRect(); return [t.left > r.left + r.width / 2, t.top < r.top + r.height / 3, b.right < r.left + r.width / 2, b.bottom > r.bottom - r.height / 3] }")
     assert box == [True, True, True, True]
-    assert pg.locator("#sLv .ldots i").count() == dots
+    assert pg.is_hidden("#sLv")                                   # the cards carry the dots; the key is in the ⋯ menu
+    pg.click("#sMore")
+    assert pg.locator("#mKey .cdots").count() == 3 and LV[level] in pg.inner_text("#mKey .now")
 
 
 def test_flip_side_seat_gets_turned_solve_screen(open_game):
