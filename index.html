@@ -843,6 +843,11 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .inst{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(5,14,36,.55);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:14px}
 .inst span{flex:1;line-height:1.3}.inst .btn{min-height:38px;padding:0 12px}.inst .x{all:unset;cursor:pointer;color:var(--mute);font-size:20px;padding:0 4px}
 .acts .btn{padding:0 2px;min-width:0;font-size:14px;letter-spacing:-.01em}
+
+/* sign-in page */
+.gate .pin{justify-content:center;align-items:center;text-align:center}.gate h1{margin:14px 0 0}.gate #gtS{margin:4px 0 0;max-width:34ch}
+.gfan{margin:0 auto 18px}
+.gtbtns{display:grid;gap:12px;margin-top:28px;width:100%}.gtbtns .btn{min-height:52px}.gtbtns .lnk{justify-self:center;padding:8px 12px;font-size:16px}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -874,6 +879,19 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 <div id="pauseo" class="ovl pauseo" hidden role="dialog" aria-modal="true" aria-labelledby="paT">
   <div class="obox pbox"><span class="pic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></span><h2 id="paT">Paused</h2><p class="olp" id="paS">The clock is stopped and the cards are hidden.</p>
     <div class="obtns"><button class="btn main" id="paGo">Resume</button><button class="btn" data-help>How to play</button><button class="btn" id="paQuit">Quit game</button></div></div>
+</div>
+<div id="gate" class="prof gate" hidden role="dialog" aria-modal="true" aria-labelledby="gtT">
+  <div class="pin">
+    <div class="bfan gfan" aria-hidden="true"><span class="bc"><i>3</i><b>3</b></span><span class="bc"><i>8</i><b>8</b></span><span class="bc"><i>3</i><b>3</b></span><span class="bc"><i>8</i><b>8</b></span></div>
+    <div class="logo blogo">Make <span class="lmk" role="img" aria-label="24"></span></div>
+    <h1 id="gtT">Welcome</h1>
+    <p id="gtS">Sign in to get your friends, challenges and streak on any phone.</p>
+    <div class="gtbtns">
+      <button class="go" id="gtIn">SIGN IN</button>
+      <button class="btn" id="gtMake">Create an account</button>
+      <button class="lnk" id="gtGuest">Continue as guest</button>
+    </div>
+  </div>
 </div>
 <div id="profo" class="prof" hidden role="dialog" aria-modal="true" aria-labelledby="pfT">
   <div class="pin">
@@ -1399,7 +1417,8 @@ function olOpen(view,title,sub,body,btns){
   $('#olX').innerHTML=btns||'';$('#olX').hidden=!btns;
   $('#olo').hidden=false;
 }
-function olClose(){if(olView==='acct'&&ACFROM==='welcome'){ACFROM=null;if(!me)setTimeout(()=>openProfile(true),0);else if(!lsGet('make24toured',0))setTimeout(startTour,250)}OLBACK=null;clearInterval(olTimer);olTimer=null;olView=null;$('#olo').hidden=true;renderOnline()}
+function olClose(){if(olView==='acct'&&ACFROM==='gate'){ACFROM=null;if(!acct())setTimeout(()=>{if(!me)gateOpen();else if(!lsGet('make24toured',0))startTour()},0)}
+  else if(olView==='acct'&&ACFROM==='welcome'){ACFROM=null;if(!me)setTimeout(()=>openProfile(true),0);else if(!lsGet('make24toured',0))setTimeout(startTour,250)}OLBACK=null;clearInterval(olTimer);olTimer=null;olView=null;$('#olo').hidden=true;renderOnline()}
 function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
 function olNote(t,c=''){const n=$('#olN');n.textContent=t;n.className='olnote '+c}
 const olFail=e=>olNote(offline(e)?'Can’t reach the online board. Check your connection, or open Make 24 from your Home Screen app.':conflict(e)?'Someone else just made a move. Try again.':'Something went wrong ('+(e.message||e)+'). Try again.','no');
@@ -1761,9 +1780,9 @@ function openProfile(first){
   pfColor=me?me.color:COLORS[4];$('#pfN').value=me?me.name:'';
   $('#pfT').textContent=first?'What should we call you?':'Your profile';
   $('#pfS').textContent=first?'Your name goes on the daily board and in challenges. You only do this once.':'This is the name your friends see.';
-  $('#pfGo').textContent=first?'Play as guest':'SAVE';$('#pfGo').className=first?'btn pfguest pft-me':'go pft-me';$('#pfMake').hidden=!first;$('#pfX').hidden=first;$('#profo').classList.toggle('modal',!first);pfTab('me');$('#pfNote').textContent='';
+  $('#pfGo').textContent=first?(PF_MAKE?'NEXT':'LET’S PLAY'):'SAVE';$('#pfGo').className='go pft-me';$('#pfMake').hidden=true;$('#pfX').hidden=first;$('#profo').classList.toggle('modal',!first);pfTab('me');$('#pfNote').textContent='';
   pfPaint();pfFontPaint();$('#pfPush').hidden=true;$('#pfPushTest').hidden=true;if(!first)try{pfPushPaint()}catch(e){}
-  $('#pfTour').hidden=!!first;$('#pfHave').hidden=!first;$('#pfAcct').hidden=!!first;if(!first)acctPaint();
+  $('#pfTour').hidden=!!first;$('#pfHave').hidden=!first||!window.__noGate;$('#pfAcct').hidden=!!first;if(!first)acctPaint();
   if(!first)try{pfPrivPaint();if(me&&!me.code)ensureProfile(true).then(pfPrivPaint).catch(()=>{})}catch(e){}else{['#pfCode','#pfLb','#pfOpen'].forEach(s=>$(s).hidden=true)}
   $('#profo').hidden=false;
 }
@@ -1776,12 +1795,12 @@ $('#pfGo').onclick=()=>{
   const old=me;me={name:n,color:pfColor};lsSet('make24me',me);
   const p0=setup.players[0];if(!p0.name.trim()||(old&&key(p0.name)===key(old.name))){p0.name=n;p0.color=pfColor;saveSetup()}
   const firstTime=!old;$('#profo').hidden=true;renderMe();renderSetup();
-  if(PF_MAKE){PF_MAKE=false;acctOpen('save','welcome')}
+  if(PF_MAKE){PF_MAKE=false;acctOpen('save','gate')}
   else if(firstTime&&!lsGet('make24toured',0)&&!olView)setTimeout(startTour,250);
   $$('.asme b').forEach(b=>b.textContent=n);$$('.asme i').forEach(i=>i.style.setProperty('--c',pfColor));
   if(olView==='chal'&&CC&&CC.d)renderChal();else if(olView==='dintro'&&$('#dmN')){const k=dayKey();dailyIntro(k)}
 };
-let PF_MAKE=false;$('#pfMake').onclick=()=>{PF_MAKE=true;$('#pfGo').click();if($('#profo').hidden===false)PF_MAKE=false};
+let PF_MAKE=false;
 $('#pfX').onclick=()=>{$('#profo').hidden=true};
 function pfTab(t){$('#profo').dataset.tab=t;if($('#profo').classList.contains('modal'))$('#pfS').textContent=t==='set'?'Alerts and privacy':'This is the name your friends see.';$$('#pfTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('#profo .pin').scrollTop=0}
 $('#pfTabs').onclick=e=>{const b=e.target.closest('button');if(b)pfTab(b.dataset.t)};$('#profo').addEventListener('click',e=>{if(e.target.id==='profo'&&!$('#pfX').hidden)$('#profo').hidden=true});
@@ -1798,8 +1817,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&((!$('#sol
 
 /* ---------- loading screen ---------- */
 {const b=$('#boot'),t0=Date.now(),first=!me;
-  const done=()=>{b.classList.add('out');setTimeout(()=>b.remove(),400);if(first&&!me&&$('#profo').hidden)openProfile(true)};
-  if(window.__noBoot){b.remove();if(first)openProfile(true)}
+  const land=()=>setTimeout(()=>{if(gateWanted())gateOpen();else if(first&&!me&&$('#profo').hidden)openProfile(true)},0);
+  const done=()=>{b.classList.add('out');setTimeout(()=>b.remove(),400);land()};
+  if(window.__noBoot){b.remove();land()}
   else Promise.race([(document.fonts&&document.fonts.ready)||Promise.resolve(),new Promise(r=>setTimeout(r,2500))]).then(()=>setTimeout(done,Math.max(0,1200-(Date.now()-t0))));
 }
 
@@ -2305,19 +2325,7 @@ function instPaint(){
 }
 localStorage.setItem('make24opens',(+localStorage.getItem('make24opens')||0)+1);
 setTimeout(instPaint,1500);
-/* guests who already have a name get asked once (then weekly, three times at most) to save or sign in */
-function acctNudge(){
-  if(!me||acct()||!lsGet('make24toured',0))return;
-  const n=lsGet('make24askN',0),last=lsGet('make24askAt',0);
-  if(n>=3||Date.now()-last<7*864e5)return;
-  if($('#home').hidden||!$('#olo').hidden||!$('#profo').hidden||!$('#lbo').hidden||vis('#tour')||/[?&]c=/.test(location.search))return;
-  lsSet('make24askN',n+1);lsSet('make24askAt',Date.now());
-  olOpen('acct','Save your account','So you never lose your friends, friend code and challenges',
-    `<div class="acct"><p class="olp">You’re playing as a guest, ${esc(me.name)}. Create an account to get everything back if you change phones, or sign in if you already have one.</p>
-     <button class="go" id="anMake">CREATE ACCOUNT</button><button class="btn" id="anIn">I already have an account</button><button class="lnk" id="anLater" style="justify-self:center">Not now</button></div>`,'');
-  $('#anMake').onclick=()=>acctOpen('save');$('#anIn').onclick=()=>acctOpen('in');$('#anLater').onclick=()=>olClose();
-}
-setTimeout(acctNudge,1200);
+
 
 /* ---------- daily reminder: the alert worker nudges at 6 AM (your time) when the new hand is out ---------- */
 const DREM=()=>localStorage.getItem('make24drem')==='on';
@@ -2362,10 +2370,10 @@ function acctOpen(mode,from){
      <label class="mef" for="acP">Password</label><input class="mein" id="acP" type="password" autocomplete="${save?'new-password':'current-password'}" placeholder="${save?'At least 6 characters':'Your password'}">
      ${!save&&me&&FB.uid()&&!acct()?'<p class="warn">This phone’s guest player will be replaced by your account.</p>':''}
      <button class="go" id="acGo">${save?'SAVE ACCOUNT':'SIGN IN'}</button>
-     <div class="lnks">${save?'<span></span><button class="lnk" id="acSwap">I already have an account</button>':'<button class="lnk" id="acForgot">Forgot password?</button>'+(ACFROM==='welcome'?'':'<button class="lnk" id="acSwap">New here? Save this player</button>')}</div>
+     <div class="lnks">${save?'<span></span><button class="lnk" id="acSwap">I already have an account</button>':'<button class="lnk" id="acForgot">Forgot password?</button>'+(ACFROM==='welcome'?'':`<button class="lnk" id="acSwap">${me?'New here? Save this player':'New here? Create an account'}</button>`)}</div>
    </div>`,'');
   $('#acGo').onclick=acctEmail;$('#acP').onkeydown=e=>{if(e.key==='Enter')acctEmail()};
-  const sw=$('#acSwap');if(sw)sw.onclick=()=>acctOpen(save?'in':'save');
+  const sw=$('#acSwap');if(sw)sw.onclick=()=>{if(!save&&!me){ACFROM=null;olClose();PF_MAKE=true;openProfile(true)}else acctOpen(save?'in':'save')};
   const fg=$('#acForgot');if(fg)fg.onclick=acctForgot;
   if(GOOGLE_CLIENT_ID)gsiButton();
 }
@@ -2406,7 +2414,7 @@ async function acctGoogle(cred){
 async function acctDone(j,prov,email){
   const prev=FB.uid();
   FB.a={uid:j.localId,idToken:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000,acct:{prov,email:email||j.email||''}};lsSet('make24auth',FB.a);
-  if(prev===j.localId){olClose();acctPaint();ensureProfile(true).catch(()=>{});toast('Account saved ✓');return}
+  if(prev===j.localId){const fromGate=ACFROM==='gate';ACFROM=null;olClose();acctPaint();ensureProfile(true).catch(()=>{});toast('Account saved ✓');if(fromGate&&!lsGet('make24toured',0))setTimeout(startTour,250);return}
   const p=await FB.get('/players/'+j.localId).catch(()=>null),d=p&&p.data;
   if(d&&d.name){me={name:d.name,color:d.color||COLORS[4]};if(d.code)me.code=d.code;lsSet('make24me',me);lsSet('make24priv',{lb:d.lb!==false,open:!!d.open});
     lsSet('make24chals',(d.chals||[]).map(id=>({id,at:Date.now()})))}
@@ -2430,9 +2438,23 @@ $('#pfHave').onclick=()=>{$('#profo').hidden=true;acctOpen('in','welcome')};
 if(localStorage.getItem('make24push')==='resub'){localStorage.setItem('make24push','off');PUSH.on().catch(()=>{})}
 {const h=sessionStorage.getItem('make24hello');if(h!==null){sessionStorage.removeItem('make24hello');setTimeout(()=>toast(h?'Welcome back, '+h+'!':'Signed in ✓'),600)}}
 
+
+/* ---------- sign-in page: shown at every launch until you have an account ---------- */
+function gateWanted(){return !window.__noGate&&!acct()&&!/[?&]c=/.test(location.search)&&$('#solo').hidden&&$('#table').hidden&&$('#olo').hidden}
+function gateOpen(){
+  const g=$('#gate');
+  $('#gtT').textContent=me?'Welcome back, '+me.name:'Welcome';
+  $('#gtS').textContent=me?'You’re playing as a guest. Sign in or create an account so you never lose your friends, challenges and streak.':'Sign in to get your friends, challenges and streak on any phone.';
+  $('#gtGuest').textContent=me?'Continue as guest':'Play as guest';
+  g.hidden=false;
+}
+$('#gtIn').onclick=()=>{$('#gate').hidden=true;acctOpen('in','gate')};
+$('#gtMake').onclick=()=>{$('#gate').hidden=true;if(me)acctOpen('save','gate');else{PF_MAKE=true;openProfile(true)}};
+$('#gtGuest').onclick=()=>{$('#gate').hidden=true;if(!me)openProfile(true)};
+
 /* ---------- the phone's back button walks back one screen ---------- */
 const vis=sel=>{const e=$(sel);return e&&!e.hidden};
-function atRoot(){return !$('#home').hidden&&!$('#menu').hidden&&!['#olo','#lbo','#helpo','#tour','#cres','#scores','#winner','#solve','#pauseo'].some(vis)&&(!vis('#profo')||$('#pfX').hidden)}
+function atRoot(){return vis('#gate')||!$('#home').hidden&&!$('#menu').hidden&&!['#olo','#lbo','#helpo','#tour','#cres','#scores','#winner','#solve','#pauseo'].some(vis)&&(!vis('#profo')||$('#pfX').hidden)}
 function goBack(){
   if(vis('#tour')){endTour();return}
   if(vis('#helpo')){$('#helpClose').click();return}

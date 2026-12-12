@@ -7,19 +7,44 @@ def welcome_name(pg, name):
     pg.fill("#pfN", name)
 
 
-def test_welcome_offers_create_guest_and_sign_in(open_game):
-    pg = open_game(me=None)
+def test_sign_in_page_comes_first_for_new_players(open_game):
+    pg = open_game(me=None, gate=True)
+    pg.wait_for_selector("#gate", state="visible")
+    assert pg.is_visible("#gtIn") and pg.is_visible("#gtMake") and pg.is_visible("#gtGuest")
+    assert pg.is_hidden("#profo")
+    pg.click("#gtGuest")                                   # guest: just a name
     pg.wait_for_selector("#profo", state="visible")
-    assert pg.is_visible("#pfMake") and pg.is_visible("#pfGo") and pg.is_visible("#pfHave")
-    assert pg.inner_text("#pfMake").upper() == "CREATE ACCOUNT"
-    assert "guest" in pg.inner_text("#pfGo").lower()
+    assert pg.inner_text("#pfGo").upper() == "LET’S PLAY"
+
+
+def test_guests_see_sign_in_page_every_launch(open_game):
+    pg = open_game(gate=True)
+    pg.wait_for_selector("#gate", state="visible")
+    assert "Welcome back" in pg.inner_text("#gtT")
+    pg.click("#gtGuest"); assert pg.is_hidden("#gate") and pg.is_visible("#menu")
+    pg.wait_for_timeout(600)
+    pg.reload(); pg.wait_for_selector("#gate", state="visible")   # still a guest: asked again
+
+
+def test_account_holders_skip_sign_in_page(open_game):
+    fb = FakeFB()
+    pg = open_game(fb=fb, gate=True)
+    pg.wait_for_selector("#gate", state="visible")
+    pg.click("#gtMake"); pg.fill("#acE", "kid2@example.com"); pg.fill("#acP", "abcdef"); pg.click("#acGo")
+    pg.wait_for_function("() => (JSON.parse(localStorage.getItem('make24auth')) || {}).acct")
+    pg.wait_for_timeout(600)
+    pg.reload(); pg.wait_for_function("window.__m24"); pg.wait_for_timeout(500)
+    assert pg.is_hidden("#gate")
 
 
 def test_create_account_then_sign_in_on_another_phone(open_game):
     fb = FakeFB()
-    a = open_game(fb=fb, me=None)
+    a = open_game(fb=fb, me=None, gate=True)
+    a.wait_for_selector("#gate", state="visible")
+    a.click("#gtMake")
     welcome_name(a, "Mark")
-    a.click("#pfMake")
+    assert a.inner_text("#pfGo").upper() == "NEXT"
+    a.click("#pfGo")
     a.wait_for_selector("#acE")
     a.fill("#acE", "mark@example.com"); a.fill("#acP", "secret1")
     a.click("#acGo")
@@ -36,9 +61,9 @@ def test_create_account_then_sign_in_on_another_phone(open_game):
     assert "mark@example.com" in a.inner_text("#pfAcct")
 
     # a brand-new phone
-    b = open_game(fb=fb, me=None)
-    b.wait_for_selector("#profo", state="visible")
-    b.click("#pfHave")
+    b = open_game(fb=fb, me=None, gate=True)
+    b.wait_for_selector("#gate", state="visible")
+    b.click("#gtIn")
     b.fill("#acE", "mark@example.com"); b.fill("#acP", "wrong-pw")
     b.click("#acGo")
     b.wait_for_function("() => /don’t match/.test(document.querySelector('#olN').textContent)")
@@ -49,15 +74,15 @@ def test_create_account_then_sign_in_on_another_phone(open_game):
     assert b.evaluate("__m24.FB.uid()") == uid
     me = b.evaluate("JSON.parse(localStorage.getItem('make24me'))")
     assert me["name"] == "Mark" and me["code"] == code
-    assert b.is_hidden("#profo")
+    assert b.is_hidden("#profo") and b.is_hidden("#gate")
 
 
-def test_sign_in_box_closed_goes_back_to_welcome(open_game):
-    pg = open_game(me=None)
-    pg.wait_for_selector("#profo", state="visible")
-    pg.click("#pfHave"); pg.wait_for_selector("#acE")
+def test_sign_in_box_closed_goes_back_to_sign_in_page(open_game):
+    pg = open_game(me=None, gate=True)
+    pg.wait_for_selector("#gate", state="visible")
+    pg.click("#gtIn"); pg.wait_for_selector("#acE")
     pg.click("#olo [data-olclose]")
-    pg.wait_for_selector("#profo", state="visible")
+    pg.wait_for_selector("#gate", state="visible")
 
 
 def test_guest_can_save_later_and_sign_out(open_game):
@@ -91,15 +116,3 @@ def test_forgot_password_sends_reset(open_game):
     pg.click("#acForgot")
     pg.wait_for_function("() => /reset link/.test(document.querySelector('#olN').textContent)")
     assert fb.resets == ["mark@example.com"]
-
-
-def test_existing_guest_is_asked_to_save_or_sign_in(open_game):
-    pg = open_game(storage={"make24toured": "1"})
-    pg.wait_for_selector("#anMake", timeout=4000)
-    assert pg.is_visible("#anIn")
-    pg.click("#anLater"); assert pg.is_hidden("#olo"); pg.wait_for_timeout(600)
-    pg.reload(); pg.wait_for_function("window.__m24"); pg.wait_for_timeout(1800)
-    assert pg.is_hidden("#olo")                                   # not again for a week
-    pg.evaluate("localStorage.setItem('make24askAt', '0')"); pg.wait_for_timeout(600)
-    pg.reload(); pg.wait_for_selector("#anIn", timeout=4000)
-    pg.click("#anIn"); assert pg.is_visible("#acE") and "Sign in" in pg.inner_text("#olT")
