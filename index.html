@@ -2383,7 +2383,7 @@ async function acctEmail(){
   if(pw.length<6){olNote(ACC_ERR.WEAK_PASSWORD,'no');return}
   b.disabled=true;
   try{
-    if(ACM==='save'){const j=await idt('update',{idToken:await FB.token(),email,password:pw,returnSecureToken:true});await acctDone(j,'email',email)}
+    if(ACM==='save'){const j=await idt('signUp',{idToken:await FB.token(),email,password:pw,returnSecureToken:true});await acctDone(j,'email',email)}
     else{const j=await idt('signInWithPassword',{email,password:pw,returnSecureToken:true});await acctDone(j,'email',email)}
   }catch(e){olNote(accMsg(e),'no')}finally{const g=$('#acGo');if(g)g.disabled=false}
 }

@@ -179,7 +179,9 @@ class FakeFB:
             body = json.loads(req.post_data or "{}")
             emails = self.__dict__.setdefault("emails", {})      # email -> (password, uid)
             op = u.path.rsplit("/", 1)[-1]
-            if op == "accounts:update":                          # save a guest: add email + password to the same uid
+            if op == "accounts:update" and "email" in body:      # what Firebase really says now
+                return 400, {"error": {"message": "OPERATION_NOT_ALLOWED : Please verify the new email before changing email."}}
+            if op == "accounts:signUp" and body.get("idToken") and body.get("email"):   # save a guest: add email + password to the same uid
                 uid = self.tokens.get(body.get("idToken"))
                 if uid is None: return _err(400, "INVALID_ID_TOKEN")
                 if body["email"] in emails: return 400, {"error": {"message": "EMAIL_EXISTS"}}
