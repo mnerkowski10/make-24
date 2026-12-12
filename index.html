@@ -890,7 +890,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
     <div class="pffont pft-me" id="pfFont" role="group" aria-labelledby="pfFontL"><button data-f="fraunces">Classic 24</button><button data-f="rubik">Rounded 24</button></div>
     <button class="pfpush" id="pfPush" data-pft="set" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">🔔</span><span><b>Challenge alerts</b><small id="pfPushS"></small></span><i class="tg" aria-hidden="true"></i></button>
     <button class="pfpush pfsw" id="pfFx" data-pft="set" aria-pressed="true"><span class="pfpi" aria-hidden="true">🔊</span><span><b>Sound and buzz</b><small>When you make 24, or miss</small></span><i class="tg" aria-hidden="true"></i></button>
-    <button class="pfpush pfsw" id="pfDaily" data-pft="set" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">🃏</span><span><b>Daily reminder</b><small>5 PM, only if you haven’t played</small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="pfpush pfsw" id="pfDaily" data-pft="set" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">🃏</span><span><b>Daily reminder</b><small>6 AM, when the new hand is out</small></span><i class="tg" aria-hidden="true"></i></button>
     <button class="btn" id="pfPushTest" data-pft="set" hidden>Send me test alerts</button>
     <div class="pfcode" id="pfCode" hidden><span><small>Your friend code</small><b id="pfCodeV">…</b></span><button class="icb" id="pfCodeCopy" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button><button class="icb" id="pfCodeShare" aria-label="Share code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
     <button class="pfpush pfsw" id="pfLb" data-pft="set" aria-pressed="true" hidden><span class="pfpi" aria-hidden="true">🏆</span><span><b>On leaderboards</b><small>Name and color only</small></span><i class="tg" aria-hidden="true"></i></button>
@@ -2306,18 +2306,18 @@ function instPaint(){
 localStorage.setItem('make24opens',(+localStorage.getItem('make24opens')||0)+1);
 setTimeout(instPaint,1500);
 
-/* ---------- daily reminder: the alert worker nudges at 5 PM (your time) if today's hand isn't played ---------- */
+/* ---------- daily reminder: the alert worker nudges at 6 AM (your time) when the new hand is out ---------- */
 const DREM=()=>localStorage.getItem('make24drem')==='on';
 function dailySync(){
   if(!DREM()||PUSH.state()!=='on'||!navigator.onLine)return;const k=dayKey();
-  PUSH.post('/daily',{on:true,hour:17,tz:new Date().getTimezoneOffset(),done:(D[k]||{}).done?k:'',streak:dailyStreak()}).catch(()=>{});
+  PUSH.post('/daily',{on:true,hour:6,tz:new Date().getTimezoneOffset(),done:(D[k]||{}).done?k:'',streak:dailyStreak()}).catch(()=>{});
 }
 $('#pfDaily').onclick=async()=>{const b=$('#pfDaily');b.disabled=true;
   try{if(DREM()){localStorage.setItem('make24drem','off');await PUSH.post('/daily',{on:false}).catch(()=>{})}
       else{localStorage.setItem('make24drem','on');dailySync()}}
   finally{b.disabled=false;pfPushPaint()}};
 // once per day per launch: keep the time zone and streak fresh
-if(DREM()&&localStorage.getItem('make24dremDay')!==dayKey()){localStorage.setItem('make24dremDay',dayKey());setTimeout(dailySync,4000)}
+if(DREM()&&localStorage.getItem('make24dremDay6')!==dayKey()){localStorage.setItem('make24dremDay6',dayKey());setTimeout(dailySync,4000)}
 
 /* ---------- accounts: guests by default; save with Google or email to get it back on another phone ---------- */
 const GOOGLE_CLIENT_ID='561581797765-3oi3uml6a8h3k5prh03qne5hsk144rse.apps.googleusercontent.com';
