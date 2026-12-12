@@ -53,6 +53,21 @@ def test_old_unjoined_challenge_is_removed(open_game):
 def test_sound_switch_and_daily_reminder(open_game):
     pg = open_game(fb=FakeFB())
     pg.click("#meBtn"); pg.click('#pfTabs [data-t="set"]')
-    assert pg.get_attribute("#pfFx", "aria-pressed") == "true"
-    pg.click("#pfFx"); assert pg.get_attribute("#pfFx", "aria-pressed") == "false"
-    assert pg.evaluate("localStorage.getItem('make24fx')") == "off"
+    assert pg.get_attribute("#pfSnd", "aria-pressed") == "true" and pg.get_attribute("#pfVib", "aria-pressed") == "true"
+    pg.click("#pfSnd"); assert pg.get_attribute("#pfSnd", "aria-pressed") == "false"
+    assert pg.evaluate("localStorage.getItem('make24snd')") == "off" and pg.evaluate("localStorage.getItem('make24vib')") == "on"
+
+
+def test_in_game_sound_button_cycles_like_a_phone(open_game):
+    pg = open_game()
+    setup_players(pg, ["Mark"])
+    b = "#solo .sndb"
+    seen = []
+    for _ in range(4):
+        seen.append(pg.get_attribute(b, "data-m")); pg.click(b)
+    assert seen == ["both", "sound", "vib", "off"]
+    assert pg.get_attribute(b, "data-m") == "both"
+    pg.click(b); pg.click(b); pg.click(b)                       # -> off
+    assert pg.evaluate("[localStorage.getItem('make24snd'), localStorage.getItem('make24vib')]") == ["off", "off"]
+    pg.click(b); pg.wait_for_timeout(300); pg.click("#solo [data-home]"); pg.click("#meBtn"); pg.click('#pfTabs [data-t="set"]')
+    assert pg.get_attribute("#pfSnd", "aria-pressed") == "true" and pg.get_attribute("#pfVib", "aria-pressed") == "true"

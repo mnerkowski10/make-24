@@ -572,7 +572,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 <main id="solo" class="solo" hidden>
   <div class="shead">
     <h2 class="chip" id="soloWho"><i></i><span></span></h2>
-    <div class="sright"><span class="clock" id="sTime">0:00</span><button class="btn ibtn" data-help aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/></svg></button><button class="btn ibtn" id="sPause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></button><button class="btn ibtn" data-home aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sright"><span class="clock" id="sTime">0:00</span><button class="btn ibtn sndb" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"></svg></button><button class="btn ibtn" data-help aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 1 1 4.9 3.2c-.9.4-1.4 1.2-1.4 2.2V15M12 19.2v.3" style="stroke-width:2.6"/></svg></button><button class="btn ibtn" id="sPause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></button><button class="btn ibtn" data-home aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   </div>
   <div class="bar obar" id="oBar"></div>
   <div class="bar"><span>Streak <b id="sStreak">0</b></span><span>Best <b id="sBest">0</b></span><span class="lvtag" id="sLv"></span></div>
@@ -619,6 +619,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .tb.main{background:var(--card);color:var(--cink);border-color:var(--card)}
 @media (orientation:portrait){.tbl{padding:150px 12px}.tside{top:auto;transform:none;flex-direction:row;left:50%!important;right:auto!important;translate:-50% 0}.tside.left{top:calc(max(12px,env(safe-area-inset-top)) + 80px)}.tside.right{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 80px)}.tside.left .tb{rotate:180deg}.tb{width:46px}.pad{min-width:110px;padding:8px 10px 8px 28px}}
 @media (max-height:340px){.tb{min-height:44px}.tb span{display:none}}
+@media (orientation:landscape) and (max-height:420px){.tbl:not(.flipmode) .tb{min-height:44px;width:48px}.tbl:not(.flipmode) .tb span{display:none}.tbl:not(.flipmode) .tside{gap:6px}}
 .tmsg{text-wrap:balance;font-weight:600;color:#fff;text-align:center;min-height:24px;margin:0;font-size:15px}
 .ttag{font-size:13px;color:#c6cfe4}
 @media (orientation:portrait){.tcards{grid-template-columns:repeat(2,minmax(0,1fr));width:min(78vw,340px,calc((100vh - 380px) / 1.4))}}
@@ -632,6 +633,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
   <div class="tside right">
     <button class="tb main" id="tDeal" aria-label="Deal again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg><span>Deal</span></button>
     <button class="tb" id="tFull" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="fsIcon" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fsLbl">Full</span></button>
+    <button class="tb sndb" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Sound</span></button>
     <button class="tb" data-home aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Close</span></button>
   </div>
   <div class="tmid">
@@ -848,6 +850,10 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .gate .pin{justify-content:center;align-items:center;text-align:center}.gate h1{margin:14px 0 0}.gate #gtS{margin:4px 0 0;max-width:34ch}
 .gfan{margin:0 auto 18px}
 .gtbtns{display:grid;gap:12px;margin-top:28px;width:100%}.gtbtns .btn{min-height:52px}.gtbtns .lnk{justify-self:center;padding:8px 12px;font-size:16px}
+.sndb svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sndb[data-m="off"]{opacity:.75}
+@media (max-width:420px){.sright{gap:5px}.solo .sright .ibtn{width:40px;min-height:40px;height:40px}.solo .sright .clock{font-size:20px}}
+@media (display-mode:standalone){#tFull{display:none}}
+@media (orientation:landscape) and (max-height:420px){.tbl.flipmode #tFull{display:none}}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -907,7 +913,8 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
     <label class="mef pft-me" id="pfFontL">Card font</label>
     <div class="pffont pft-me" id="pfFont" role="group" aria-labelledby="pfFontL"><button data-f="fraunces">Classic 24</button><button data-f="rubik">Rounded 24</button></div>
     <button class="pfpush" id="pfPush" data-pft="set" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">🔔</span><span><b>Challenge alerts</b><small id="pfPushS"></small></span><i class="tg" aria-hidden="true"></i></button>
-    <button class="pfpush pfsw" id="pfFx" data-pft="set" aria-pressed="true"><span class="pfpi" aria-hidden="true">🔊</span><span><b>Sound and buzz</b><small>When you make 24, or miss</small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="pfpush pfsw" id="pfSnd" data-pft="set" aria-pressed="true"><span class="pfpi" aria-hidden="true">🔊</span><span><b>Sound</b><small>A chime when you make 24</small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="pfpush pfsw" id="pfVib" data-pft="set" aria-pressed="true"><span class="pfpi" aria-hidden="true">📳</span><span><b>Vibrate</b><small>A buzz when you make 24, or miss</small></span><i class="tg" aria-hidden="true"></i></button>
     <button class="pfpush pfsw" id="pfDaily" data-pft="set" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">🃏</span><span><b>Daily reminder</b><small>6 AM, when the new hand is out</small></span><i class="tg" aria-hidden="true"></i></button>
     <button class="btn" id="pfPushTest" data-pft="set" hidden>Send me test alerts</button>
     <div class="pfcode" id="pfCode" hidden><span><small>Your friend code</small><b id="pfCodeV">…</b></span><button class="icb" id="pfCodeCopy" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button><button class="icb" id="pfCodeShare" aria-label="Share code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
@@ -2256,20 +2263,39 @@ if(resumeState()){const b=$('#boot');if(b)b.remove()}
 
 
 /* ---------- sound + buzz (switch in Settings) ---------- */
-const FXON=()=>localStorage.getItem('make24fx')!=='off';
+// sound and vibrate are separate; the in-game button steps through them like a phone's ringer
+if(localStorage.getItem('make24fx')==='off'){localStorage.setItem('make24snd','off');localStorage.setItem('make24vib','off');localStorage.removeItem('make24fx')}
+const SNDON=()=>localStorage.getItem('make24snd')!=='off',VIBON=()=>localStorage.getItem('make24vib')!=='off';
 let AC=null;
 function fx(kind){
-  if(!FXON())return;
-  try{if(navigator.vibrate)navigator.vibrate(kind==='win'?[30,40,60]:kind==='miss'?[90]:8)}catch(e){}
-  if(kind==='tap')return;
+  if(VIBON())try{if(navigator.vibrate)navigator.vibrate(kind==='win'?[30,40,60]:kind==='miss'?[90]:8)}catch(e){}
+  if(kind==='tap'||!SNDON())return;
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
     const notes=kind==='win'?[[523,0],[659,.09],[784,.18],[1047,.27]]:[[220,0],[175,.12]];
     for(const [f,d] of notes){const o=AC.createOscillator(),g=AC.createGain();o.type=kind==='win'?'triangle':'sine';o.frequency.value=f;
       g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.18,t+d+.015);g.gain.exponentialRampToValueAtTime(.001,t+d+(kind==='win'?.35:.25));
       o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.4)}}catch(e){}
 }
-$('#pfFx').onclick=()=>{localStorage.setItem('make24fx',FXON()?'off':'on');$('#pfFx').setAttribute('aria-pressed',FXON());if(FXON())fx('win')};
-$('#pfFx').setAttribute('aria-pressed',FXON());
+const SND_MODES=[['both','Sound and vibrate'],['sound','Sound only'],['vib','Vibrate only'],['off','Sound and vibrate off']];
+const sndMode=()=>SNDON()&&VIBON()?'both':SNDON()?'sound':VIBON()?'vib':'off';
+const SND_ICON={
+  both:'<path d="M4 9.5h3l4.5-4v13L7 14.5H4z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M19.5 7.5v9M22 10v4" />',
+  sound:'<path d="M4 9.5h3l4.5-4v13L7 14.5H4z"/><path d="M15 9a4 4 0 0 1 0 6M17.8 6.5a7.5 7.5 0 0 1 0 11"/>',
+  vib:'<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 8v8M2 10v4M19.5 8v8M22 10v4"/>',
+  off:'<path d="M4 9.5h3l4.5-4v13L7 14.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'};
+function sndPaint(){
+  const m=sndMode(),lab=SND_MODES.find(x=>x[0]===m)[1];
+  $$('.sndb').forEach(b=>{b.querySelector('svg').innerHTML=SND_ICON[m];b.setAttribute('aria-label',lab+'. Tap to change');b.dataset.m=m;const sp=b.querySelector('span');if(sp)sp.textContent=m==='off'?'Off':m==='vib'?'Vibrate':'Sound'});
+  const sb=$('#pfSnd'),vb=$('#pfVib');if(sb)sb.setAttribute('aria-pressed',SNDON());if(vb)vb.setAttribute('aria-pressed',VIBON());
+}
+function sndSet(snd,vib){localStorage.setItem('make24snd',snd?'on':'off');localStorage.setItem('make24vib',vib?'on':'off');sndPaint()}
+document.addEventListener('click',e=>{const b=e.target.closest('.sndb');if(!b)return;
+  const i=SND_MODES.findIndex(x=>x[0]===sndMode()),n=SND_MODES[(i+1)%4][0];
+  sndSet(n==='both'||n==='sound',n==='both'||n==='vib');toast(SND_MODES[(i+1)%4][1]);
+  if(n!=='off')fx(n==='vib'?'miss':'win')});
+$('#pfSnd').onclick=()=>{sndSet(!SNDON(),VIBON());if(SNDON())fx('win')};
+$('#pfVib').onclick=()=>{sndSet(SNDON(),!VIBON());if(VIBON())try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}};
+sndPaint();
 
 /* ---------- names: keep it kind ---------- */
 const BAD_SUB=['fuck','fuk','shit','bitch','cunt','pussy','asshole','bastard','slut','whore','fag','nigg','nigga','retard','penis','vagina','porn','nazi','hitler','dildo','boob','tits','cum','jizz','wank','twat','rape','kkk','sexy','horny','nude','naked','piss','crap','damn','hell0'];
