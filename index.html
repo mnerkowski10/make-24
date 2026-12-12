@@ -882,6 +882,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 /* cards in one row */
 .solo.rowv #sCards{display:flex!important;justify-content:center;width:100%!important;gap:clamp(6px,2vw,12px)}
 .solo.rowv #sCards>.card{flex:0 1 calc((100% - 3 * clamp(6px,2vw,12px)) / 4);width:auto!important;min-width:0}
+.smid .chip:has(span:empty){display:none}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -1242,7 +1243,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){if(sol
 
 /* ---------- solo ---------- */
 let soloState=null,clock=null;
-function startSolo(){show('solo');const p=players[0];$('#soloWho').style.setProperty('--c',p.color);$('#soloWho span').textContent=p.name+', make 24';soloDeal()}
+function startSolo(){show('solo');const p=players[0];$('#soloWho').style.setProperty('--c',p.color);$('#soloWho span').textContent='';soloDeal()}
 function soloDeal(f){
   const lv=f?f.lv:pickLevel(),nums=f?f.nums:deal(lv);
   soloState={nums,lv,start:Date.now(),helped:false};curLv=lv;
@@ -2269,7 +2270,7 @@ function resumeState(){
 function applySnap(s){
   try{
     if(s.view==='solo'){
-      players=s.players;show('solo');const p=players[0];$('#soloWho').style.setProperty('--c',p.color);$('#soloWho span').textContent=p.name+', make 24';
+      players=s.players;show('solo');const p=players[0];$('#soloWho').style.setProperty('--c',p.color);$('#soloWho span').textContent='';
       soloDeal({nums:s.nums,lv:s.lv});soloState.start=Date.now()-s.el;soloState.helped=s.helped;pauseGame();return true;
     }
     if(s.view==='table'){

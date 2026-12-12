@@ -43,7 +43,7 @@ def test_solo_goes_straight_to_difficulty_as_you(open_game):
     assert pg.inner_text("#setupT") == "Solo" and pg.is_visible('#home .step[data-step="3"]')
     assert pg.is_hidden(".stepbar") and pg.is_hidden("#back") and pg.is_hidden("#gameBox")
     pg.click("#start")
-    assert pg.is_visible("#solo") and "Zed" in pg.inner_text("#soloWho")
+    assert pg.is_visible("#solo") and pg.is_hidden("#soloWho")          # just the clock
     pg.click("#solo [data-home]")
     assert pg.is_visible("#menu")
 
@@ -89,7 +89,7 @@ def test_setup_is_remembered(open_game):
 def test_solo_solve_by_tapping(open_game):
     pg = open_game()
     setup_players(pg, ["Mark"], level="easy")
-    assert pg.is_visible("#solo") and pg.inner_text("#soloWho span") == "Mark, make 24"
+    assert pg.is_visible("#solo") and pg.is_hidden("#soloWho")
     assert pg.locator("#sCards button.card").count() == 4
     assert solve_hand(pg, "#solo") == "done"
     assert "24! Solved in" in pg.inner_text("#sMsg")
