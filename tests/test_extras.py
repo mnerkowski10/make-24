@@ -52,7 +52,7 @@ def test_old_unjoined_challenge_is_removed(open_game):
 
 def test_sound_switch_and_daily_reminder(open_game):
     pg = open_game(fb=FakeFB())
-    pg.click("#meBtn"); pg.click('#pfTabs [data-t="set"]')
+    pg.click("#meBtn")
     assert pg.get_attribute("#pfSnd", "aria-pressed") == "true" and pg.get_attribute("#pfVib", "aria-pressed") == "true"
     pg.click("#pfSnd"); assert pg.get_attribute("#pfSnd", "aria-pressed") == "false"
     assert pg.evaluate("localStorage.getItem('make24snd')") == "off" and pg.evaluate("localStorage.getItem('make24vib')") == "on"
@@ -70,7 +70,7 @@ def test_in_game_sound_button_cycles_like_a_phone(open_game):
     assert pg.get_attribute(b, "data-m") == "both"
     pg.click(b); pg.click(b); pg.click(b)                       # -> off
     assert pg.evaluate("[localStorage.getItem('make24snd'), localStorage.getItem('make24vib')]") == ["off", "off"]
-    pg.click(b); pg.wait_for_timeout(300); pg.click("#solo [data-home]"); pg.click("#meBtn"); pg.click('#pfTabs [data-t="set"]')
+    pg.click(b); pg.wait_for_timeout(300); pg.click("#solo [data-home]"); pg.click("#meBtn")
     assert pg.get_attribute("#pfSnd", "aria-pressed") == "true" and pg.get_attribute("#pfVib", "aria-pressed") == "true"
 
 

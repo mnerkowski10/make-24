@@ -548,7 +548,7 @@ def test_leaderboard_and_help_panels(open_game):
     pg.click('#lbTabs [data-t="local"]'); assert "Ava" in pg.inner_text("#lb") and "In a row" in pg.inner_text("#lb")
     assert "Google" not in pg.inner_text("#lbo")
     pg.click("#lbClose"); assert pg.is_hidden("#lbo")
-    pg.click("#meBtn"); pg.click('#pfTabs [data-t="set"]'); pg.click("#pfTour"); pg.wait_for_selector("#tour", state="visible")
+    pg.click("#meBtn"); pg.click("#pfTour"); pg.wait_for_selector("#tour", state="visible")
     pg.click("#tSkip"); assert pg.is_visible("#menu")
 
 
@@ -610,7 +610,9 @@ def test_profile_first_launch_then_remembered(open_game):
     pg.reload(); pg.wait_for_function("window.__m24")
     assert pg.is_hidden("#profo")                            # only once
     pg.click("#meBtn")
-    assert pg.inner_text("#pfT") == "Your profile" and pg.input_value("#pfN") == "Mark"
+    assert pg.inner_text("#pfT") == "Profile" and pg.is_hidden("#pfN")       # opens on the settings list
+    pg.click("#pfEdit")
+    assert pg.inner_text("#pfT") == "Edit profile" and pg.input_value("#pfN") == "Mark"
     pg.fill("#pfN", "Marky"); pg.click("#pfGo")
     goto_step(pg, 2)
     assert pg.input_value("#pn0") == "Marky"
@@ -668,7 +670,7 @@ def test_font_ab_switch(open_game, font, family):
     assert pg.evaluate("document.documentElement.dataset.font") == other
     ab = pg.evaluate("JSON.parse(localStorage.make24ab)")
     assert ab["variant"] == other and ab["switched"] == 1 and ab["auto"] is False
-    pg.click("#pfGo")
+    pg.click("#pfX")                                              # card style saves straight away
     setup_players(pg, ["Mark"])
     from conftest import solve_hand
     solve_hand(pg, "#solo")
@@ -697,7 +699,7 @@ def test_left_over_card_is_centred(open_game):
 
 def test_walkthrough_steps_through_a_real_hand(open_game):
     pg = open_game()
-    pg.click("#meBtn"); pg.click('#pfTabs [data-t="set"]'); pg.click("#pfTour")
+    pg.click("#meBtn"); pg.click("#pfTour")
     pg.wait_for_selector("#tour", state="visible")
     assert pg.is_visible("#solo") and pg.inner_text("#soloWho").endswith("How to play")
     assert pg.is_hidden("#tBack") and pg.inner_text("#tStep").lower() == "1 of 10"

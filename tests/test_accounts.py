@@ -57,7 +57,7 @@ def test_create_account_then_sign_in_on_another_phone(open_game):
     code = doc["code"]
     # profile → settings shows the account (after the new-player walkthrough)
     a.wait_for_selector("#tour", state="visible"); a.click("#tSkip")
-    a.click("#meBtn"); a.click('#pfTabs [data-t="set"]')
+    a.click("#meBtn")
     assert "mark@example.com" in a.inner_text("#pfAcct")
 
     # a brand-new phone
@@ -89,16 +89,16 @@ def test_guest_can_save_later_and_sign_out(open_game):
     fb = FakeFB()
     pg = open_game(fb=fb)
     old = pg.evaluate("__m24.FB.token().then(() => __m24.FB.uid())")
-    pg.click("#meBtn"); pg.click('#pfTabs [data-t="set"]')
+    pg.click("#meBtn")
     assert "guest" in pg.inner_text("#pfAcct").lower()
-    pg.click("#acSave")
+    pg.click("#pfAcct")
     pg.fill("#acE", "kid@example.com"); pg.fill("#acP", "abc")
     pg.click("#acGo")
     assert "6 characters" in pg.inner_text("#olN")
     pg.fill("#acP", "abcdef"); pg.click("#acGo")
     pg.wait_for_function("() => (JSON.parse(localStorage.getItem('make24auth')) || {}).acct")
-    pg.click("#meBtn"); pg.click('#pfTabs [data-t="set"]')
-    pg.click("#acOut")
+    pg.click("#meBtn")
+    pg.click("#pfAcct")
     with pg.expect_navigation():
         pg.click("#acOutGo")
     pg.wait_for_function("window.__m24")

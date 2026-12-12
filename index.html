@@ -920,6 +920,42 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 #count button[aria-pressed=true]{transform:none;background:var(--red);box-shadow:inset 0 0 0 5px var(--red),inset 0 0 0 6.5px rgba(251,247,238,.75),0 3px 0 #9b1c28,0 14px 22px -12px #000}
 #count button[aria-pressed=true]::before{opacity:0}
 #count button[aria-pressed=true] small{color:rgba(255,255,255,.85)!important}#count button[aria-pressed=true] small::before{color:#fff}
+
+/* profile as a settings list (modal); the first-launch screen keeps its simple form */
+.prof:not(.modal) .pfgrp{display:contents}.prof:not(.modal) .pfstyle .pfi{display:none}.prof:not(.modal) .pfme{display:none}
+.prof:not(.modal) .pfstyle{display:grid;gap:6px}
+.prof.modal .pfgrp{display:grid;background:rgba(5,14,36,.45);border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden}
+.prof.modal .pfgrp:not(:has(>:not([hidden]):not(.pflink[hidden])))>*{display:none}
+.prof.modal .pfgrp>.pfpush,.prof.modal .pfgrp>.pfrow{border:0;border-radius:0;background:none;min-height:54px;padding:8px 14px}
+.prof.modal .pfgrp>*+*:not([hidden]){border-top:1px solid rgba(255,255,255,.08)!important}
+.prof.modal .pfpush>span:nth-child(2){display:flex;align-items:baseline;gap:8px}.prof.modal .pfpush small{display:none}
+.prof.modal #pfDaily small,.prof.modal #pfPush small{display:inline}
+.pfi{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--ic)}
+.pfi svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.pfrow{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer;color:#fff}
+.pfrow b{flex:1;font:600 15px Manrope,sans-serif}.pfrow small{font:500 13px Manrope,sans-serif;color:#9aa6c2;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfrow .chev{width:16px;height:16px;fill:none;stroke:#7c88a8;stroke-width:2.2;flex:none}
+.prof.modal .pfstyle{cursor:default}.prof.modal .pfstyle .mef{flex:1;margin:0;font:600 15px Manrope,sans-serif;color:#fff}
+.prof.modal .pfstyle .pffont{display:flex;gap:3px;background:rgba(5,14,36,.6);border-radius:11px;padding:3px}
+.prof.modal .pfstyle .pffont button{min-height:36px;padding:0 12px;border-radius:8px;font-size:14px;border:0;box-shadow:none}
+.prof.modal .pfstyle .pffont button[aria-pressed="true"]{background:#fbf7ee;color:#14213d}
+.prof.modal .pfstyle .pffont button[aria-pressed="false"]{background:none;color:#c6cfe4}
+.pflink{all:unset;cursor:pointer;padding:12px 14px;font:700 13.5px Manrope,sans-serif;color:#e9c46a;text-align:left}
+.pfme{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px;background:rgba(5,14,36,.45);border:1px solid rgba(255,255,255,.1)}
+.pfme b{flex:1;font:700 21px var(--disp);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pfme .btn{min-height:40px;padding:0 16px}
+.pav.sm{width:46px;height:46px;font-size:20px;display:grid!important;margin:0}
+.prof.modal[data-tab="set"] .pfme{display:flex!important}
+.prof.modal[data-tab="me"] .pfgrp{display:none!important}
+.prof.modal #pfS:empty{display:none}
+.prof.modal .pin{gap:10px}
+.prof:not(.modal) [data-pft="set"]{display:none!important}
+.prof.modal .pftabs{display:none!important}
+.prof.modal .pfgrp,.prof.modal .pfme{flex:none}
+.prof.modal #pfPush small{display:none!important}
+.prof.modal .pfstyle .mef{white-space:nowrap}
+@media (max-height:700px){.prof.modal .pfgrp>.pfpush,.prof.modal .pfgrp>.pfrow{min-height:46px;padding:5px 14px}.prof.modal .pfme{padding:8px 14px}.prof.modal .pin{gap:8px;padding-top:14px;padding-bottom:14px}.pfi{width:28px;height:28px}}
+@media (max-width:370px){.prof.modal .pfstyle .pffont button{padding:0 9px;font-size:13px}}
+.prof.modal .pfme{margin-top:4px}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -973,27 +1009,34 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
     <h1 id="pfT">What should we call you?</h1>
     <p class="olp" id="pfS">Your name goes on the daily board and in challenges. You only do this once.</p>
     <div class="seg two pftabs" id="pfTabs" role="group" aria-label="Profile sections"><button data-t="me" aria-pressed="true">Profile</button><button data-t="set" aria-pressed="false">Settings</button></div>
+    <div class="pfme" id="pfMeRow" data-pft="set"><span class="pav sm" id="pfMeAv" aria-hidden="true">?</span><b id="pfMeN"></b><button class="btn" id="pfEdit">Edit</button></div>
     <label class="mef pft-me" for="pfN">Your name</label>
     <input class="mein pft-me" id="pfN" maxlength="24" autocomplete="nickname" placeholder="Your name">
     <div class="mesw pft-me" id="pfC" role="group" aria-label="Your color"></div>
-    <label class="mef pft-me" id="pfFontL">Card font</label>
-    <div class="pffont pft-me" id="pfFont" role="group" aria-labelledby="pfFontL"><button data-f="fraunces">Classic 24</button><button data-f="rubik">Rounded 24</button></div>
-    <button class="pfpush" id="pfPush" data-pft="set" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">🔔</span><span><b>Challenge alerts</b><small id="pfPushS"></small></span><i class="tg" aria-hidden="true"></i></button>
-    <button class="pfpush pfsw" id="pfSnd" data-pft="set" aria-pressed="true"><span class="pfpi" aria-hidden="true">🔊</span><span><b>Sound</b><small>A chime when you make 24</small></span><i class="tg" aria-hidden="true"></i></button>
-    <button class="pfpush pfsw" id="pfVib" data-pft="set" aria-pressed="true"><span class="pfpi" aria-hidden="true">📳</span><span><b>Vibrate</b><small>A buzz when you make 24, or miss</small></span><i class="tg" aria-hidden="true"></i></button>
-    <button class="pfpush pfsw" id="pfDaily" data-pft="set" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">🃏</span><span><b>Daily reminder</b><small>6 AM, when the new hand is out</small></span><i class="tg" aria-hidden="true"></i></button>
-    <button class="btn" id="pfPushTest" data-pft="set" hidden>Send me test alerts</button>
+    <div class="pfgrp pfgrp-style">
+    <div class="pfrow pfstyle"><span class="pfi" style="--ic:#e0313f" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19 11 5h2l6 14M8 13h8"/></svg></span><label class="mef" id="pfFontL">Card style</label>
+    <div class="pffont" id="pfFont" role="group" aria-labelledby="pfFontL"><button data-f="fraunces">Classic</button><button data-f="rubik">Rounded</button></div></div>
+    </div>
+    <div class="pfgrp">
+    <button class="pfpush pfsw" id="pfSnd" data-pft="set" aria-pressed="true"><span class="pfi" style="--ic:#2f9e44" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3l4.5-4v13L7 14.5H4z"/><path d="M15 9a4 4 0 0 1 0 6M17.8 6.5a7.5 7.5 0 0 1 0 11"/></svg></span><span><b>Sound</b><small>A chime when you make 24</small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="pfpush pfsw" id="pfVib" data-pft="set" aria-pressed="true"><span class="pfi" style="--ic:#1c7ed6" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 8v8M19.5 8v8"/></svg></span><span><b>Vibrate</b><small>A buzz when you make 24, or miss</small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="pfpush" id="pfPush" data-pft="set" aria-pressed="false" hidden><span class="pfi" style="--ic:#e8930c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span><b>Challenge alerts</b><small id="pfPushS"></small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="pfpush pfsw" id="pfDaily" data-pft="set" aria-pressed="false" hidden><span class="pfi" style="--ic:#e0313f" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span><span><b>Daily reminder</b><small>6 AM</small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="pflink" id="pfPushTest" data-pft="set" hidden>Send me test alerts</button>
+    </div>
     <div class="pfcode" id="pfCode" hidden><span><small>Your friend code</small><b id="pfCodeV">…</b></span><button class="icb" id="pfCodeCopy" aria-label="Copy code"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button><button class="icb" id="pfCodeShare" aria-label="Share code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div>
-    <button class="pfpush pfsw" id="pfLb" data-pft="set" aria-pressed="true" hidden><span class="pfpi" aria-hidden="true">🏆</span><span><b>On leaderboards</b><small>Name and color only</small></span><i class="tg" aria-hidden="true"></i></button>
-    <button class="pfpush pfsw" id="pfOpen" data-pft="set" aria-pressed="false" hidden><span class="pfpi" aria-hidden="true">⚡</span><span><b>Open to challenges</b><small id="pfOpenS">Only friends can challenge you</small></span><i class="tg" aria-hidden="true"></i></button>
-    <div class="pfacct" id="pfAcct" data-pft="set" hidden></div>
-    <button class="btn" id="pfTour" data-pft="set" hidden>Replay “How to play”</button>
-    <p class="pfmore" data-pft="set">Your friend code is on the Friends screen.</p>
+    <div class="pfgrp">
+    <button class="pfpush pfsw" id="pfLb" data-pft="set" aria-pressed="true" hidden><span class="pfi" style="--ic:#c99a1e" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3a3 3 0 0 1-3 4M7 5H4a3 3 0 0 0 3 4"/></svg></span><span><b>On leaderboards</b><small>Name and color only</small></span><i class="tg" aria-hidden="true"></i></button>
+    <button class="pfpush pfsw" id="pfOpen" data-pft="set" aria-pressed="false" hidden><span class="pfi" style="--ic:#7048e8" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span><b>Open to challenges</b><small id="pfOpenS">Only friends can challenge you</small></span><i class="tg" aria-hidden="true"></i></button>
+    </div>
+    <div class="pfgrp" data-pft="set">
+    <button class="pfrow" id="pfAcct" data-pft="set" hidden></button>
+    <button class="pfrow" id="pfTour" data-pft="set" hidden><span class="pfi" style="--ic:#4b5a80" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 8.5a3.5 3.5 0 1 1 4.9 3.2c-.9.4-1.4 1.2-1.4 2.2V15M12 19.2v.3"/></svg></span><b>How to play</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>
     <p class="olnote" id="pfNote" role="status"></p>
     <button class="go pfmake" id="pfMake" hidden>CREATE ACCOUNT</button>
     <button class="go pft-me" id="pfGo">LET’S PLAY</button>
     <button class="lnk pfhave" id="pfHave" hidden>I already have an account</button>
-    
   </div>
 </div>
 <div id="cres" class="ovl cres" hidden role="dialog" aria-modal="true" aria-labelledby="crT">
@@ -1867,20 +1910,21 @@ if(!me&&setup.players[0].name.trim()){me={name:setup.players[0].name.trim().slic
 if(me&&!setup.players[0].name.trim()){setup.players[0].name=me.name;setup.players[0].color=me.color;saveSetup();renderSetup()}   // player 1 is you
 function renderMe(){$('#meAv').textContent=me?me.name[0].toUpperCase():'?';$('#meBtn').style.setProperty('--me',me?me.color:'#5b6b8f');$('#meBtn').setAttribute('aria-label',me?'Your profile: '+me.name:'Set up your profile')}
 let pfColor=COLORS[4];
-function pfPaint(){const n=$('#pfN').value.trim();$('#pfAv').textContent=n?n[0].toUpperCase():'?';$('#pfAv').style.setProperty('--c',pfColor);
+function pfPaint(){const n=$('#pfN').value.trim();{const m=me||{name:n,color:pfColor};$('#pfMeN').textContent=m.name||'';$('#pfMeAv').textContent=(m.name||'?')[0].toUpperCase();$('#pfMeAv').style.setProperty('--c',m.color)}$('#pfAv').textContent=n?n[0].toUpperCase():'?';$('#pfAv').style.setProperty('--c',pfColor);
   const cs=COLORS.slice(0,6);if(!cs.includes(pfColor))cs[5]=pfColor;
   $('#pfC').innerHTML=cs.map(c=>`<button data-c="${c}" style="--c:${c}" aria-label="Color" aria-pressed="${c===pfColor}"></button>`).join('')}
 function openProfile(first){
   pfColor=me?me.color:COLORS[4];$('#pfN').value=me?me.name:'';
   $('#pfT').textContent=first?'What should we call you?':'Your profile';
   $('#pfS').textContent=first?'Your name goes on the daily board and in challenges. You only do this once.':'This is the name your friends see.';
-  $('#pfGo').textContent=first?(PF_MAKE?'NEXT':'LET’S PLAY'):'SAVE';$('#pfGo').className='go pft-me';$('#pfMake').hidden=true;$('#pfX').hidden=first;$('#profo').classList.toggle('modal',!first);pfTab('me');$('#pfNote').textContent='';
+  $('#pfGo').textContent=first?(PF_MAKE?'NEXT':'LET’S PLAY'):'SAVE';$('#pfGo').className='go pft-me';$('#pfMake').hidden=true;$('#pfX').hidden=first;$('#profo').classList.toggle('modal',!first);pfTab(first?'me':'set');$('#pfNote').textContent='';
   pfPaint();pfFontPaint();$('#pfPush').hidden=true;$('#pfPushTest').hidden=true;if(!first)try{pfPushPaint()}catch(e){}
   $('#pfTour').hidden=!!first;$('#pfHave').hidden=!first||!window.__noGate;$('#pfAcct').hidden=!!first;if(!first)acctPaint();
   if(!first)try{pfPrivPaint();if(me&&!me.code)ensureProfile(true).then(pfPrivPaint).catch(()=>{})}catch(e){}else{['#pfCode','#pfLb','#pfOpen'].forEach(s=>$(s).hidden=true)}
   $('#profo').hidden=false;
 }
 $('#pfN').addEventListener('input',pfPaint);
+$('#pfEdit').onclick=()=>pfTab('me');
 $('#pfC').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pfColor=b.dataset.c;pfPaint()}});
 $('#pfN').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pfGo').click()});
 $('#pfGo').onclick=()=>{
@@ -1896,7 +1940,7 @@ $('#pfGo').onclick=()=>{
 };
 let PF_MAKE=false;
 $('#pfX').onclick=()=>{$('#profo').hidden=true};
-function pfTab(t){$('#profo').dataset.tab=t;if($('#profo').classList.contains('modal'))$('#pfS').textContent=t==='set'?'Alerts and privacy':'This is the name your friends see.';$$('#pfTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('#profo .pin').scrollTop=0}
+function pfTab(t){$('#profo').dataset.tab=t;if($('#profo').classList.contains('modal')){$('#pfT').textContent=t==='set'?'Profile':'Edit profile';$('#pfS').textContent=t==='set'?'':'This is the name and color your friends see.'}$$('#pfTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('#profo .pin').scrollTop=0}
 $('#pfTabs').onclick=e=>{const b=e.target.closest('button');if(b)pfTab(b.dataset.t)};$('#profo').addEventListener('click',e=>{if(e.target.id==='profo'&&!$('#pfX').hidden)$('#profo').hidden=true});
 $('#meBtn').onclick=()=>openProfile(!me);
 document.addEventListener('click',e=>{if(e.target.closest('[data-prof]'))openProfile(false)});
@@ -2476,11 +2520,8 @@ const accMsg=e=>ACC_ERR[e&&e.acc]||(offline(e)?'You’re offline. Try again when
 const acct=()=>FB.a&&FB.a.acct;
 function acctPaint(){
   const el=$('#pfAcct');if(!el)return;const a=acct();
-  el.innerHTML=a?`<p>Signed in as <b>${esc(a.email||'your Google account')}</b><br><small>Use the same ${a.prov==='google'?'Google account':'email'} on another phone to get everything back.</small></p><button class="btn" id="acOut">Sign out</button>`
-    :`<p><b>You’re playing as a guest</b><br><small>Save your account to keep your friends, friend code and challenges if you change phones.</small></p><div class="row"><button class="btn main" id="acSave">Save my account</button><button class="btn" id="acIn">Sign in</button></div>`;
-  const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
-  on('#acSave',()=>{$('#profo').hidden=true;acctOpen('save')});on('#acIn',()=>{$('#profo').hidden=true;acctOpen('in')});
-  on('#acOut',acctSignOutAsk);
+  el.innerHTML=`<span class="pfi" style="--ic:#4b5a80" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><b>Account</b><small>${a?esc(a.email||'Google'):'Guest · save or sign in'}</small><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
+  el.onclick=()=>{$('#profo').hidden=true;if(a)acctSignOutAsk();else acctOpen('save')};
 }
 let ACM='save',ACFROM=null;
 function acctOpen(mode,from){

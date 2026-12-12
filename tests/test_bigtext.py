@@ -40,7 +40,7 @@ def test_big_text_screens(open_game, w, h):
     pg = open_game(w, h, fb=fb)
     grow_and_check(pg, f"home-{w}")
     pg.click("#meBtn"); grow_and_check(pg, f"profile-{w}")
-    pg.click('#pfTabs [data-t="set"]'); grow_and_check(pg, f"settings-{w}")
+    grow_and_check(pg, f"settings-{w}")
     pg.click("#pfX")
     pg.click("#chalBtn"); pg.wait_for_timeout(300); grow_and_check(pg, f"challenges-{w}")
     pg.click("#cNew"); grow_and_check(pg, f"newchal-{w}")
