@@ -87,3 +87,18 @@ def test_menu_and_one_row_layout(open_game):
     pg.click('.vseg [data-view="grid"]'); pg.wait_for_timeout(700)
     tops = pg.evaluate("[...document.querySelectorAll('#sCards .card')].map(c => Math.round(c.getBoundingClientRect().top))")
     assert len(set(tops)) == 2
+
+
+def test_solo_difficulty_rows_show_your_record(open_game):
+    pg = open_game(390, 844)
+    setup_players(pg, ["Mark"], level="easy")
+    solve_hand(pg, "#solo")
+    pg.click("#solo [data-home]"); pg.click("#soloBtn")
+    assert pg.is_visible("#soloSt") and pg.locator("#lvl.lrows button").count() == 4
+    easy = pg.inner_text('#lvl button[data-l="easy"]')
+    assert "100%" in easy and "avg" in easy
+    assert "Not played" in pg.inner_text('#lvl button[data-l="hard"]')
+    assert "1" in pg.inner_text('#lvl button[data-l="mixed"]')
+    pg.click('#lvl button[data-l="hard"]')
+    assert pg.get_attribute('#lvl button[data-l="hard"]', "aria-pressed") == "true"
+    pg.screenshot(path="/tmp/ss_real.png")

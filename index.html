@@ -254,8 +254,9 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
       </div>
       <p class="note" id="tgtNote"></p>
     </div>
-    <div class="opt">
-      <h2>Difficulty</h2>
+    <div class="sost" id="soloSt" hidden></div>
+    <div class="opt" id="lvlBox">
+      <h2 id="lvlH">Difficulty</h2>
       <div class="seg" id="lvl" role="group" aria-label="Difficulty">
         <button data-l="mixed">Mixed</button><button data-l="easy" aria-label="Easy"><i class="dt" style="--d:#2f9e44"></i></button><button data-l="medium" aria-label="Medium"><i class="dt" style="--d:#e8930c"></i><i class="dt" style="--d:#e8930c"></i></button><button data-l="hard" aria-label="Hard"><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i></button>
       </div>
@@ -889,6 +890,24 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .kd .cdots{display:inline-flex;gap:3px;justify-self:start;position:static!important;inset:auto!important;transform:none!important;margin:0!important}.kd .cdots i{width:9px;height:9px;border-radius:50%;background:var(--d)}
 .kd .now{color:#c41d2c;font-weight:800}
 .smenu .khd{grid-column:1/-1;font:800 11px Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7a8299}
+
+/* solo difficulty page */
+.step.s1 #h1c,.step.s1 #lvlNote{display:none!important}
+.lrows .rec em{font:600 12px Manrope,sans-serif;font-style:normal;color:#9aa6c2;white-space:nowrap}.lrows button[aria-pressed="true"] .rec em{color:#5b6684}
+.step.s1 #lvlBox{background:none;border:0;padding:0;box-shadow:none}
+.step.s1 #lvlH{font:800 11px Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9aa6c2;margin:6px 0 2px}
+.sost{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sost[hidden]{display:none}
+.sost span{background:rgba(5,14,36,.5);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px 6px;text-align:center;display:grid;gap:2px}
+.sost b{font:700 24px var(--disp);color:#fff}.sost small{font:800 10.5px Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#9aa6c2}
+.lrows{display:grid;gap:10px}
+.lrows button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:rgba(5,14,36,.5);border:1.5px solid rgba(255,255,255,.12);color:#fff;min-height:72px}
+.lrows button[aria-pressed="true"]{background:#fbf7ee;color:#14213d;border-color:#fbf7ee;box-shadow:0 4px 0 #c9bfa6}
+.lrows .dd{display:flex;gap:4px;justify-content:center}.lrows .dd i{width:11px;height:11px;border-radius:50%;display:block}
+.lrows .lt{display:grid;min-width:0}.lrows .lt b{font:700 20px var(--disp)}.lrows .lt small{font:500 13px/1.3 Manrope,sans-serif;color:#b9c4de}
+.lrows button[aria-pressed="true"] .lt small{color:#5b6684}
+.lrows .rec{text-align:right;display:grid;gap:1px}.lrows .rec b{font:700 18px var(--disp)}.lrows button[aria-pressed="true"] .rec b{color:#c41d2c}
+.lrows .rec small{font:600 11.5px Manrope,sans-serif;color:#9aa6c2;white-space:nowrap}.lrows button[aria-pressed="true"] .rec small{color:#5b6684}
+.lrows button:focus-visible{outline:3px solid #e9c46a;outline-offset:2px}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -1177,10 +1196,30 @@ if(window.claude&&typeof window.claude.use==='function'){
   window.claude.use('mcp').then(m=>{mcp=m;if(m)loadSheet();else setSync('','Scores are saved on this device.')}).catch(()=>setSync('','Scores are saved on this device.'));
 }else setSync('','Scores are saved on this device.');
 
+
+/* difficulty: solo gets one row per level with your record; group games keep the compact buttons */
+const LVROW={mixed:['A random level every hand',['#2f9e44','#e8930c','#e0313f']],easy:['Lots of ways to 24',['#2f9e44']],medium:['Numbers up to 13',['#e8930c','#e8930c']],hard:['Only a few ways to 24',['#e0313f','#e0313f','#e0313f']]};
+let LVSIMPLE=null;
+function lvlPaint(){
+  const box=$('#lvl'),solo=setup.n===1;
+  if(LVSIMPLE===null)LVSIMPLE=box.innerHTML;
+  $('#home .step[data-step="3"]').classList.toggle('s1',solo);$('#soloSt').hidden=!solo;$('#lvlH').textContent=solo?'Pick your difficulty':'Difficulty';
+  if(!solo){if(box.classList.contains('lrows')){box.className='seg';box.innerHTML=LVSIMPLE}}
+  else{
+    const p=setup.players[0]||meNow(),k=key(p.name),s=P[k]||{solved:0,missed:0,cur:0,best:0,fast:''},st=STATS[k]||{},played=s.solved+s.missed;
+    $('#soloSt').innerHTML=`<span><b>${s.cur||0}</b><small>Streak</small></span><span><b>${s.best||0}</b><small>Best run</small></span><span><b>${s.fast!==''&&s.fast!=null?(+s.fast).toFixed(1)+'s':'–'}</b><small>Fastest</small></span>`;
+    box.className='lrows';
+    box.innerHTML=['mixed','easy','medium','hard'].map(l=>{
+      const [d,c]=LVROW[l],x=st[l]||{n:0,s:0,t:0};
+      const rec=l==='mixed'?(played?`<b>${played}</b><small>played</small>`:'<em>Not played</em>'):x.n?`<b>${Math.round(100*x.s/x.n)}%</b><small>${x.s?(x.t/x.s).toFixed(1)+'s avg':'no solves yet'}</small>`:'<em>Not played</em>';
+      return`<button data-l="${l}" aria-label="${LVNAME[l]||'Mixed'}: ${d}"><span class="dd">${c.map(v=>`<i style="background:${v}"></i>`).join('')}</span><span class="lt"><b>${LVNAME[l]||'Mixed'}</b><small>${d}</small></span><span class="rec">${rec}</span></button>`}).join('');
+  }
+  $$('#lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===setup.level));
+}
 /* ---------- home ---------- */
 function renderSetup(){
   $$('#count button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===setup.n));
-  $$('#lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===setup.level));
+  lvlPaint();
   $('#modeNote').textContent=setup.n===1?'Solo: your own pace, with streaks and best times.':'Lay the phone flat in the middle of the table.';
   $('#gameBox').hidden=setup.n===1;
   $$('#sty button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===(setup.style||'corner')));
