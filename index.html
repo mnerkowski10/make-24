@@ -821,7 +821,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .pfhave{align-self:center;margin-top:2px}
 .pin #pfMake{margin-top:auto}.pin #pfMake:not([hidden])~#pfGo{margin-top:0}.pfguest{min-height:50px;width:100%}
 .acct{display:grid;gap:10px}
-.acct .gwrap{display:grid;place-items:center;min-height:44px}
+.acct .gwrap{justify-self:center;min-height:40px;border-radius:999px;overflow:hidden;background:#fff;line-height:0;max-width:100%}
 .acct .or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12.5px;margin:2px 0}.acct .or::before,.acct .or::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.18)}
 .acct .mein{width:100%;box-sizing:border-box}
 .acct .lnks{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13.5px}
@@ -2374,7 +2374,7 @@ async function acctForgot(){
 function gsiButton(){
   const draw=()=>{const el=$('#gBtn');if(!el||!window.google||!google.accounts)return;
     google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:r=>acctGoogle(r.credential),ux_mode:'popup'});
-    google.accounts.id.renderButton(el,{theme:'filled_black',size:'large',shape:'pill',text:ACM==='save'?'continue_with':'signin_with',width:Math.min(320,el.clientWidth||300)})};
+    google.accounts.id.renderButton(el,{theme:'outline',size:'large',shape:'pill',logo_alignment:'center',text:ACM==='save'?'continue_with':'signin_with',width:Math.min(400,Math.floor(el.parentNode.clientWidth)||300)})};
   if(window.google&&google.accounts)return draw();
   if(!document.getElementById('gsiJs')){const sc=document.createElement('script');sc.id='gsiJs';sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=draw;document.head.appendChild(sc)}else document.getElementById('gsiJs').addEventListener('load',draw);
 }
