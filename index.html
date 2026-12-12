@@ -988,6 +988,11 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 #frB .olnote{margin:0}
 #frB .frnone{padding:4px 4px 0;line-height:1.5}
 @media (min-height:701px){.prof.modal .pin{gap:14px;padding-top:22px;padding-bottom:22px}.prof.modal .pfgrp>.pfpush,.prof.modal .pfgrp>.pfrow{min-height:58px}}
+
+/* profile: the ✕ sits level with the title, clear of the first row */
+.prof.modal .pin h1#pfT{min-height:44px;display:flex;align-items:center;margin:0 0 4px;padding-right:56px}
+.prof.modal #pfX{top:14px!important;right:14px!important}
+@media (min-height:701px){.prof.modal #pfX{top:22px!important}}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
