@@ -2320,7 +2320,7 @@ $('#pfDaily').onclick=async()=>{const b=$('#pfDaily');b.disabled=true;
 if(DREM()&&localStorage.getItem('make24dremDay')!==dayKey()){localStorage.setItem('make24dremDay',dayKey());setTimeout(dailySync,4000)}
 
 /* ---------- accounts: guests by default; save with Google or email to get it back on another phone ---------- */
-const GOOGLE_CLIENT_ID='';   // filled in once Google sign-in is switched on in Firebase
+const GOOGLE_CLIENT_ID='561581797765-3oi3uml6a8h3k5prh03qne5hsk144rse.apps.googleusercontent.com';
 const IDT='https://identitytoolkit.googleapis.com/v1/accounts:';
 const ACC_ERR={EMAIL_EXISTS:'That email already has an account. Tap “I already have an account” to sign in.',INVALID_LOGIN_CREDENTIALS:'That email and password don’t match.',INVALID_PASSWORD:'That email and password don’t match.',EMAIL_NOT_FOUND:'That email and password don’t match.',INVALID_EMAIL:'That doesn’t look like an email address.',MISSING_PASSWORD:'Type a password.',WEAK_PASSWORD:'Use at least 6 characters for the password.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a few minutes and try again.',OPERATION_NOT_ALLOWED:'Signing in this way isn’t switched on yet.',CREDENTIAL_TOO_OLD_LOGIN_AGAIN:'Please sign in again.',FEDERATED_USER_ID_ALREADY_LINKED:'That Google account already has a Make 24 account.'};
 async function idt(op,body){
