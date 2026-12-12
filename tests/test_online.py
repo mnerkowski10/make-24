@@ -147,8 +147,9 @@ def make_chal(pg, mode, hands=5, name="Mark"):
     name_me(pg, "nc", name)
     pg.click(f'#ncMode button[data-m="{mode}"]')
     pg.click(f'#ncBo button[data-v="{hands}"]')
+    old = pg.evaluate("(__m24.chal() || {}).id || null")
     pg.click("#ncGo")
-    pg.wait_for_function("() => window.__m24.chal() && window.__m24.chal().d")
+    pg.wait_for_function("old => window.__m24.chal() && window.__m24.chal().d && window.__m24.chal().id !== old", arg=old)
     return pg.evaluate("__m24.chal().id")
 
 
