@@ -2305,6 +2305,19 @@ function instPaint(){
 }
 localStorage.setItem('make24opens',(+localStorage.getItem('make24opens')||0)+1);
 setTimeout(instPaint,1500);
+/* guests who already have a name get asked once (then weekly, three times at most) to save or sign in */
+function acctNudge(){
+  if(!me||acct()||!lsGet('make24toured',0))return;
+  const n=lsGet('make24askN',0),last=lsGet('make24askAt',0);
+  if(n>=3||Date.now()-last<7*864e5)return;
+  if($('#home').hidden||!$('#olo').hidden||!$('#profo').hidden||!$('#lbo').hidden||vis('#tour')||/[?&]c=/.test(location.search))return;
+  lsSet('make24askN',n+1);lsSet('make24askAt',Date.now());
+  olOpen('acct','Save your account','So you never lose your friends, friend code and challenges',
+    `<div class="acct"><p class="olp">You’re playing as a guest, ${esc(me.name)}. Create an account to get everything back if you change phones, or sign in if you already have one.</p>
+     <button class="go" id="anMake">CREATE ACCOUNT</button><button class="btn" id="anIn">I already have an account</button><button class="lnk" id="anLater" style="justify-self:center">Not now</button></div>`,'');
+  $('#anMake').onclick=()=>acctOpen('save');$('#anIn').onclick=()=>acctOpen('in');$('#anLater').onclick=()=>olClose();
+}
+setTimeout(acctNudge,1200);
 
 /* ---------- daily reminder: the alert worker nudges at 6 AM (your time) when the new hand is out ---------- */
 const DREM=()=>localStorage.getItem('make24drem')==='on';

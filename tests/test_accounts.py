@@ -91,3 +91,15 @@ def test_forgot_password_sends_reset(open_game):
     pg.click("#acForgot")
     pg.wait_for_function("() => /reset link/.test(document.querySelector('#olN').textContent)")
     assert fb.resets == ["mark@example.com"]
+
+
+def test_existing_guest_is_asked_to_save_or_sign_in(open_game):
+    pg = open_game(storage={"make24toured": "1"})
+    pg.wait_for_selector("#anMake", timeout=4000)
+    assert pg.is_visible("#anIn")
+    pg.click("#anLater"); assert pg.is_hidden("#olo"); pg.wait_for_timeout(600)
+    pg.reload(); pg.wait_for_function("window.__m24"); pg.wait_for_timeout(1800)
+    assert pg.is_hidden("#olo")                                   # not again for a week
+    pg.evaluate("localStorage.setItem('make24askAt', '0')"); pg.wait_for_timeout(600)
+    pg.reload(); pg.wait_for_selector("#anIn", timeout=4000)
+    pg.click("#anIn"); assert pg.is_visible("#acE") and "Sign in" in pg.inner_text("#olT")
