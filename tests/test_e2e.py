@@ -725,7 +725,7 @@ def test_question_mark_in_a_game_plays_the_walkthrough(open_game):
     pg = open_game()
     setup_players(pg, ["Solo"])
     assert pg.query_selector("#helpBtn") is None                     # no ? on the home screen any more
-    pg.click("#solo [data-help]")
+    pg.click("#sMore"); pg.click("#solo [data-help]")
     pg.wait_for_selector("#tour", state="visible")
     assert pg.inner_text("#tStep").lower() == "1 of 10"
 
@@ -779,7 +779,7 @@ def test_walkthrough_from_a_game_returns_to_that_game(open_game):
     pg = open_game()
     setup_players(pg, ["Solo"])
     cards = pg.evaluate("[...document.querySelectorAll('#sCards .card .n')].map(n => n.textContent)")
-    pg.click("#solo [data-help]")
+    pg.click("#sMore"); pg.click("#solo [data-help]")
     pg.wait_for_selector("#tour", state="visible")
     pg.click("#tSkip")
     assert pg.is_visible("#solo") and pg.is_visible("#pauseo")      # same game, paused

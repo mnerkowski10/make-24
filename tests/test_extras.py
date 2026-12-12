@@ -62,6 +62,7 @@ def test_in_game_sound_button_cycles_like_a_phone(open_game):
     pg = open_game()
     setup_players(pg, ["Mark"])
     b = "#solo .sndb"
+    pg.click("#sMore")
     seen = []
     for _ in range(4):
         seen.append(pg.get_attribute(b, "data-m")); pg.click(b)
@@ -71,3 +72,18 @@ def test_in_game_sound_button_cycles_like_a_phone(open_game):
     assert pg.evaluate("[localStorage.getItem('make24snd'), localStorage.getItem('make24vib')]") == ["off", "off"]
     pg.click(b); pg.wait_for_timeout(300); pg.click("#solo [data-home]"); pg.click("#meBtn"); pg.click('#pfTabs [data-t="set"]')
     assert pg.get_attribute("#pfSnd", "aria-pressed") == "true" and pg.get_attribute("#pfVib", "aria-pressed") == "true"
+
+
+def test_menu_and_one_row_layout(open_game):
+    pg = open_game()
+    setup_players(pg, ["Mark"])
+    assert pg.is_hidden("#sMenu")
+    pg.click("#sMore"); assert pg.is_visible("#sMenu") and "Sound" in pg.inner_text("#sMenu")
+    pg.click("#solo .felt", position={"x": 5, "y": 5}); assert pg.is_hidden("#sMenu")
+    pg.click('.vseg [data-view="row"]'); pg.wait_for_timeout(700)
+    tops = pg.evaluate("[...document.querySelectorAll('#sCards .card')].map(c => Math.round(c.getBoundingClientRect().top))")
+    assert len(set(tops)) == 1 and len(tops) == 4
+    assert pg.evaluate("localStorage.getItem('make24view')") == "row"
+    pg.click('.vseg [data-view="grid"]'); pg.wait_for_timeout(700)
+    tops = pg.evaluate("[...document.querySelectorAll('#sCards .card')].map(c => Math.round(c.getBoundingClientRect().top))")
+    assert len(set(tops)) == 2
