@@ -255,7 +255,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
       <p class="note" id="tgtNote"></p>
     </div>
     <div class="sost" id="soloSt" hidden></div>
-    <div class="modebox" id="modeBox"><h2 class="modeh">Pick your mode</h2><div class="moderow"><div class="mcards" id="goalSw" role="group" aria-label="Mode"><button data-g="24" aria-pressed="true" aria-label="Make 24"><span>24</span></button><button data-g="36" aria-pressed="false" aria-label="Make 36"><span>36</span></button></div><p class="modecap" id="modeCap"></p></div></div>
+    <div class="modebox" id="modeBox"><h2 class="modeh">Pick your mode</h2><div class="moderow"><div class="mcards" id="goalSw" role="group" aria-label="Mode"><button data-g="24" aria-pressed="true" aria-label="Make 24"><span>24</span><i>24</i></button><button data-g="36" aria-pressed="false" aria-label="Make 36"><span>36</span><i>36</i></button></div><p class="modecap" id="modeCap"></p></div></div>
     <div class="opt" id="lvlBox">
       <div class="lvhd"><h2 id="lvlH">Difficulty</h2><span id="goalSlot"></span></div>
       <div class="seg" id="lvl" role="group" aria-label="Difficulty">
@@ -1047,6 +1047,10 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .mcards button+button{transform:rotate(5deg)}
 .mcards button span{font:700 22px var(--disp);color:#14213d}
 .mcards button[aria-pressed="true"]{opacity:1;transform:none;box-shadow:inset 0 0 0 3px #fbf7ee,inset 0 0 0 4.5px #e0313f,0 0 0 3px #e9c46a,0 3px 0 #c9bfa6}
+.mcards button::before,.mcards button:not(.locked)::after,.mcards button.locked i{content:attr(data-g);position:absolute;font:700 9px/1 var(--disp);color:#14213d;font-style:normal}
+.mcards button::before{top:6px;left:6px}.mcards button:not(.locked)::after,.mcards button.locked i{bottom:6px;right:6px;transform:rotate(180deg)}
+.mcards.sm button::before,.mcards.sm button:not(.locked)::after,.mcards.sm button.locked i{font-size:8px}
+.mcards button:not(.locked) i{display:none}
 .mcards button.locked::after{content:"🔒";position:absolute;right:-6px;top:-6px;font-size:13px;background:#14213d;border-radius:50%;width:22px;height:22px;display:grid;place-items:center}
 .mcards button:focus-visible{outline:3px solid #e9c46a;outline-offset:3px}
 .mcards.sm button{width:44px;height:58px}.mcards.sm button span{font-size:18px}.mcards.sm{gap:8px}
