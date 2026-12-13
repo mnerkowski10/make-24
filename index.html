@@ -1434,7 +1434,7 @@ function renderSetup(){
   $('#styNote').textContent=setup.style==='flip'?'Each player gets their own row of cards. After the 3-2-1 flip, slap the white circle first.':'Cards are dealt face up in the middle. Tap your own corner first to solve.';
   $$('#tgt button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===(setup.target||0)));
   $('#tgtNote').textContent=setup.target?'Best of '+setup.target+': first to '+(Math.floor(setup.target/2)+1)+' points wins.':'Play as many hands as you like, and the scoreboard keeps count.';
-  $('#lvlNote').textContent={mixed:'Each hand is a random level.',easy:'Numbers 1–9 with lots of ways to 24.',medium:'Numbers 1–13.',hard:'Numbers 1–13 with only a few ways to 24.'}[setup.level];
+  $('#lvlNote').textContent={mixed:'Each hand is a random level.',easy:'Numbers 1–9 with lots of ways to '+goalNow()+'.',medium:'Numbers 1–13.',hard:'Numbers 1–13 with only a few ways to '+goalNow()+'.'}[setup.level];
   const used=setup.players.slice(0,setup.n).map(p=>p.color);
   $('#plist').innerHTML=setup.players.slice(0,setup.n).map((p,i)=>`
     <div class="prow" style="--c:${p.color}">
@@ -1516,7 +1516,7 @@ function soloWin(){
   soloStats();soloButtons();
 }
 $('#sHint').onclick=()=>{if(E.done)return;const h=E.hint();if(!h){E.say('No way to '+TARGET+' from here. Undo a step.','no');return}soloState.helped=true;resetStreak(players[0]);soloStats();E.say('Try '+h+'.')};
-$('#sShow').onclick=()=>{if(E.done)return;E.done=true;record(players[0],'missed',Date.now()-soloState.start,soloState.nums,'Solo',soloState.lv);E.say(answer(soloState.nums)+' = 24','ok');E.render();soloStats();soloButtons()};
+$('#sShow').onclick=()=>{if(E.done)return;E.done=true;record(players[0],'missed',Date.now()-soloState.start,soloState.nums,'Solo',soloState.lv);E.say(answer(soloState.nums)+' = '+TARGET,'ok');E.render();soloStats();soloButtons()};
 $('#sNext').onclick=()=>{if(!E.done)record(players[0],'skipped',Date.now()-soloState.start,soloState.nums,'Solo',soloState.lv);soloDeal()};
 document.addEventListener('keydown',e=>{
   if(!E.els||e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='INPUT')return;
@@ -1609,7 +1609,7 @@ $('#tDeal').onclick=()=>{if(!T.busy)tableDeal()};
 $('#tFull').onclick=()=>{try{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);r&&r.catch&&r.catch(()=>tMsg('Full screen isn’t available here.'))}}catch(e){tMsg('Full screen isn’t available here.')}};
 const fsSync=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('#fsIcon').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');$('#tFull').setAttribute('aria-label',on?'Exit full screen':'Full screen');$('#fsLbl').textContent=on?'Exit':'Full';$('#table [data-home]').hidden=on};
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
-$('#tSolve').onclick=()=>{if(T.busy||!T.ready)return;T.revealed=true;endRound('revealed');tMsg(answer(T.nums)+' = 24',{sticky:true});renderTable(false)};
+$('#tSolve').onclick=()=>{if(T.busy||!T.ready)return;T.revealed=true;endRound('revealed');tMsg(answer(T.nums)+' = '+TARGET,{sticky:true});renderTable(false)};
 
 let vClock=null,vT0=0,PZ=null;
 function buzz(i){
@@ -1636,7 +1636,7 @@ function solveEnd(i,won,why){
   }else{
     E.done=true;p.lost++;record(p,'missed',Date.now()-T.start,T.nums,'Table',T.lv);
     T.locked.add(i);E.els=null;$('#solve').hidden=true;T.busy=false;
-    if(T.locked.size===players.length){endRound('nobody');tMsg('Nobody got it: '+answer(T.nums)+' = 24',{sticky:true});}
+    if(T.locked.size===players.length){endRound('nobody');tMsg('Nobody got it: '+answer(T.nums)+' = '+TARGET,{sticky:true});}
     else tMsg((why?why+' ':'')+p.name+' is out this round. Anyone else?');
     renderTable(false);
   }
@@ -1733,7 +1733,7 @@ function playOnline(o){
   if(o.msg)E.say(o.msg);
   clearInterval(clock);const tick=()=>{if(!E.done)$('#sTime').textContent=fmt(Date.now()-o.start)};tick();clock=setInterval(tick,250);
 }
-$('#oGive').onclick=()=>{if(!OL||E.done)return;E.done=true;const ms=Date.now()-OL.start;clearInterval(clock);$('#oGive').disabled=true;if(OL.reveal!==false)E.say(answer(OL.nums)+' = 24','ok');E.render();OL.onEnd(false,ms)};
+$('#oGive').onclick=()=>{if(!OL||E.done)return;E.done=true;const ms=Date.now()-OL.start;clearInterval(clock);$('#oGive').disabled=true;if(OL.reveal!==false)E.say(answer(OL.nums)+' = '+TARGET,'ok');E.render();OL.onEnd(false,ms)};
 function stopOnline(){OL=null;$('#solo').classList.remove('omode');if(LR){clearInterval(LR.poll);(LR.t||[]).forEach(clearTimeout);LR=null}}
 
 /* ---------- daily puzzle ---------- */
