@@ -258,7 +258,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
     <div class="opt" id="lvlBox">
       <h2 id="lvlH">Difficulty</h2>
       <div class="seg" id="lvl" role="group" aria-label="Difficulty">
-        <button data-l="mixed">Mixed</button><button data-l="easy" aria-label="Easy"><i class="dt" style="--d:#2f9e44"></i></button><button data-l="medium" aria-label="Medium"><i class="dt" style="--d:#e8930c"></i><i class="dt" style="--d:#e8930c"></i></button><button data-l="hard" aria-label="Hard"><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i></button>
+        <button data-l="mixed">Mixed</button><button data-l="easy" aria-label="Easy"><i class="dt" style="--d:#2f9e44"></i></button><button data-l="medium" aria-label="Medium"><i class="dt" style="--d:#e8930c"></i><i class="dt" style="--d:#e8930c"></i></button><button data-l="hard" aria-label="Hard"><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i></button><button data-l="m36" aria-label="Make 36">36</button>
       </div>
       <p class="note" id="lvlNote"></p>
     </div>
@@ -1001,6 +1001,20 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .prof.modal[data-tab="me"] #pfN{margin:0 0 22px}
 .prof.modal[data-tab="me"] #pfC{margin:0 0 28px}
 .pfsave{min-height:50px;width:100%;font:700 16px Manrope,sans-serif;background:var(--red)!important;color:#fff!important;border:0!important;box-shadow:0 3px 0 #9b1c28!important;border-radius:14px}
+
+/* 24 / 36 switch */
+.goalsw{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.goalsw button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:2px;padding:12px 14px;border-radius:16px;background:rgba(5,14,36,.5);border:1.5px solid rgba(255,255,255,.12);color:#fff;min-height:64px;align-content:center}
+.goalsw b{font:700 20px var(--disp)}.goalsw small{font:600 12.5px Manrope,sans-serif;color:#9aa6c2}
+.goalsw button[aria-pressed="true"]{background:var(--red);border-color:var(--red);box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 4.5px rgba(251,247,238,.7),0 3px 0 #9b1c28}
+.goalsw button[aria-pressed="true"] small{color:rgba(255,255,255,.85)}
+.goalsw button.locked{opacity:.75}.goalsw button.locked b{color:#c6cfe4}
+.goalsw button:focus-visible{outline:3px solid #e9c46a;outline-offset:2px}
+.goalsw.compact button{min-height:44px;padding:6px 12px;display:flex;align-items:center;justify-content:center;gap:8px}.goalsw.compact b{font-size:17px}.goalsw.compact small{display:none}.goalsw.compact button.locked b::after{content:" 🔒";font-size:13px}
+.lrows button.locked{opacity:.7}.seg#lvl button.locked{opacity:.55}
+@media (max-height:800px){.lrows{gap:8px}.lrows button{min-height:58px;padding:8px 14px}.lrows .lt b{font-size:18px}.sost span{padding:7px 6px}.sost b{font-size:20px}.step.s1 #lvlH{margin:2px 0 0}}
+@media (max-height:680px){.lrows{gap:6px}.lrows button{min-height:50px;padding:6px 12px}.lrows .lt small{font-size:12px}.sost{display:none!important}}
+#lvl.seg{grid-template-columns:1.3fr repeat(4,minmax(0,1fr));gap:6px}#lvl.seg button{padding:0 4px}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -1130,14 +1144,15 @@ const F=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return[n/g,d/g]};
 const calc=(a,b,op)=>op=='+'?F(a[0]*b[1]+b[0]*a[1],a[1]*b[1]):op=='-'?F(a[0]*b[1]-b[0]*a[1],a[1]*b[1]):op=='*'?F(a[0]*b[0],a[1]*b[1]):b[0]===0?null:F(a[0]*b[1],a[1]*b[0]);
 // whole-number step: no fractions, nothing below zero (null when the step isn't allowed)
 const step=(a,b,op)=>{const f=calc(a,b,op);return f&&f[1]===1&&f[0]>=0?f:null};
-const is24=f=>f[0]===24&&f[1]===1;
+let TARGET=24;                                   // 24 normally; 36 in Make 36
+const is24=(f,g=TARGET)=>f[0]===g&&f[1]===1;
 const fs=f=>f[1]===1?String(f[0]):f[0]+'/'+f[1];
 const SYM={'+':'+','-':'−','*':'×','/':'÷'};
-function solve(list,limit){
+function solve(list,limit,goal=TARGET){
   const out=[],seen=new Set();
   const rec=(items,steps)=>{
     if(out.length>=limit)return;
-    if(items.length===1){if(is24(items[0].f)&&!seen.has(items[0].e)){seen.add(items[0].e);out.push({expr:items[0].e,steps})}return}
+    if(items.length===1){if(is24(items[0].f,goal)&&!seen.has(items[0].e)){seen.add(items[0].e);out.push({expr:items[0].e,steps})}return}
     for(let i=0;i<items.length;i++)for(let j=0;j<items.length;j++){
       if(i===j)continue;
       for(const op of['+','-','*','/']){
@@ -1153,31 +1168,32 @@ function solve(list,limit){
   rec(list.map(f=>({f,e:fs(f)})),[]);
   return out;
 }
-const LV={easy:{max:9,minSol:8},medium:{max:13,minSol:2},hard:{max:13,maxSol:3}};
-const LVNAME={easy:'Easy',medium:'Medium',hard:'Hard'};
+const LV={easy:{max:9,minSol:8},medium:{max:13,minSol:2},hard:{max:13,maxSol:3},m36:{max:13,minSol:2,goal:36}};
+const LVNAME={easy:'Easy',medium:'Medium',hard:'Hard',m36:'Make 36'};
+const goalOf=lv=>(LV[lv]&&LV[lv].goal)||24;
 function deal(level,rnd=Math.random){
-  const L=LV[level];
+  const L=LV[level],goal=L.goal||24;
   for(let t=0;t<3000;t++){
     const nums=Array.from({length:4},()=>1+Math.floor(rnd()*L.max));
-    const n=solve(nums.map(x=>F(x)),L.minSol||(L.maxSol+1)).length;
+    const n=solve(nums.map(x=>F(x)),L.minSol||(L.maxSol+1),goal).length;
     if(!n||(L.minSol&&n<L.minSol)||(L.maxSol&&n>L.maxSol))continue;
     return nums;
   }
   return[1,2,3,4];
 }
-const pickLevel=()=>setup.level==='mixed'?['easy','medium','hard'][Math.floor(Math.random()*3)]:setup.level;
+const pickLevel=()=>setup.level==='mixed'?['easy','medium','hard'][Math.floor(Math.random()*3)]:setup.level==='m36'&&!has36()?'medium':setup.level;
 const answer=nums=>{const s=solve(nums.map(x=>F(x)),1);return s.length?s[0].expr:'no solution'};
 
 /* ---------- card engine (used by solo and the solve overlay) ---------- */
 const FLIP={'0':'0','1':'1','6':'9','8':'8','9':'6','/':'/'};
 // true when the number reads as a different number upside down (6/9, 16/91, 1/6...), so it gets the playing-card underline
 const confusable=t=>{if(![...t].every(c=>c in FLIP))return false;const r=[...t].reverse().map(c=>FLIP[c]).join('');return r!==t&&!/^0\d|\/0\d/.test(r)};
-const DOTS={easy:['#2f9e44',1],medium:['#e8930c',2],hard:['#e0313f',3]};
+const DOTS={easy:['#2f9e44',1],medium:['#e8930c',2],hard:['#e0313f',3],m36:['#7048e8',4]};
 let curLv='medium';
 const dotsHTML=lv=>{const [c,k]=DOTS[lv]||DOTS.medium;return`<span class="cdots" style="--d:${c}" aria-hidden="true">${'<i></i>'.repeat(k)}</span>`};
 const cardHTML=(f,i,pressed,cls,tag,anim=true)=>{const t=fs(f),u=confusable(t)?' u':'';return`<${tag} class="card${cls||''}" ${tag==='button'?`data-i="${i}" aria-pressed="${!!pressed}" aria-label="Card ${t}"`:`role="img" aria-label="${t}"`} style="${anim?`animation-delay:${i*60}ms`:'animation:none'}"><span class="c t"><b class="${u}">${t}</b></span><span class="ck t">${dotsHTML(curLv)}</span><span class="n${u}${t.length>3?' n4':''}">${t}</span><span class="c b"><b class="${u}">${t}</b></span><span class="ck b">${dotsHTML(curLv)}</span></${tag}>`};
 const E={cards:[],hist:[],sel:null,op:null,steps:[],els:null,done:false,onEnd:null,
-  start(nums,els,onEnd){this.cards=nums.map(n=>F(n));this.hist=[];this.sel=null;this.op=null;this.steps=[];this.els=els;this.done=false;this.onEnd=onEnd;this.fresh=true;this.say('Tap a card, an operator, then another card.');this.render()},
+  start(nums,els,onEnd){TARGET=els.goal||24;this.cards=nums.map(n=>F(n));this.hist=[];this.sel=null;this.op=null;this.steps=[];this.els=els;this.done=false;this.onEnd=onEnd;this.fresh=true;this.say('Tap a card, an operator, then another card.');this.render()},
   say(t,c=''){if(!this.els)return;this.els.msg.textContent=t;this.els.msg.className='msg '+c},
   render(){
     const one=this.cards.length===1;
@@ -1201,7 +1217,7 @@ const E={cards:[],hist:[],sel:null,op:null,steps:[],els:null,done:false,onEnd:nu
     this.sel=this.cards.length>1?lo:null;this.op=null;
     if(this.cards.length===1){
       if(is24(f)){this.done=true;this.render();fx('win');this.onEnd&&this.onEnd(true);return}
-      fx('miss');this.say(fs(f)+' isn’t 24. Undo and try another way.','no');
+      fx('miss');this.say(fs(f)+' isn’t '+TARGET+'. Undo and try another way.','no');
     }else this.say('');
     this.render();
   },
@@ -1222,7 +1238,8 @@ let dirty=lsGet('make24dirty',false);
 let pendingLog=lsGet('make24log',[]);
 let setup=Object.assign({n:1,level:'mixed',players:[{name:'',color:COLORS[0]},{name:'',color:COLORS[3]},{name:'',color:COLORS[2]},{name:'',color:COLORS[1]}]},lsGet('make24setup',{}));
 const key=n=>n.trim().toLowerCase();
-const stat=p=>P[key(p.name)]||(P[key(p.name)]={name:p.name.trim(),color:p.color,solved:0,missed:0,cur:0,best:0,fast:'',total:0,last:'',matches:0});
+const gk=key;
+const stat=p=>P[gk(p.name)]||(P[gk(p.name)]={name:p.name.trim(),color:p.color,solved:0,missed:0,cur:0,best:0,fast:'',total:0,last:'',matches:0});
 let STATS=lsGet('make24stats',{});
 function record(p,result,ms,nums,mode,level){
   const s=stat(p);s.color=p.color;s.last=now();
@@ -1230,8 +1247,8 @@ function record(p,result,ms,nums,mode,level){
   if(result==='solved'){s.solved++;s.cur++;s.best=Math.max(s.best,s.cur);s.total=Math.round((+s.total+secs)*10)/10;if(s.fast===''||secs<+s.fast)s.fast=secs}
   else if(result==='missed'){s.missed++;s.cur=0}
   else s.cur=0; // assisted or skipped
-  try{const k=key(s.name),st=STATS[k]||(STATS[k]={}),l=st[level]||(st[level]={n:0,s:0,t:0});l.n++;if(result==='solved'){l.s++;l.t=Math.round((l.t+secs)*10)/10}lsSet('make24stats',STATS)}catch(e){}
-  pendingLog.push([now(),mode,LVNAME[level]||level,nums.join(' '),s.name,result,result==='solved'||result==='assisted'?secs:'',answer(nums)]);
+  try{const k=gk(s.name),st=STATS[k]||(STATS[k]={}),l=st[level]||(st[level]={n:0,s:0,t:0});l.n++;if(result==='solved'){l.s++;l.t=Math.round((l.t+secs)*10)/10}lsSet('make24stats',STATS)}catch(e){}
+  pendingLog.push([now(),TARGET===36?mode+' 36':mode,LVNAME[level]||level,nums.join(' '),s.name,result,result==='solved'||result==='assisted'?secs:'',answer(nums)]);
   persist();
 }
 function resetStreak(p){const s=stat(p);if(s.cur){s.cur=0;persist()}}
@@ -1272,7 +1289,7 @@ function push(){
     setSync('busy','Saving…');
     try{
       if(dirty){
-        const list=Object.values(P).sort((a,b)=>b.solved-a.solved||a.name.localeCompare(b.name));
+        const list=Object.values(P).filter(x=>!x.goal).sort((a,b)=>b.solved-a.solved||a.name.localeCompare(b.name));
         const rows=list.map(s=>[s.name,s.color,s.solved,s.missed,s.cur,s.best,s.fast,s.total,s.last,+s.matches||0]);
         if(rows.length)await mcp.callTool(SRV,'update_values',{spreadsheetId:SHEET,range:`Players!A2:J${rows.length+1}`,values:rows});
         dirty=false;lsSet('make24dirty',false);
@@ -1298,35 +1315,45 @@ if(window.claude&&typeof window.claude.use==='function'){
 
 
 /* difficulty: solo gets one row per level with your record; group games keep the compact buttons */
-const LVROW={mixed:['A random level every hand',['#2f9e44','#e8930c','#e0313f']],easy:['Lots of ways to 24',['#2f9e44']],medium:['Numbers up to 13',['#e8930c','#e8930c']],hard:['Only a few ways to 24',['#e0313f','#e0313f','#e0313f']]};
+const LVROW={mixed:['A random level every hand',['#2f9e44','#e8930c','#e0313f']],easy:['Lots of ways to 24',['#2f9e44']],medium:['Numbers up to 13',['#e8930c','#e8930c']],hard:['Only a few ways to 24',['#e0313f','#e0313f','#e0313f']],m36:['Same cards, but make 36',['#7048e8','#7048e8','#7048e8','#7048e8']]};
+const lvDesc=l=>LVROW[l][0];
 let LVSIMPLE=null;
 function lvlPaint(){
   const box=$('#lvl'),solo=setup.n===1;
   if(LVSIMPLE===null)LVSIMPLE=box.innerHTML;
   $('#home .step[data-step="3"]').classList.toggle('s1',solo);$('#soloSt').hidden=!solo;$('#lvlH').textContent=solo?'Pick your difficulty':'Difficulty';
-  if(!solo){if(box.classList.contains('lrows')){box.className='seg';box.innerHTML=LVSIMPLE}}
+  if(!solo){if(box.classList.contains('lrows')){box.className='seg';box.innerHTML=LVSIMPLE}$('#lvl').classList.toggle('has36',true);const b36=$('#lvl [data-l="m36"]');if(b36)b36.classList.toggle('locked',!has36())}
   else{
     const p=setup.players[0]||meNow(),k=key(p.name),s=P[k]||{solved:0,missed:0,cur:0,best:0,fast:''},st=STATS[k]||{},played=s.solved+s.missed;
     $('#soloSt').innerHTML=`<span><b>${s.cur||0}</b><small>Streak</small></span><span><b>${s.best||0}</b><small>Best run</small></span><span><b>${s.fast!==''&&s.fast!=null?(+s.fast).toFixed(1)+'s':'–'}</b><small>Fastest</small></span>`;
     box.className='lrows';
-    box.innerHTML=['mixed','easy','medium','hard'].map(l=>{
-      const [d,c]=LVROW[l],x=st[l]||{n:0,s:0,t:0};
-      const rec=l==='mixed'?(played?`<b>${played}</b><small>played</small>`:'<em>Not played</em>'):x.n?`<b>${Math.round(100*x.s/x.n)}%</b><small>${x.s?(x.t/x.s).toFixed(1)+'s avg':'no solves yet'}</small>`:'<em>Not played</em>';
-      return`<button data-l="${l}" aria-label="${LVNAME[l]||'Mixed'}: ${d}"><span class="dd">${c.map(v=>`<i style="background:${v}"></i>`).join('')}</span><span class="lt"><b>${LVNAME[l]||'Mixed'}</b><small>${d}</small></span><span class="rec">${rec}</span></button>`}).join('');
+    const open36=has36();
+    box.innerHTML=['mixed','easy','medium','hard','m36'].map(l=>{
+      const [,c]=LVROW[l],d=lvDesc(l),x=st[l]||{n:0,s:0,t:0};
+      const rec=l==='m36'&&!open36?`<em>🔒 ${Math.min(solved24(),UNLOCK36)} / ${UNLOCK36} solves</em>`:l==='mixed'?(played?`<b>${played}</b><small>played</small>`:'<em>Not played</em>'):x.n?`<b>${Math.round(100*x.s/x.n)}%</b><small>${x.s?(x.t/x.s).toFixed(1)+'s avg':'no solves yet'}</small>`:'<em>Not played</em>';
+      return`<button data-l="${l}" class="${l==='m36'&&!open36?'locked':''}" aria-label="${LVNAME[l]||'Mixed'}: ${d}"><span class="dd">${c.map(v=>`<i style="background:${v}"></i>`).join('')}</span><span class="lt"><b>${LVNAME[l]||'Mixed'}</b><small>${d}</small></span><span class="rec">${rec}</span></button>`}).join('');
   }
   $$('#lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===setup.level));
 }
+
+/* ---------- Make 36: unlocks after 50 solved hands ---------- */
+const UNLOCK36=50,OWNERS=['mark.nerkowski@gmail.com'];
+{const m=/[?&]unlock=36\b/.test(location.search);if(m){localStorage.setItem('make24unlock36','1');history.replaceState(history.state,'',location.pathname)}}
+function solved24(){const p=me||setup.players[0];if(!p||!p.name)return 0;const s=P[key(p.name)];return s?s.solved:0}
+function has36(){let em='';try{em=(acct()||{}).email||''}catch(e){}return solved24()>=UNLOCK36||localStorage.getItem('make24unlock36')==='1'||OWNERS.includes(em)}
+const goalNow=()=>goalOf(setup.level);
+function goalPaint(){if(has36()&&solved24()>=UNLOCK36&&!localStorage.getItem('make24told36')){localStorage.setItem('make24told36','1');setTimeout(()=>toast('🎉 Make 36 unlocked! Find it under difficulty.'),300)}}
 /* ---------- home ---------- */
 function renderSetup(){
   $$('#count button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===setup.n));
-  lvlPaint();
+  lvlPaint();try{goalPaint()}catch(e){}
   $('#modeNote').textContent=setup.n===1?'Solo: your own pace, with streaks and best times.':'Lay the phone flat in the middle of the table.';
   $('#gameBox').hidden=setup.n===1;
   $$('#sty button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===(setup.style||'corner')));
   $('#styNote').textContent=setup.style==='flip'?'Each player gets their own row of cards. After the 3-2-1 flip, slap the white circle first.':'Cards are dealt face up in the middle. Tap your own corner first to solve.';
   $$('#tgt button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===(setup.target||0)));
   $('#tgtNote').textContent=setup.target?'Best of '+setup.target+': first to '+(Math.floor(setup.target/2)+1)+' points wins.':'Play as many hands as you like, and the scoreboard keeps count.';
-  $('#lvlNote').textContent={mixed:'Each hand is a random level.',easy:'Numbers 1–9 with lots of ways to 24.',medium:'Numbers 1–13.',hard:'Numbers 1–13 with only a few ways to 24.'}[setup.level];
+  $('#lvlNote').textContent={mixed:'Each hand is a random level.',easy:'Numbers 1–9 with lots of ways to 24.',medium:'Numbers 1–13.',hard:'Numbers 1–13 with only a few ways to 24.',m36:'Same cards, but every hand makes 36.'}[setup.level];
   const used=setup.players.slice(0,setup.n).map(p=>p.color);
   $('#plist').innerHTML=setup.players.slice(0,setup.n).map((p,i)=>`
     <div class="prow" style="--c:${p.color}">
@@ -1335,10 +1362,10 @@ function renderSetup(){
       <input id="pn${i}" data-p="${i}" list="known" maxlength="18" autocomplete="off" placeholder="Name" value="${esc(p.name)}">
       <div class="sw" role="group" aria-label="Color for player ${i+1}">${COLORS.map(c=>`<button style="--c:${c}" data-p="${i}" data-c="${c}" aria-label="Color ${c}" aria-pressed="${p.color===c}" ${used.includes(c)&&p.color!==c?'disabled':''}></button>`).join('')}</div>
     </div>`).join('');
-  $('#known').innerHTML=Object.values(P).map(s=>`<option value="${esc(s.name)}"></option>`).join('');
+  $('#known').innerHTML=Object.values(P).filter(x=>!x.goal).map(s=>`<option value="${esc(s.name)}"></option>`).join('');
 }
 function renderBoard(){
-  const list=Object.values(P).filter(s=>s.solved||s.missed).sort((a,b)=>b.solved-a.solved||b.best-a.best);
+  const list=Object.values(P).filter(s=>!s.goal&&(s.solved||s.missed)).sort((a,b)=>b.solved-a.solved||b.best-a.best);
   const top=list[0];$('#ribbon').hidden=true;if(top)$('#ribbon span').textContent=top.name+' leads with '+top.solved+' solved';
   $('#lb').innerHTML=list.length?`<table><thead><tr><th>Player</th><th>Solved</th><th>In a row</th><th>Best</th><th class="opt2">Fastest</th></tr></thead><tbody>${list.map(s=>`<tr><td><span class="dot" style="background:${COLORS.includes(s.color)?s.color:'#999'}"></span>${esc(s.name)}</td><td>${+s.solved||0}</td><td>${+s.cur||0}</td><td>${+s.best||0}</td><td class="opt2">${s.fast===''?'–':esc(s.fast)+' s'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No games yet. Solve one to get on the board.</p>';
 }
@@ -1348,7 +1375,7 @@ $('#count').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.n=
   saveSetup();renderSetup()};
 $('#sty').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.style=b.dataset.s;saveSetup();renderSetup()};
 $('#tgt').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.target=+b.dataset.t;saveSetup();renderSetup()};
-$('#lvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.level=b.dataset.l;saveSetup();renderSetup()};
+$('#lvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l==='m36'&&!has36()){toast(`Solve ${UNLOCK36} hands to unlock Make 36. You’re at ${solved24()}.`);return}setup.level=b.dataset.l;saveSetup();renderSetup()};
 $('#plist').addEventListener('input',e=>{const i=e.target.dataset.p;if(i==null||e.target.tagName!=='INPUT')return;setup.players[i].name=e.target.value;saveSetup();const ch=e.target.closest('.prow').querySelector('.pchip');ch.textContent=(e.target.value.trim()[0]||String(+i+1)).toUpperCase()});
 $('#plist').addEventListener('change',e=>{ // known player: bring back their color if it's free
   const i=e.target.dataset.p;if(i==null||e.target.tagName!=='INPUT')return;
@@ -1390,11 +1417,11 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){if(sol
 let soloState=null,clock=null;
 function startSolo(){show('solo');const p=players[0];$('#soloWho').style.setProperty('--c',p.color);$('#soloWho span').textContent='';soloDeal()}
 function soloDeal(f){
-  const lv=f?f.lv:pickLevel(),nums=f?f.nums:deal(lv);
+  const lv=f?f.lv:pickLevel(),g=goalOf(lv);TARGET=g;const nums=f?f.nums:deal(lv);
   soloState={nums,lv,start:Date.now(),helped:false};curLv=lv;
   $('#sLv').innerHTML=dotsHTML(lv).replace('cdots','ldots')+' '+LVNAME[lv];
-  $('#mKey').innerHTML='<span class="khd">Dots on the cards</span>'+['easy','medium','hard'].map(l=>dotsHTML(l)+`<span class="${l===lv?'now':''}">${LVNAME[l]}${l===lv?' · this hand':''}</span>`).join('');
-  E.start(nums,{root:$('#solo'),cards:$('#sCards'),msg:$('#sMsg'),trail:null},soloWin);
+  $('#mKey').innerHTML='<span class="khd">Dots on the cards</span>'+(lv==='m36'?['easy','medium','hard','m36']:['easy','medium','hard']).map(l=>dotsHTML(l)+`<span class="${l===lv?'now':''}">${LVNAME[l]}${l===lv?' · this hand':''}</span>`).join('');
+  E.start(nums,{root:$('#solo'),cards:$('#sCards'),msg:$('#sMsg'),trail:null,goal:g},soloWin);$('#soloWho span').textContent=g===36?'Make 36':'';
   soloButtons();soloStats();
   clearInterval(clock);clock=setInterval(()=>{if(!E.done)$('#sTime').textContent=fmt(Date.now()-soloState.start)},250);
 }
@@ -1402,11 +1429,11 @@ function soloStats(){const s=stat(players[0]);$('#sStreak').textContent=s.cur;$(
 function soloButtons(){$('#sHint').disabled=$('#sShow').disabled=E.done;$('#sNext').textContent=E.done?'Next':'Deal'}
 function soloWin(){
   const t=Date.now()-soloState.start,p=players[0];
-  if(soloState.helped){record(p,'assisted',t,soloState.nums,'Solo',soloState.lv);E.say('24! Assisted, so it doesn’t add to your streak.','ok')}
-  else{record(p,'solved',t,soloState.nums,'Solo',soloState.lv);E.say('24! Solved in '+fmt(t)+'.','ok')}
+  if(soloState.helped){record(p,'assisted',t,soloState.nums,'Solo',soloState.lv);E.say(TARGET+'! Assisted, so it doesn’t add to your streak.','ok')}
+  else{record(p,'solved',t,soloState.nums,'Solo',soloState.lv);E.say(TARGET+'! Solved in '+fmt(t)+'.','ok')}
   soloStats();soloButtons();
 }
-$('#sHint').onclick=()=>{if(E.done)return;const h=E.hint();if(!h){E.say('No way to 24 from here. Undo a step.','no');return}soloState.helped=true;resetStreak(players[0]);soloStats();E.say('Try '+h+'.')};
+$('#sHint').onclick=()=>{if(E.done)return;const h=E.hint();if(!h){E.say('No way to '+TARGET+' from here. Undo a step.','no');return}soloState.helped=true;resetStreak(players[0]);soloStats();E.say('Try '+h+'.')};
 $('#sShow').onclick=()=>{if(E.done)return;E.done=true;record(players[0],'missed',Date.now()-soloState.start,soloState.nums,'Solo',soloState.lv);E.say(answer(soloState.nums)+' = 24','ok');E.render();soloStats();soloButtons()};
 $('#sNext').onclick=()=>{if(!E.done)record(players[0],'skipped',Date.now()-soloState.start,soloState.nums,'Solo',soloState.lv);soloDeal()};
 document.addEventListener('keydown',e=>{
@@ -1450,7 +1477,7 @@ function banner(t,sticky){clearTimeout(bannerT);const b=$('#fBanner');if(!t){b.h
 function clearFlip(){banner('');if(T){clearTimeout(T.timer);(T.cd||[]).forEach(clearTimeout)}$('#who').hidden=true}
 function tableDeal(f){
   clearFlip();const lv=f?f.lv:pickLevel(),flip=setup.style==='flip'&&players.length>1;
-  curLv=lv;T={nums:f?f.nums:deal(lv),lv,start:Date.now(),locked:new Set(),busy:false,revealed:false,ended:false,timer:null,flip,ready:!flip,cd:[]};
+  const g=goalOf(lv);TARGET=g;curLv=lv;T={nums:f?f.nums:deal(lv),goal:g,lv,start:Date.now(),locked:new Set(),busy:false,revealed:false,ended:false,timer:null,flip,ready:!flip,cd:[]};
   $('#tLv').innerHTML=dotsHTML(lv).replace('cdots','ldots')+' '+LVNAME[lv]+' deal';
   $('#tCards').hidden=flip;$('#flipBox').hidden=!flip;$('#tLv').hidden=flip;$('#table').classList.toggle('flipmode',flip);$('#table').classList.toggle('many',flip&&players.length>2);
   if(!flip){tMsg('First to tap their corner solves it.');renderTable(true);return}
@@ -1508,9 +1535,9 @@ function buzz(i){
   T.busy=true;
   const seat=T.flip?seatOf(i):(corner[0]==='t'?'n':'s');
   sv.style.setProperty('--c',p.color);sv.classList.toggle('row',!!T.flip);sv.classList.toggle('flip',seat==='n');sv.classList.toggle('r90',seat==='w');sv.classList.toggle('r270',seat==='e');
-  $('#vWho').textContent=p.name+', make 24';
+  $('#vWho').textContent=p.name+', make '+(T.goal||24);
   sv.hidden=false;
-  E.start(T.nums,{root:sv,cards:$('#vCards'),msg:$('#vMsg'),trail:null},()=>solveEnd(i,true));
+  E.start(T.nums,{root:sv,cards:$('#vCards'),msg:$('#vMsg'),trail:null,goal:T.goal||24},()=>solveEnd(i,true));
   vT0=Date.now();
   const tick=()=>{if(PZ)return;const left=Math.max(0,SOLVE_SECS-(Date.now()-vT0)/1000);$('#vClock').textContent=Math.ceil(left);$('#vClock').classList.toggle('low',left<=10);$('#vBar').style.width=(left/SOLVE_SECS*100)+'%';if(left<=0&&!E.done)solveEnd(i,false,'Time’s up!')};
   clearInterval(vClock);tick();vClock=setInterval(tick,250);
@@ -1522,7 +1549,7 @@ function solveEnd(i,won,why){
   if(won){
     p.score++;p.won++;record(p,'solved',Date.now()-T.start,T.nums,'Table',T.lv);endRound('solved',p);
     const won=G.target&&p.score>=G.target;
-    E.say(won?'24! That’s game!':'24! Point to '+p.name+'.','ok');
+    E.say(won?TARGET+'! That’s game!':TARGET+'! Point to '+p.name+'.','ok');
     T.timer=setTimeout(()=>{$('#solve').hidden=true;E.els=null;T.busy=false;if(won)showWinner(p);else tableDeal()},1800);
   }else{
     E.done=true;p.lost++;record(p,'missed',Date.now()-T.start,T.nums,'Table',T.lv);
@@ -2399,9 +2426,9 @@ function snap(){
   {
     const at=Date.now(),stop=PZ?PZ.at:at;let s={at,view:'home'};
     if(!$('#solo').hidden&&!OL&&soloState&&!E.done&&!$('#solo').classList.contains('touring'))
-      s={at,view:'solo',nums:soloState.nums,lv:soloState.lv,el:stop-soloState.start,helped:!!soloState.helped,players:players.map(p=>({name:p.name,color:p.color,score:p.score||0}))};
+      s={at,view:'solo',goal:TARGET,nums:soloState.nums,lv:soloState.lv,el:stop-soloState.start,helped:!!soloState.helped,players:players.map(p=>({name:p.name,color:p.color,score:p.score||0}))};
     else if(!$('#table').hidden&&T&&G&&!G.over)
-      s={at,view:'table',nums:T.nums,lv:T.lv,el:stop-T.start,G:{bestOf:G.bestOf,target:G.target,rounds:G.rounds||[]},players:players.map(p=>({name:p.name,color:p.color,score:p.score||0,won:p.won||0,lost:p.lost||0}))};
+      s={at,view:'table',goal:T.goal||24,nums:T.nums,lv:T.lv,el:stop-T.start,G:{bestOf:G.bestOf,target:G.target,rounds:G.rounds||[]},players:players.map(p=>({name:p.name,color:p.color,score:p.score||0,won:p.won||0,lost:p.lost||0}))};
     else if(LR)s={at,view:'chal',id:LR.id};
     else if(OL&&/^Daily 24/.test(OL.title||''))s={at,view:'daily'};
     else if(OL&&CC&&CC.id)s={at,view:'turns',id:CC.id};

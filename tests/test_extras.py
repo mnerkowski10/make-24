@@ -94,7 +94,7 @@ def test_solo_difficulty_rows_show_your_record(open_game):
     setup_players(pg, ["Mark"], level="easy")
     solve_hand(pg, "#solo")
     pg.click("#solo [data-home]"); pg.click("#soloBtn")
-    assert pg.is_visible("#soloSt") and pg.locator("#lvl.lrows button").count() == 4
+    assert pg.is_visible("#soloSt") and pg.locator("#lvl.lrows button").count() == 5
     easy = pg.inner_text('#lvl button[data-l="easy"]')
     assert "100%" in easy and "avg" in easy
     assert "Not played" in pg.inner_text('#lvl button[data-l="hard"]')
