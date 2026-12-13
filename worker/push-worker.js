@@ -175,6 +175,24 @@ async function dailyReminders(env, now = Date.now()) {
   return sent;
 }
 
+
+// ---------- Make 24+ payments: Stripe sends checkout.session.completed with client_reference_id = the player's uid ----------
+async function stripeHook(req, env, json) {
+  const secret = env.STRIPE_WEBHOOK_SECRET; if (!secret) return json({ error: 'not set up' }, 503);
+  const raw = await req.text(), sig = req.headers.get('Stripe-Signature') || '';
+  const parts = Object.fromEntries(sig.split(',').map(p => p.split('=')));
+  const t = parts.t, v1 = sig.split(',').filter(p => p.startsWith('v1=')).map(p => p.slice(3));
+  if (!t || !v1.length || Math.abs(Date.now() / 1000 - +t) > 600) return json({ error: 'sig' }, 400);
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = [...new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(t + '.' + raw)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  if (!v1.includes(mac)) return json({ error: 'sig' }, 400);
+  const ev = JSON.parse(raw), o = ev.data && ev.data.object;
+  if (ev.type === 'checkout.session.completed' && o && o.client_reference_id && o.payment_status === 'paid') {
+    await env.SUBS.put('pro:' + o.client_reference_id, JSON.stringify({ at: Date.now(), session: o.id, email: (o.customer_details || {}).email || '' }));
+  }
+  return json({ received: true });
+}
+
 export default {
   async fetch(req, env) {
     const h = cors(req), json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...h, 'Content-Type': 'application/json' } });
@@ -182,6 +200,7 @@ export default {
     const path = new URL(req.url).pathname;
     if (req.method === 'GET' && path === '/') return json({ ok: true, key: (await keys(env)).pub });
     if (req.method !== 'POST') return json({ error: 'method' }, 405);
+    if (path === '/stripe') return stripeHook(req, env, json);   // Stripe calls this after a payment; no player token
     let body; try { body = await req.json() } catch { return json({ error: 'json' }, 400) }
     const who = await whoIs(req);
     if (!who) return json({ error: 'auth' }, 401);
@@ -212,6 +231,8 @@ export default {
       return json({ ok: true, sent, devices: subs.length });
     }
 
+
+    if (path === '/pro') return json({ pro: !!(await env.SUBS.get('pro:' + who.uid)) });   // has this account paid for Make 24+?
 
     if (path === '/daily') {                                     // daily reminder settings for the caller
       const hour = Math.max(0, Math.min(23, parseInt(body.hour, 10) || 17)), tz = Math.max(-840, Math.min(840, parseInt(body.tz, 10) || 0));

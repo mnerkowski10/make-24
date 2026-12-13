@@ -105,13 +105,17 @@ def open_game(browser, server):
     """open_game(w, h, sheets=None|dict) -> page. sheets dict switches on the fake Google Sheets connector."""
     ctxs = []
 
-    def _open(w=390, h=844, sheets=None, storage=None, fb=None, path="/index.html", me=DEFAULT_ME, boot=False, font="fraunces", gate=False):
+    def _open(w=390, h=844, sheets=None, storage=None, fb=None, path="/index.html", me=DEFAULT_ME, boot=False, font="fraunces", gate=False, pro=True):
         ctx = browser.new_context(viewport={"width": w, "height": h}, has_touch=True, device_scale_factor=2)
         _route_fonts(ctx)
         if not boot:
             ctx.add_init_script("window.__noBoot = 1;")
         if not gate:
             ctx.add_init_script("window.__noGate = 1;")
+        if pro:
+            ctx.add_init_script("window.__pro = 1;")
+        else:
+            ctx.add_init_script("window.__paywall = 1;")
         if font:
             ctx.add_init_script(f"localStorage.setItem('make24font', '{font}'); localStorage.setItem('make24fontAuto', '1');")
         if me:
