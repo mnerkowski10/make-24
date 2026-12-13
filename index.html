@@ -1020,8 +1020,12 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 /* Make 24+ */
 .probox{display:grid;gap:14px}
 .prolist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.prolist li{display:grid;gap:2px;padding:12px 14px;border-radius:14px;background:rgba(5,14,36,.45);border:1px solid rgba(255,255,255,.1)}
-.prolist b{font:700 16px Manrope,sans-serif;color:#fff}.prolist span{font:500 13px Manrope,sans-serif;color:#9aa6c2}
+.prolist li{display:grid;grid-template-columns:40px 1fr;column-gap:12px;row-gap:2px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(5,14,36,.45);border:1px solid rgba(255,255,255,.1)}
+.prolist b{font:700 16px Manrope,sans-serif;color:#fff;align-self:end}.prolist small{font:500 13px Manrope,sans-serif;color:#9aa6c2;align-self:start;grid-column:2}
+.prolist .pi{grid-row:1/3;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);display:grid;place-items:center}
+.prolist .pi svg{width:20px;height:20px;fill:none;stroke:#fbf7ee;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pcard{width:22px;height:30px;border-radius:4px;background:#fbf7ee;box-shadow:inset 0 0 0 2px #fbf7ee,inset 0 0 0 3px #e0313f;display:grid;place-items:center;font-style:normal}
+.pcard b{font:700 11px var(--disp)!important;color:#14213d!important;align-self:center!important}
 .prop{margin:0;font:500 14px/1.45 Manrope,sans-serif;color:#d6ddee;text-align:center}.prop.small{font-size:12.5px;color:#9aa6c2}
 .probuy{min-height:52px;font:700 16px Manrope,sans-serif;background:var(--red)!important;color:#fff!important;border:0!important;box-shadow:0 3px 0 #9b1c28!important}
 
@@ -1051,7 +1055,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .mcards button::before{top:6px;left:6px}.mcards button:not(.locked)::after,.mcards button.locked i{bottom:6px;right:6px;transform:rotate(180deg)}
 .mcards.sm button::before,.mcards.sm button:not(.locked)::after,.mcards.sm button.locked i{font-size:8px}
 .mcards button:not(.locked) i{display:none}
-.mcards button.locked::after{content:"🔒";position:absolute;right:-6px;top:-6px;font-size:13px;background:#14213d;border-radius:50%;width:22px;height:22px;display:grid;place-items:center}
+.mcards button.locked::after{content:"";background:#14213d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbf7ee' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/12px no-repeat!important;position:absolute;right:-6px;top:-6px;font-size:13px;background:#14213d;border-radius:50%;width:22px;height:22px;display:grid;place-items:center}
 .mcards button:focus-visible{outline:3px solid #e9c46a;outline-offset:3px}
 .mcards.sm button{width:44px;height:58px}.mcards.sm button span{font-size:18px}.mcards.sm{gap:8px}
 @media (max-height:740px){.mcards:not(.sm) button{width:42px;height:58px}.mcards:not(.sm) button span{font-size:19px}}
@@ -1388,11 +1392,19 @@ function proUse(k){if(!proCan(k)){proOpen(k);return false}proCount(k);return tru
 async function proSync(){            // after paying (or on another phone) ask the alert worker whether this account has Make 24+
   if(!acct()||PROC.pro)return;try{const r=await PUSH.post('/pro',{});if(r&&r.pro){PROC.pro=true;lsSet('make24pro',PROC);toast('Make 24+ unlocked. Thanks!');try{renderSetup()}catch(e){}}}catch(e){}
 }
+const PRO_IC={
+  ch:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z"/></svg>',
+  ip:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M14 15.2c.8-.5 1.6-.7 2.5-.7 2.3 0 4.2 1.8 4.8 5.5"/></svg>',
+  m36:'<i class="pcard"><b>36</b></i>'};
+// the three things Make 24+ unlocks; subs replaces the line under each name (e.g. "Unlimited" once paid)
+function proList(subs={}){
+  const it=[['ch','Challenges','Race friends live or take turns'],['ip','In person','2 to 4 players around one phone'],['m36','Make 36','Same cards, every hand makes 36']];
+  return '<ul class="prolist">'+it.map(([k,n,d])=>`<li><span class="pi">${PRO_IC[k]}</span><b>${n}</b><small>${subs[k]||d}</small></li>`).join('')+'</ul>'}
 function proOpen(why){
   const head={ch:'You’ve used your free challenges',ip:'You’ve used your free in-person games',m36:'Make 36 is part of Make 24+'}[why]||'Make 24+';
   const a=acct();
   olOpen('pro','Make 24+',head,`<div class="probox">
-    <ul class="prolist"><li><b>⚡ Challenges</b><span>Race friends live or take turns</span></li><li><b>👥 In person</b><span>2 to 4 players around one phone</span></li><li><b>🟣 Make 36</b><span>The next level, after 50 solves</span></li></ul>
+    ${proList()}
     <p class="prop">One payment of <b>${PRO.price}</b>. Yours for good, on any phone you sign in on.</p>
     ${a?`<button class="btn main probuy" id="proBuy">Unlock for ${PRO.price}</button>`:`<button class="btn main probuy" id="proAcct">Create an account to unlock</button><p class="prop small">Your unlock is saved to your account, so you never lose it.</p>`}
     <p class="prop small">Solo and the Daily 24 are always free.</p></div>`,'');
@@ -2818,7 +2830,7 @@ document.addEventListener('click',()=>setTimeout(navSync,0));
 setInterval(navSync,400);
 $('#olBk').onclick=()=>goBack();
 
-window.__m24={snapState,goBack,badName,nm,dayKey,chs:()=>CHS,socialRefresh,checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
+window.__m24={proOpen,olOpen,proList,snapState,goBack,badName,nm,dayKey,chs:()=>CHS,socialRefresh,checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
 renderSetup();renderBoard();renderOnline();showStep(1);
 }
 </script>
