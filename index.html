@@ -1381,7 +1381,7 @@ function lvlPaint(){
 
 
 /* ---------- Make 24+: one-time unlock for challenges, in-person games and Make 36 ---------- */
-const PRO={price:'$3.99',link:'',free:{ch:3,ip:3}};          // link: the Stripe payment link, once set up
+const PRO={price:'$1.99',link:'',free:{ch:3,ip:3}};          // link: the Stripe payment link, once set up
 let PROC=lsGet('make24pro',{pro:false,used:{ch:0,ip:0}});
 function isPro(){if(window.__pro)return true;let em='';try{em=(acct()||{}).email||''}catch(e){}return !!PROC.pro||OWNERS.includes(em)}
 const freeLeft=k=>Math.max(0,PRO.free[k]-((PROC.used||{})[k]||0));
