@@ -256,9 +256,9 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
     </div>
     <div class="sost" id="soloSt" hidden></div>
     <div class="opt" id="lvlBox">
-      <h2 id="lvlH">Difficulty</h2>
+      <div class="lvhd"><h2 id="lvlH">Difficulty</h2><div class="gsw" id="goalSw" role="group" aria-label="Make"><span>Make</span><button data-g="24" aria-pressed="true">24</button><button data-g="36" aria-pressed="false">36</button></div></div>
       <div class="seg" id="lvl" role="group" aria-label="Difficulty">
-        <button data-l="mixed">Mixed</button><button data-l="easy" aria-label="Easy"><i class="dt" style="--d:#2f9e44"></i></button><button data-l="medium" aria-label="Medium"><i class="dt" style="--d:#e8930c"></i><i class="dt" style="--d:#e8930c"></i></button><button data-l="hard" aria-label="Hard"><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i></button><button data-l="m36" aria-label="Make 36">36</button>
+        <button data-l="mixed">Mixed</button><button data-l="easy" aria-label="Easy"><i class="dt" style="--d:#2f9e44"></i></button><button data-l="medium" aria-label="Medium"><i class="dt" style="--d:#e8930c"></i><i class="dt" style="--d:#e8930c"></i></button><button data-l="hard" aria-label="Hard"><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i></button>
       </div>
       <p class="note" id="lvlNote"></p>
     </div>
@@ -1014,7 +1014,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .lrows button.locked{opacity:.7}.seg#lvl button.locked{opacity:.55}
 @media (max-height:800px){.lrows{gap:8px}.lrows button{min-height:58px;padding:8px 14px}.lrows .lt b{font-size:18px}.sost span{padding:7px 6px}.sost b{font-size:20px}.step.s1 #lvlH{margin:2px 0 0}}
 @media (max-height:680px){.lrows{gap:6px}.lrows button{min-height:50px;padding:6px 12px}.lrows .lt small{font-size:12px}.sost{display:none!important}}
-#lvl.seg{grid-template-columns:1.3fr repeat(4,minmax(0,1fr));gap:6px}#lvl.seg button{padding:0 4px}
+
 
 /* Make 24+ */
 .probox{display:grid;gap:14px}
@@ -1023,6 +1023,16 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .prolist b{font:700 16px Manrope,sans-serif;color:#fff}.prolist span{font:500 13px Manrope,sans-serif;color:#9aa6c2}
 .prop{margin:0;font:500 14px/1.45 Manrope,sans-serif;color:#d6ddee;text-align:center}.prop.small{font-size:12.5px;color:#9aa6c2}
 .probuy{min-height:52px;font:700 16px Manrope,sans-serif;background:var(--red)!important;color:#fff!important;border:0!important;box-shadow:0 3px 0 #9b1c28!important}
+
+/* Make 24 / 36 switch beside the difficulty heading */
+.lvhd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lvhd h2{margin:0}
+.gsw{display:flex;align-items:center;gap:3px;background:rgba(5,14,36,.55);border-radius:12px;padding:3px}
+.gsw span{font:700 12px Manrope,sans-serif;color:#9aa6c2;padding:0 6px 0 8px;letter-spacing:.04em}
+.gsw button{all:unset;box-sizing:border-box;cursor:pointer;min-width:46px;height:40px;padding:0 10px;border-radius:9px;display:grid;place-items:center;grid-auto-flow:column;gap:3px;font:700 17px var(--disp);color:#c6cfe4}
+.gsw button[aria-pressed="true"]{background:var(--red);color:#fff;box-shadow:inset 0 0 0 2px var(--red),inset 0 0 0 3px rgba(251,247,238,.7)}
+.gsw button.locked{opacity:.75}.gsw button i{font-style:normal;font-size:11px}
+.gsw button:focus-visible{outline:3px solid #e9c46a;outline-offset:2px}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -1176,11 +1186,10 @@ function solve(list,limit,goal=TARGET){
   rec(list.map(f=>({f,e:fs(f)})),[]);
   return out;
 }
-const LV={easy:{max:9,minSol:8},medium:{max:13,minSol:2},hard:{max:13,maxSol:3},m36:{max:13,minSol:2,goal:36}};
-const LVNAME={easy:'Easy',medium:'Medium',hard:'Hard',m36:'Make 36'};
-const goalOf=lv=>(LV[lv]&&LV[lv].goal)||24;
-function deal(level,rnd=Math.random){
-  const L=LV[level],goal=L.goal||24;
+const LV={easy:{max:9,minSol:8},medium:{max:13,minSol:2},hard:{max:13,maxSol:3}};
+const LVNAME={easy:'Easy',medium:'Medium',hard:'Hard'};
+function deal(level,rnd=Math.random,goal=24){
+  const L=LV[level];
   for(let t=0;t<3000;t++){
     const nums=Array.from({length:4},()=>1+Math.floor(rnd()*L.max));
     const n=solve(nums.map(x=>F(x)),L.minSol||(L.maxSol+1),goal).length;
@@ -1189,14 +1198,14 @@ function deal(level,rnd=Math.random){
   }
   return[1,2,3,4];
 }
-const pickLevel=()=>setup.level==='mixed'?['easy','medium','hard'][Math.floor(Math.random()*3)]:setup.level==='m36'&&!has36()?'medium':setup.level;
+const pickLevel=()=>setup.level==='mixed'||!LV[setup.level]?['easy','medium','hard'][Math.floor(Math.random()*3)]:setup.level;
 const answer=nums=>{const s=solve(nums.map(x=>F(x)),1);return s.length?s[0].expr:'no solution'};
 
 /* ---------- card engine (used by solo and the solve overlay) ---------- */
 const FLIP={'0':'0','1':'1','6':'9','8':'8','9':'6','/':'/'};
 // true when the number reads as a different number upside down (6/9, 16/91, 1/6...), so it gets the playing-card underline
 const confusable=t=>{if(![...t].every(c=>c in FLIP))return false;const r=[...t].reverse().map(c=>FLIP[c]).join('');return r!==t&&!/^0\d|\/0\d/.test(r)};
-const DOTS={easy:['#2f9e44',1],medium:['#e8930c',2],hard:['#e0313f',3],m36:['#7048e8',4]};
+const DOTS={easy:['#2f9e44',1],medium:['#e8930c',2],hard:['#e0313f',3]};
 let curLv='medium';
 const dotsHTML=lv=>{const [c,k]=DOTS[lv]||DOTS.medium;return`<span class="cdots" style="--d:${c}" aria-hidden="true">${'<i></i>'.repeat(k)}</span>`};
 const cardHTML=(f,i,pressed,cls,tag,anim=true)=>{const t=fs(f),u=confusable(t)?' u':'';return`<${tag} class="card${cls||''}" ${tag==='button'?`data-i="${i}" aria-pressed="${!!pressed}" aria-label="Card ${t}"`:`role="img" aria-label="${t}"`} style="${anim?`animation-delay:${i*60}ms`:'animation:none'}"><span class="c t"><b class="${u}">${t}</b></span><span class="ck t">${dotsHTML(curLv)}</span><span class="n${u}${t.length>3?' n4':''}">${t}</span><span class="c b"><b class="${u}">${t}</b></span><span class="ck b">${dotsHTML(curLv)}</span></${tag}>`};
@@ -1255,7 +1264,7 @@ function record(p,result,ms,nums,mode,level){
   if(result==='solved'){s.solved++;s.cur++;s.best=Math.max(s.best,s.cur);s.total=Math.round((+s.total+secs)*10)/10;if(s.fast===''||secs<+s.fast)s.fast=secs}
   else if(result==='missed'){s.missed++;s.cur=0}
   else s.cur=0; // assisted or skipped
-  try{const k=gk(s.name),st=STATS[k]||(STATS[k]={}),l=st[level]||(st[level]={n:0,s:0,t:0});l.n++;if(result==='solved'){l.s++;l.t=Math.round((l.t+secs)*10)/10}lsSet('make24stats',STATS)}catch(e){}
+  try{const k=gk(s.name),st=STATS[k]||(STATS[k]={}),lk=TARGET===36?level+'@36':level,l=st[lk]||(st[lk]={n:0,s:0,t:0});l.n++;if(result==='solved'){l.s++;l.t=Math.round((l.t+secs)*10)/10}lsSet('make24stats',STATS)}catch(e){}
   pendingLog.push([now(),TARGET===36?mode+' 36':mode,LVNAME[level]||level,nums.join(' '),s.name,result,result==='solved'||result==='assisted'?secs:'',answer(nums)]);
   persist();
 }
@@ -1323,23 +1332,23 @@ if(window.claude&&typeof window.claude.use==='function'){
 
 
 /* difficulty: solo gets one row per level with your record; group games keep the compact buttons */
-const LVROW={mixed:['A random level every hand',['#2f9e44','#e8930c','#e0313f']],easy:['Lots of ways to 24',['#2f9e44']],medium:['Numbers up to 13',['#e8930c','#e8930c']],hard:['Only a few ways to 24',['#e0313f','#e0313f','#e0313f']],m36:['Same cards, but make 36',['#7048e8','#7048e8','#7048e8','#7048e8']]};
-const lvDesc=l=>LVROW[l][0];
+const LVROW={mixed:['A random level every hand',['#2f9e44','#e8930c','#e0313f']],easy:['Lots of ways to 24',['#2f9e44']],medium:['Numbers up to 13',['#e8930c','#e8930c']],hard:['Only a few ways to 24',['#e0313f','#e0313f','#e0313f']]};
+const lvDesc=l=>LVROW[l][0].replace('24',goalNow());
 let LVSIMPLE=null;
 function lvlPaint(){
   const box=$('#lvl'),solo=setup.n===1;
   if(LVSIMPLE===null)LVSIMPLE=box.innerHTML;
   $('#home .step[data-step="3"]').classList.toggle('s1',solo);$('#soloSt').hidden=!solo;$('#lvlH').textContent=solo?'Pick your difficulty':'Difficulty';
-  if(!solo){if(box.classList.contains('lrows')){box.className='seg';box.innerHTML=LVSIMPLE}$('#lvl').classList.toggle('has36',true);const b36=$('#lvl [data-l="m36"]');if(b36)b36.classList.toggle('locked',!has36())}
+  if(!solo){if(box.classList.contains('lrows')){box.className='seg';box.innerHTML=LVSIMPLE}}
   else{
     const p=setup.players[0]||meNow(),k=key(p.name),s=P[k]||{solved:0,missed:0,cur:0,best:0,fast:''},st=STATS[k]||{},played=s.solved+s.missed;
     $('#soloSt').innerHTML=`<span><b>${s.cur||0}</b><small>Streak</small></span><span><b>${s.best||0}</b><small>Best run</small></span><span><b>${s.fast!==''&&s.fast!=null?(+s.fast).toFixed(1)+'s':'–'}</b><small>Fastest</small></span>`;
     box.className='lrows';
-    const open36=has36();
-    box.innerHTML=['mixed','easy','medium','hard','m36'].map(l=>{
-      const [,c]=LVROW[l],d=lvDesc(l),x=st[l]||{n:0,s:0,t:0};
-      const rec=l==='m36'&&!open36?`<em>🔒 ${solved24()<UNLOCK36?Math.min(solved24(),UNLOCK36)+' / '+UNLOCK36+' solves':'Make 24+'}</em>`:l==='mixed'?(played?`<b>${played}</b><small>played</small>`:'<em>Not played</em>'):x.n?`<b>${Math.round(100*x.s/x.n)}%</b><small>${x.s?(x.t/x.s).toFixed(1)+'s avg':'no solves yet'}</small>`:'<em>Not played</em>';
-      return`<button data-l="${l}" class="${l==='m36'&&!open36?'locked':''}" aria-label="${LVNAME[l]||'Mixed'}: ${d}"><span class="dd">${c.map(v=>`<i style="background:${v}"></i>`).join('')}</span><span class="lt"><b>${LVNAME[l]||'Mixed'}</b><small>${d}</small></span><span class="rec">${rec}</span></button>`}).join('');
+    const g36=goalNow()===36;
+    box.innerHTML=['mixed','easy','medium','hard'].map(l=>{
+      const [,c]=LVROW[l],d=lvDesc(l),x=st[g36?l+'@36':l]||{n:0,s:0,t:0};
+      const rec=l==='mixed'?(played?`<b>${played}</b><small>played</small>`:'<em>Not played</em>'):x.n?`<b>${Math.round(100*x.s/x.n)}%</b><small>${x.s?(x.t/x.s).toFixed(1)+'s avg':'no solves yet'}</small>`:'<em>Not played</em>';
+      return`<button data-l="${l}" aria-label="${LVNAME[l]||'Mixed'}: ${d}"><span class="dd">${c.map(v=>`<i style="background:${v}"></i>`).join('')}</span><span class="lt"><b>${LVNAME[l]||'Mixed'}</b><small>${d}</small></span><span class="rec">${rec}</span></button>`}).join('');
   }
   $$('#lvl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===setup.level));
 }
@@ -1380,8 +1389,16 @@ const UNLOCK36=50,OWNERS=['mark.nerkowski@gmail.com'];
 {if(/[?&]paywall=1\b/.test(location.search))localStorage.setItem('make24paywall','1');if(/[?&]paywall=0\b/.test(location.search))localStorage.removeItem('make24paywall');const m=/[?&]unlock=36\b/.test(location.search);if(m){localStorage.setItem('make24unlock36','1');history.replaceState(history.state,'',location.pathname)}}
 function solved24(){const p=me||setup.players[0];if(!p||!p.name)return 0;const s=P[key(p.name)];return s?s.solved:0}
 function has36(){let em='';try{em=(acct()||{}).email||''}catch(e){}return OWNERS.includes(em)||localStorage.getItem('make24unlock36')==='1'||(solved24()>=UNLOCK36&&(isPro()||!PAYWALL_ON()))}
-const goalNow=()=>goalOf(setup.level);
-function goalPaint(){if(has36()&&solved24()>=UNLOCK36&&!localStorage.getItem('make24told36')){localStorage.setItem('make24told36','1');setTimeout(()=>toast('🎉 Make 36 unlocked! Find it under difficulty.'),300)}}
+const goalNow=()=>setup.goal===36&&has36()?36:24;
+function goalPaint(){
+  const open=has36(),g=goalNow();
+  $$('#goalSw button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.g===g);b.classList.toggle('locked',b.dataset.g==='36'&&!open)});
+  const b36=$('#goalSw [data-g="36"]');b36.innerHTML=open?'36':'36 <i aria-hidden="true">🔒</i>';b36.setAttribute('aria-label',open?'Make 36':'Make 36, locked');
+  if(open&&solved24()>=UNLOCK36&&!localStorage.getItem('make24told36')){localStorage.setItem('make24told36','1');setTimeout(()=>toast('🎉 Make 36 unlocked! Switch to 36 above the levels.'),300)}
+}
+$('#goalSw').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=+b.dataset.g;
+  if(g===36&&!has36()){if(solved24()>=UNLOCK36)proOpen('m36');else toast(`Solve ${UNLOCK36} hands to unlock Make 36. You’re at ${solved24()}.`);return}
+  setup.goal=g;saveSetup();renderSetup()};
 /* ---------- home ---------- */
 function renderSetup(){
   $$('#count button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===setup.n));
@@ -1392,7 +1409,7 @@ function renderSetup(){
   $('#styNote').textContent=setup.style==='flip'?'Each player gets their own row of cards. After the 3-2-1 flip, slap the white circle first.':'Cards are dealt face up in the middle. Tap your own corner first to solve.';
   $$('#tgt button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===(setup.target||0)));
   $('#tgtNote').textContent=setup.target?'Best of '+setup.target+': first to '+(Math.floor(setup.target/2)+1)+' points wins.':'Play as many hands as you like, and the scoreboard keeps count.';
-  $('#lvlNote').textContent={mixed:'Each hand is a random level.',easy:'Numbers 1–9 with lots of ways to 24.',medium:'Numbers 1–13.',hard:'Numbers 1–13 with only a few ways to 24.',m36:'Same cards, but every hand makes 36.'}[setup.level];
+  $('#lvlNote').textContent={mixed:'Each hand is a random level.',easy:'Numbers 1–9 with lots of ways to 24.',medium:'Numbers 1–13.',hard:'Numbers 1–13 with only a few ways to 24.'}[setup.level];
   const used=setup.players.slice(0,setup.n).map(p=>p.color);
   $('#plist').innerHTML=setup.players.slice(0,setup.n).map((p,i)=>`
     <div class="prow" style="--c:${p.color}">
@@ -1414,7 +1431,7 @@ $('#count').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.n=
   saveSetup();renderSetup()};
 $('#sty').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.style=b.dataset.s;saveSetup();renderSetup()};
 $('#tgt').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.target=+b.dataset.t;saveSetup();renderSetup()};
-$('#lvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l==='m36'&&!has36()){if(solved24()>=UNLOCK36)proOpen('m36');else toast(`Solve ${UNLOCK36} hands to unlock Make 36. You’re at ${solved24()}.`);return}setup.level=b.dataset.l;saveSetup();renderSetup()};
+$('#lvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.level=b.dataset.l;saveSetup();renderSetup()};
 $('#plist').addEventListener('input',e=>{const i=e.target.dataset.p;if(i==null||e.target.tagName!=='INPUT')return;setup.players[i].name=e.target.value;saveSetup();const ch=e.target.closest('.prow').querySelector('.pchip');ch.textContent=(e.target.value.trim()[0]||String(+i+1)).toUpperCase()});
 $('#plist').addEventListener('change',e=>{ // known player: bring back their color if it's free
   const i=e.target.dataset.p;if(i==null||e.target.tagName!=='INPUT')return;
@@ -1457,10 +1474,10 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){if(sol
 let soloState=null,clock=null;
 function startSolo(){show('solo');const p=players[0];$('#soloWho').style.setProperty('--c',p.color);$('#soloWho span').textContent='';soloDeal()}
 function soloDeal(f){
-  const lv=f?f.lv:pickLevel(),g=goalOf(lv);TARGET=g;const nums=f?f.nums:deal(lv);
+  const lv=f?f.lv:pickLevel(),g=f&&f.goal?f.goal:goalNow();TARGET=g;const nums=f?f.nums:deal(lv,undefined,g);
   soloState={nums,lv,start:Date.now(),helped:false};curLv=lv;
   $('#sLv').innerHTML=dotsHTML(lv).replace('cdots','ldots')+' '+LVNAME[lv];
-  $('#mKey').innerHTML='<span class="khd">Dots on the cards</span>'+(lv==='m36'?['easy','medium','hard','m36']:['easy','medium','hard']).map(l=>dotsHTML(l)+`<span class="${l===lv?'now':''}">${LVNAME[l]}${l===lv?' · this hand':''}</span>`).join('');
+  $('#mKey').innerHTML='<span class="khd">Dots on the cards</span>'+['easy','medium','hard'].map(l=>dotsHTML(l)+`<span class="${l===lv?'now':''}">${LVNAME[l]}${l===lv?' · this hand':''}</span>`).join('');
   E.start(nums,{root:$('#solo'),cards:$('#sCards'),msg:$('#sMsg'),trail:null,goal:g},soloWin);$('#soloWho span').textContent=g===36?'Make 36':'';
   soloButtons();soloStats();
   clearInterval(clock);clock=setInterval(()=>{if(!E.done)$('#sTime').textContent=fmt(Date.now()-soloState.start)},250);
@@ -1517,7 +1534,7 @@ function banner(t,sticky){clearTimeout(bannerT);const b=$('#fBanner');if(!t){b.h
 function clearFlip(){banner('');if(T){clearTimeout(T.timer);(T.cd||[]).forEach(clearTimeout)}$('#who').hidden=true}
 function tableDeal(f){
   clearFlip();const lv=f?f.lv:pickLevel(),flip=setup.style==='flip'&&players.length>1;
-  const g=goalOf(lv);TARGET=g;curLv=lv;T={nums:f?f.nums:deal(lv),goal:g,lv,start:Date.now(),locked:new Set(),busy:false,revealed:false,ended:false,timer:null,flip,ready:!flip,cd:[]};
+  const g=f&&f.goal?f.goal:goalNow();TARGET=g;curLv=lv;T={nums:f?f.nums:deal(lv,undefined,g),goal:g,lv,start:Date.now(),locked:new Set(),busy:false,revealed:false,ended:false,timer:null,flip,ready:!flip,cd:[]};
   $('#tLv').innerHTML=dotsHTML(lv).replace('cdots','ldots')+' '+LVNAME[lv]+' deal';
   $('#tCards').hidden=flip;$('#flipBox').hidden=!flip;$('#tLv').hidden=flip;$('#table').classList.toggle('flipmode',flip);$('#table').classList.toggle('many',flip&&players.length>2);
   if(!flip){tMsg('First to tap their corner solves it.');renderTable(true);return}
@@ -2492,10 +2509,10 @@ function applySnap(s){
   try{
     if(s.view==='solo'){
       players=s.players;show('solo');const p=players[0];$('#soloWho').style.setProperty('--c',p.color);$('#soloWho span').textContent='';
-      soloDeal({nums:s.nums,lv:s.lv});soloState.start=Date.now()-s.el;soloState.helped=s.helped;pauseGame();return true;
+      soloDeal({nums:s.nums,lv:s.lv,goal:s.goal});soloState.start=Date.now()-s.el;soloState.helped=s.helped;pauseGame();return true;
     }
     if(s.view==='table'){
-      players=s.players;G={...s.G,over:false};show('table');tableDeal({nums:s.nums,lv:s.lv});T.start=Date.now()-s.el;pauseGame();return true;
+      players=s.players;G={...s.G,over:false};show('table');tableDeal({nums:s.nums,lv:s.lv,goal:s.goal});T.start=Date.now()-s.el;pauseGame();return true;
     }
     if(s.view==='daily'){const k=dayKey(),r=D[k]||{};if(r.start&&!r.done){startDaily(k);return true}return false}
     if(s.view==='turns'){openChal(s.id).then(()=>{if(CC&&CC.id===s.id&&$('#cPlay'))playTurns()});return true}
