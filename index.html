@@ -255,8 +255,9 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
       <p class="note" id="tgtNote"></p>
     </div>
     <div class="sost" id="soloSt" hidden></div>
+    <div class="modebox" id="modeBox"><h2 class="modeh">Pick your mode</h2><div class="moderow"><div class="mcards" id="goalSw" role="group" aria-label="Mode"><button data-g="24" aria-pressed="true" aria-label="Make 24"><span>24</span></button><button data-g="36" aria-pressed="false" aria-label="Make 36"><span>36</span></button></div><p class="modecap" id="modeCap"></p></div></div>
     <div class="opt" id="lvlBox">
-      <div class="lvhd"><h2 id="lvlH">Difficulty</h2><div class="gwrap"><span class="gml">Make</span><div class="gsw" id="goalSw" role="group" aria-label="Make"><button data-g="24" aria-pressed="true">24</button><button data-g="36" aria-pressed="false">36</button></div></div></div>
+      <div class="lvhd"><h2 id="lvlH">Difficulty</h2><span id="goalSlot"></span></div>
       <div class="seg" id="lvl" role="group" aria-label="Difficulty">
         <button data-l="mixed">Mixed</button><button data-l="easy" aria-label="Easy"><i class="dt" style="--d:#2f9e44"></i></button><button data-l="medium" aria-label="Medium"><i class="dt" style="--d:#e8930c"></i><i class="dt" style="--d:#e8930c"></i></button><button data-l="hard" aria-label="Hard"><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i><i class="dt" style="--d:#e0313f"></i></button>
       </div>
@@ -1034,6 +1035,22 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .gsw button.locked{opacity:.75}.gsw button i{font-style:normal;font-size:11px}
 .gsw button:focus-visible{outline:3px solid #e9c46a;outline-offset:2px}
 .gwrap{display:flex;align-items:center;gap:8px}.gml{font:700 13px Manrope,sans-serif;color:#9aa6c2;letter-spacing:.04em}
+
+/* mode: two little game cards */
+.modebox{display:grid;gap:8px}.modebox[hidden]{display:none}
+.modeh{margin:6px 0 0;font:800 11px Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9aa6c2}
+.moderow{display:flex;align-items:center;gap:16px}
+.modecap{margin:0;font:500 13px/1.4 Manrope,sans-serif;color:#b9c4de}.modecap b{font:700 17px var(--disp);color:#fff}
+.mcards{display:flex;gap:10px;flex:none}
+.mcards button{all:unset;cursor:pointer;position:relative;width:50px;height:70px;border-radius:8px;background:#fbf7ee;display:grid;place-items:center;
+  box-shadow:inset 0 0 0 3px #fbf7ee,inset 0 0 0 4.5px #e0313f,0 2px 0 #c9bfa6;transform:rotate(-5deg);opacity:.5;transition:transform .15s,opacity .15s}
+.mcards button+button{transform:rotate(5deg)}
+.mcards button span{font:700 22px var(--disp);color:#14213d}
+.mcards button[aria-pressed="true"]{opacity:1;transform:none;box-shadow:inset 0 0 0 3px #fbf7ee,inset 0 0 0 4.5px #e0313f,0 0 0 3px #e9c46a,0 3px 0 #c9bfa6}
+.mcards button.locked::after{content:"🔒";position:absolute;right:-6px;top:-6px;font-size:13px;background:#14213d;border-radius:50%;width:22px;height:22px;display:grid;place-items:center}
+.mcards button:focus-visible{outline:3px solid #e9c46a;outline-offset:3px}
+.mcards.sm button{width:44px;height:58px}.mcards.sm button span{font-size:18px}.mcards.sm{gap:8px}
+@media (max-height:740px){.mcards:not(.sm) button{width:42px;height:58px}.mcards:not(.sm) button span{font-size:19px}}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -1392,10 +1409,13 @@ function solved24(){const p=me||setup.players[0];if(!p||!p.name)return 0;const s
 function has36(){let em='';try{em=(acct()||{}).email||''}catch(e){}return OWNERS.includes(em)||localStorage.getItem('make24unlock36')==='1'||(solved24()>=UNLOCK36&&(isPro()||!PAYWALL_ON()))}
 const goalNow=()=>setup.goal===36&&has36()?36:24;
 function goalPaint(){
-  const open=has36(),g=goalNow();
+  const open=has36(),g=goalNow(),solo=setup.n===1,sw=$('#goalSw');
+  // solo: its own "Pick your mode" section; in person: two small cards beside the difficulty heading
+  if(solo){$('#modeBox .moderow').prepend(sw)}else{$('#goalSlot').appendChild(sw)}
+  $('#modeBox').hidden=!solo;sw.classList.toggle('sm',!solo);
   $$('#goalSw button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.g===g);b.classList.toggle('locked',b.dataset.g==='36'&&!open)});
-  const b36=$('#goalSw [data-g="36"]');b36.innerHTML=open?'36':'36 <i aria-hidden="true">🔒</i>';b36.setAttribute('aria-label',open?'Make 36':'Make 36, locked');
-  if(open&&solved24()>=UNLOCK36&&!localStorage.getItem('make24told36')){localStorage.setItem('make24told36','1');setTimeout(()=>toast('🎉 Make 36 unlocked! Switch to 36 above the levels.'),300)}
+  $('#modeCap').innerHTML=g===36?'<b>Make 36</b><br>Same cards, every hand makes 36':open?'<b>Make 24</b><br>The classic':`<b>Make 24</b><br>36 unlocks at ${UNLOCK36} solves (${Math.min(solved24(),UNLOCK36)}/${UNLOCK36})`;
+  if(open&&solved24()>=UNLOCK36&&!localStorage.getItem('make24told36')){localStorage.setItem('make24told36','1');setTimeout(()=>toast('🎉 Make 36 unlocked! Pick it under “Pick your mode”.'),300)}
 }
 $('#goalSw').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=+b.dataset.g;
   if(g===36&&!has36()){if(solved24()>=UNLOCK36)proOpen('m36');else toast(`Solve ${UNLOCK36} hands to unlock Make 36. You’re at ${solved24()}.`);return}
