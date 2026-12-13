@@ -993,6 +993,14 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .prof.modal .pin h1#pfT{min-height:44px;display:flex;align-items:center;margin:0 0 4px;padding-right:56px}
 .prof.modal #pfX{top:14px!important;right:14px!important}
 @media (min-height:701px){.prof.modal #pfX{top:22px!important}}
+
+/* edit profile: calmer spacing, normal-size Save */
+.prof.modal[data-tab="me"] .pin{gap:0}
+.prof.modal[data-tab="me"] #pfS{margin:0 0 22px}
+.prof.modal[data-tab="me"] label[for="pfN"]{margin:0 0 8px}
+.prof.modal[data-tab="me"] #pfN{margin:0 0 22px}
+.prof.modal[data-tab="me"] #pfC{margin:0 0 28px}
+.pfsave{min-height:50px;width:100%;font:700 16px Manrope,sans-serif;background:var(--red)!important;color:#fff!important;border:0!important;box-shadow:0 3px 0 #9b1c28!important;border-radius:14px}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -1954,7 +1962,7 @@ function openProfile(first){
   pfColor=me?me.color:COLORS[4];$('#pfN').value=me?me.name:'';
   $('#pfT').textContent=first?'What should we call you?':'Your profile';
   $('#pfS').textContent=first?'Your name goes on the daily board and in challenges. You only do this once.':'This is the name your friends see.';
-  $('#pfGo').textContent=first?(PF_MAKE?'NEXT':'LET’S PLAY'):'SAVE';$('#pfGo').className='go pft-me';$('#pfMake').hidden=true;$('#pfX').hidden=first;$('#profo').classList.toggle('modal',!first);pfTab(first?'me':'set');$('#pfNote').textContent='';
+  $('#pfGo').textContent=first?(PF_MAKE?'NEXT':'LET’S PLAY'):'Save';$('#pfGo').className=first?'go pft-me':'btn main pfsave pft-me';$('#pfMake').hidden=true;$('#pfX').hidden=first;$('#profo').classList.toggle('modal',!first);pfTab(first?'me':'set');$('#pfNote').textContent='';
   pfPaint();pfFontPaint();$('#pfPush').hidden=true;$('#pfPushTest').hidden=true;if(!first)try{pfPushPaint()}catch(e){}
   $('#pfTour').hidden=!!first;$('#pfHave').hidden=!first||!window.__noGate;$('#pfAcct').hidden=!!first;if(!first)acctPaint();
   if(!first)try{pfPrivPaint();if(me&&!me.code)ensureProfile(true).then(pfPrivPaint).catch(()=>{})}catch(e){}else{['#pfCode','#pfLb','#pfOpen'].forEach(s=>$(s).hidden=true)}
