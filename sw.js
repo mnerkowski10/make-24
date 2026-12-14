@@ -1,5 +1,5 @@
 // Make 24 service worker: lets the game install as an app and open offline.
-const V = 'make24-v52';
+const V = 'make24-v53';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png', 'badge-96.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -40,4 +40,15 @@ self.addEventListener('notificationclick', e => {
     for (const c of list) if (c.url.startsWith(self.registration.scope)) return c.navigate(url).then(x => (x || c).focus());
     return self.clients.openWindow(url);
   }));
+});
+
+// Chrome can replace this phone's alert sign-up in the background; pass the new one to the alert worker
+self.addEventListener('pushsubscriptionchange', e => {
+  e.waitUntil((async () => {
+    const old = e.oldSubscription;
+    let sub = e.newSubscription;
+    if (!sub && old && old.options) sub = await self.registration.pushManager.subscribe(old.options);
+    if (!old || !sub) return;
+    await fetch('https://make24-push.mark-nerkowski.workers.dev/resub', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ old: old.endpoint, sub: sub.toJSON() }) });
+  })().catch(() => {}));
 });

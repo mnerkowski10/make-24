@@ -146,6 +146,7 @@ async function messages(ev, cid, d, me, tok) {
   return [];
 }
 
+const epKey = async ep => 'e:' + [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ep)))].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
 async function subsOf(env, uid) { return JSON.parse(await env.SUBS.get('s:' + uid) || '[]') }
 function cors(req) {
   const o = req.headers.get('Origin') || '';
@@ -163,12 +164,15 @@ async function dailyReminders(env, now = Date.now()) {
     for (const k of page.keys) {
       const rec = JSON.parse(await env.SUBS.get(k.name) || 'null'); if (!rec || !rec.on) continue;
       const day = localDay(now, rec.tz), hour = new Date(now - rec.tz * 60000).getUTCHours();
-      if (hour !== rec.hour || rec.done === day || rec.sent === day) continue;
+      // send at the chosen hour; if no phone took it, try again each hour for 3 hours
+      if (hour < rec.hour || hour >= rec.hour + 3 || rec.done === day || rec.sent === day) continue;
       const uid = k.name.slice(2), subs = await subsOf(env, uid), keep = [];
       const msg = { title: 'Today\u2019s hand is ready \u{1F0CF}', body: rec.streak > 1 ? `Keep your ${rec.streak}-day streak going. Can you make 24?` : 'Four new cards. Can you make 24?', url: APP, tag: 'daily-' + day };
-      for (const s of subs) { try { const st = await sendPush(s, msg, env); if (st === 404 || st === 410) continue; if (st < 300) sent++ } catch (e) { } keep.push(s) }
+      let got = 0;
+      for (const s of subs) { try { const st = await sendPush(s, msg, env); if (st === 404 || st === 410) continue; if (st < 300) { sent++; got++ } } catch (e) { } keep.push(s) }
       if (keep.length !== subs.length) await env.SUBS.put('s:' + uid, JSON.stringify(keep));
-      rec.sent = day; await env.SUBS.put(k.name, JSON.stringify(rec));
+      console.log('daily', uid.slice(0, 6), got ? 'delivered' : 'no phone took it', subs.length);
+      if (got) { rec.sent = day; await env.SUBS.put(k.name, JSON.stringify(rec)) }
     }
     cursor = page.list_complete ? null : page.cursor;
   } while (cursor);
@@ -202,6 +206,17 @@ export default {
     if (req.method !== 'POST') return json({ error: 'method' }, 405);
     if (path === '/stripe') return stripeHook(req, env, json);   // Stripe calls this after a payment; no player token
     let body; try { body = await req.json() } catch { return json({ error: 'json' }, 400) }
+    // Chrome swapped a phone's alert sign-up in the background: the service worker sends the old address and the new sign-up.
+    // Knowing the old address proves it's the same phone, so no player token here.
+    if (path === '/resub') {
+      const s = body.sub, old = String(body.old || '');
+      if (!/^https:\/\//.test(old) || !s || typeof s.endpoint !== 'string' || !/^https:\/\//.test(s.endpoint) || !s.keys || !s.keys.p256dh || !s.keys.auth) return json({ error: 'sub' }, 400);
+      const uid = await env.SUBS.get(await epKey(old)); if (!uid) return json({ error: 'unknown' }, 404);
+      const list = [{ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, at: Date.now() }, ...(await subsOf(env, uid)).filter(x => x.endpoint !== old && x.endpoint !== s.endpoint)].slice(0, 5);
+      await env.SUBS.put('s:' + uid, JSON.stringify(list)); await env.SUBS.put(await epKey(s.endpoint), uid); await env.SUBS.delete(await epKey(old));
+      console.log('resub', uid.slice(0, 6));
+      return json({ ok: true });
+    }
     const who = await whoIs(req);
     if (!who) return json({ error: 'auth' }, 401);
 
@@ -211,6 +226,7 @@ export default {
       let list = (await subsOf(env, who.uid)).filter(x => x.endpoint !== s.endpoint);
       if (path === '/subscribe') list = [{ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, at: Date.now() }, ...list].slice(0, 5);
       await env.SUBS.put('s:' + who.uid, JSON.stringify(list));
+      if (path === '/subscribe') await env.SUBS.put(await epKey(s.endpoint), who.uid); else await env.SUBS.delete(await epKey(s.endpoint));
       return json({ ok: true, devices: list.length });
     }
 
