@@ -2186,11 +2186,14 @@ const PUSH={
 };
 // Android can quietly drop alerts (Chrome's own notification switch off, or Chrome tidying up permissions).
 // On each launch: if alerts were on, make sure this phone is still signed up, and sign it up again if not.
+// one line in the alert worker's logs per launch, so we can see when and how a phone loses its alerts
+function pushDiag(what){try{fetch(PUSH.url+'/?diag='+encodeURIComponent([what,(FB.uid()||'').slice(0,6),Notification.permission,PUSH.standalone?'app':'tab',new Date().toTimeString().slice(0,5)].join('|'))).catch(()=>{})}catch(e){}}
 async function pushHeal(){
   if(localStorage.getItem('make24push')!=='on'||!PUSH.ok()||!navigator.onLine)return;
-  if(Notification.permission!=='granted'){localStorage.setItem('make24pushLost','1');localStorage.setItem('make24pushWasLost','1');pfPushPaint();return}
+  if(Notification.permission!=='granted'){pushDiag('lost');localStorage.setItem('make24pushLost','1');localStorage.setItem('make24pushWasLost','1');pfPushPaint();return}
   try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
-    if(!sub){localStorage.setItem('make24push','off');await PUSH.on()}else await PUSH.post('/subscribe',{sub:sub.toJSON()})}catch(e){}
+    pushDiag(sub?'ok-'+sub.endpoint.slice(-6):'nosub');
+    if(!sub){localStorage.setItem('make24push','off');await PUSH.on()}else await PUSH.post('/subscribe',{sub:sub.toJSON()})}catch(e){pushDiag('err-'+(e&&e.message||'').slice(0,40))}
 }
 setTimeout(pushHeal,3000);
 function pushRow(){
