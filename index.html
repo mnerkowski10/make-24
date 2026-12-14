@@ -2147,7 +2147,7 @@ function pfFontPaint(){const v=document.documentElement.dataset.font||'fraunces'
 $('#pfPush').onclick=async()=>{const b=$('#pfPush');b.disabled=true;let err='';
   try{const r=PUSH.state()==='on'?await PUSH.off():await PUSH.on();if(r==='blocked')err='Alerts are blocked for this site in your browser settings.';else if(r==='homescreen')err='On iPhone, add Make 24 to your Home Screen and open it from there first.';else if(r==='off'&&PUSH.state()!=='on'&&b.getAttribute('aria-pressed')!=='true')err='You didn’t allow alerts. Tap again to try.'}
   catch(e){err='Couldn’t turn on alerts ('+(e&&e.message||'error')+'). Try again.'}
-  b.disabled=false;pfPushPaint();if(err)$('#pfPushS').textContent=err};
+  b.disabled=false;pfPushPaint();if(err)$('#pfPushS').textContent=err;else if(PUSH.state()==='on'&&localStorage.getItem('make24pushWasLost')){localStorage.removeItem('make24pushWasLost');toast('If alerts keep turning off, open your phone’s Settings → Apps → Chrome → Notifications and allow them.')}};
 $('#pfPushTest').onclick=async()=>{const b=$('#pfPushTest');busy(b,true,'Sending…');let t='';
   try{const r=await PUSH.post('/test',{});t=r.devices?`Sent ${r.sent} test alert${r.sent===1?'':'s'}. Lock your phone to see them arrive.`:'This phone isn’t signed up yet. Turn the switch off and on again.'}
   catch(e){t=e.status===429?'Just sent some. Try again in a minute.':'Couldn’t send test alerts. Check your connection.'}
@@ -2177,13 +2177,22 @@ const PUSH={
       const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((k.length+3)%4)),c=>c.charCodeAt(0));
       sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw})}
     await this.post('/subscribe',{sub:sub.toJSON()});
-    localStorage.setItem('make24push','on');return'on';
+    localStorage.setItem('make24push','on');localStorage.removeItem('make24pushLost');return'on';
   },
-  async off(){localStorage.setItem('make24push','off');try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await this.post('/unsubscribe',{sub:sub.toJSON()});await sub.unsubscribe()}}catch(e){}return'off'},
+  async off(){localStorage.setItem('make24push','off');localStorage.removeItem('make24pushLost');try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await this.post('/unsubscribe',{sub:sub.toJSON()});await sub.unsubscribe()}}catch(e){}return'off'},
   async post(path,body){const t=await FB.token();const r=await fetch(this.url+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body)});if(!r.ok)throw Object.assign(new Error('push '+r.status),{status:r.status});return r.json()},
   // tell the worker something happened; it checks the challenge itself and alerts the other players
   tell(cid,ev){if(!cid||!navigator.onLine)return;this.post('/notify',{cid,ev}).catch(()=>{})},
 };
+// Android can quietly drop alerts (Chrome's own notification switch off, or Chrome tidying up permissions).
+// On each launch: if alerts were on, make sure this phone is still signed up, and sign it up again if not.
+async function pushHeal(){
+  if(localStorage.getItem('make24push')!=='on'||!PUSH.ok()||!navigator.onLine)return;
+  if(Notification.permission!=='granted'){localStorage.setItem('make24pushLost','1');localStorage.setItem('make24pushWasLost','1');pfPushPaint();return}
+  try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+    if(!sub){localStorage.setItem('make24push','off');await PUSH.on()}else await PUSH.post('/subscribe',{sub:sub.toJSON()})}catch(e){}
+}
+setTimeout(pushHeal,3000);
 function pushRow(){
   const st=PUSH.state();if(st==='on'||st==='no')return'';
   if(st==='homescreen')return`<p class="pushrow"><span>🔔</span><span>To get alerts when friends join or finish, add Make 24 to your Home Screen (Share → Add to Home Screen).</span></p>`;
@@ -2195,7 +2204,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-push
   const row=b.closest('.pushrow');if(row)row.outerHTML=r==='on'?`<p class="pushrow ok"><span>✅</span><span>Alerts are on for this phone.</span></p>`:pushRow()||'';
   pfPushPaint();if(r==='err')olNote('Couldn’t turn on alerts. Try again in a moment.','no')});
 function pfPushPaint(){const b=$('#pfPush');if(!b)return;const st=PUSH.state();b.hidden=st==='no';
-  b.setAttribute('aria-pressed',st==='on');$('#pfPushTest').hidden=st!=='on';$('#pfDaily').hidden=st!=='on';$('#pfDaily').setAttribute('aria-pressed',st==='on'&&DREM());$('#pfPushS').textContent={on:'On for this phone',off:'Off',blocked:'Blocked in browser settings',homescreen:'Add to Home Screen first'}[st]||''}
+  b.setAttribute('aria-pressed',st==='on');$('#pfPushTest').hidden=st!=='on';$('#pfDaily').hidden=st!=='on';$('#pfDaily').setAttribute('aria-pressed',st==='on'&&DREM());$('#pfPushS').textContent=st==='off'&&localStorage.getItem('make24pushLost')?'Your phone turned these off. Tap to turn back on.':{on:'On for this phone',off:'Off',blocked:'Blocked in browser settings',homescreen:'Add to Home Screen first'}[st]||''}
 
 
 /* ---------- Firestore extras: several documents at once, simple queries, deletes ---------- */
@@ -2830,7 +2839,7 @@ document.addEventListener('click',()=>setTimeout(navSync,0));
 setInterval(navSync,400);
 $('#olBk').onclick=()=>goBack();
 
-window.__m24={proOpen,olOpen,proList,snapState,goBack,badName,nm,dayKey,chs:()=>CHS,socialRefresh,checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
+window.__m24={PUSH,pushHeal,openProfile,proOpen,olOpen,proList,snapState,goBack,badName,nm,dayKey,chs:()=>CHS,socialRefresh,checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
 renderSetup();renderBoard();renderOnline();showStep(1);
 }
 </script>
