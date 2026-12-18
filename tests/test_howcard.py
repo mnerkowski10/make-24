@@ -27,3 +27,15 @@ def test_practice_walkthrough_returns_to_the_challenge(open_game):
     b.wait_for_timeout(300); b.screenshot(path="/tmp/howtour.png")
     b.click("#tSkip"); wait_panel(b, "to start")
     assert b.locator(".howc").count() == 0      # they've seen it now
+
+def test_invite_offers_practice_to_first_timers_and_fits(open_game):
+    fb = FakeFB(); a = open_game(fb=fb); cid = make_chal(a, "turns", 5)
+    b = open_game(360, 740, fb=fb, path=f"/index.html?c={cid}", me=None)
+    b.wait_for_selector("#profo", state="visible"); b.fill("#pfN", "Cat"); b.click("#pfGo")
+    wait_panel(b, "Playing as"); b.wait_for_timeout(200); b.screenshot(path="/tmp/invite1.png")
+    assert b.locator(".howl").is_visible()
+    over = b.evaluate("[...document.querySelectorAll('#olo *')].some(e=>{const r=e.getBoundingClientRect();return r.height>0&&r.bottom>innerHeight+1})")
+    assert not over
+    b.click(".howl"); b.wait_for_selector("#tour", state="visible"); b.click("#tSkip")
+    wait_panel(b, "Playing as"); assert b.locator(".howl").count() == 0
+    b.click("#cJoin"); wait_panel(b, "Play my hands")

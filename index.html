@@ -1079,6 +1079,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .howh{margin:0 0 8px;font:700 15px Manrope,sans-serif;color:#fff}
 .howc ol{margin:0;padding-left:20px;display:grid;gap:8px;font:500 14px/1.4 Manrope,sans-serif;color:#b9c4de}.howc b{color:#fff}
 .howc .howgo{margin-top:12px;width:100%}
+.howl{display:block;margin:0 auto!important}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -1936,7 +1937,7 @@ function renderChal(){
   if(!inIt){
     if(!open)body=`<p class="olp">This race has already started.</p>`;
     else if(full)body=`<p class="olp">This challenge is full (4 players).</p>`;
-    else{body=`<p class="olp">${esc(d.hostName)} invited you. ${d.mode==='live'?'Everyone plays the same hands at the same time; first to 24 takes each point.':'Play the same hands whenever you like; fastest on each hand gets the point.'}</p>${meFields('jc')}`;btns=`<button class="btn main" id="cJoin">Join</button>`}
+    else{body=`<p class="olp">${esc(d.hostName)} invited you. ${d.mode==='live'?'Everyone plays the same hands at the same time; first to 24 takes each point.':'Play the same hands whenever you like; fastest on each hand gets the point.'}</p>${meFields('jc')}${lsGet('make24toured',0)?'':'<button class="lnk howl" data-howtour>New to Make 24? Try a practice hand first</button>'}`;btns=`<button class="btn main" id="cJoin">Join</button>`}
   }
   if(d.mode==='turns'){
     const ps2=turnsTable(d,CC.res||{}),mine=(CC.res||{})[uid];
