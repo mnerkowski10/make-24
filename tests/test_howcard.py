@@ -16,3 +16,14 @@ def test_players_who_know_the_game_dont_see_it(open_game):
     b = open_game(fb=fb, path=f"/index.html?c={cid}", me={"name": "Ben", "color": "#1c7ed6"}, storage={"make24toured": 1})
     wait_panel(b, "invited you"); b.click("#cJoin"); wait_panel(b, "to start")
     assert b.locator(".howc").count() == 0
+
+def test_practice_walkthrough_returns_to_the_challenge(open_game):
+    fb = FakeFB(); a = open_game(fb=fb); cid = make_chal(a, "live", 3)
+    b = open_game(360, 740, fb=fb, path=f"/index.html?c={cid}", me=None)
+    b.wait_for_selector("#profo", state="visible"); b.fill("#pfN", "Cat"); b.click("#pfGo")
+    wait_panel(b, "Playing as"); b.click("#cJoin"); wait_panel(b, "to start")
+    b.click("[data-howtour]")
+    b.wait_for_selector("#tour", state="visible"); assert b.is_hidden("#olo")
+    b.wait_for_timeout(300); b.screenshot(path="/tmp/howtour.png")
+    b.click("#tSkip"); wait_panel(b, "to start")
+    assert b.locator(".howc").count() == 0      # they've seen it now

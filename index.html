@@ -1078,7 +1078,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .howc{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .howh{margin:0 0 8px;font:700 15px Manrope,sans-serif;color:#fff}
 .howc ol{margin:0;padding-left:20px;display:grid;gap:8px;font:500 14px/1.4 Manrope,sans-serif;color:#b9c4de}.howc b{color:#fff}
-.howc .lnk{margin:6px 0 -8px;padding:0}
+.howc .howgo{margin-top:12px;width:100%}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -2225,7 +2225,9 @@ function howCard(){
     <li><b>Use all four cards,</b> each one once.</li>
     <li><b>Tap a card, a sign</b> (+ − × ÷), <b>then another card</b> to join them into one.</li>
     <li><b>Get down to one card that says 24.</b> Fastest wins the hand.</li></ol>
-</div>`}
+    <button class="btn sm howgo" data-howtour>Try it with a practice hand</button></div>`}
+// the hands-on walkthrough from the waiting room; finishing it brings them back to the challenge
+document.addEventListener('click',e=>{if(!e.target.closest('[data-howtour]'))return;const id=CC&&CC.id;olClose();startTour();TOUR_RET=id?{chal:id}:null});
 function pushRow(){
   const st=PUSH.state();if(st==='on'||st==='no')return'';
   if(st==='homescreen')return`<p class="pushrow"><span><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><span>To get alerts when friends join or finish, add Make 24 to your Home Screen (Share → Add to Home Screen).</span></p>`;
@@ -2524,7 +2526,7 @@ async function tourGo(i){
   if(!TS)return;const st=TOUR[i];TS.i=i;
   $('#tStep').textContent=(i+1)+' of '+TOUR.length;$('#tuT').textContent=st.t;$('#tuP').textContent=st.p;
   $$('#tDots i').forEach((d,k)=>d.classList.toggle('on',k===i));
-  $('#tBack').hidden=i===0;$('#tNext').textContent=st.last?'Let’s play':'Next';$('#tSkip').hidden=!!st.last;
+  $('#tBack').hidden=i===0;$('#tNext').textContent=st.last?(TOUR_RET&&TOUR_RET.chal?'Back to the challenge':'Let’s play'):'Next';$('#tSkip').hidden=!!st.last;
   tourPlace();$('#tNext').focus({preventScroll:true});
 }
 function tourPlace(){
@@ -2548,7 +2550,9 @@ $('#tBack').onclick=()=>{if(!TS||TS.i===0)return;
   (async()=>{for(let k=0;k<to;k++){const s=TOUR[k];if(s.go){await s.go();s.done=true}}tourGo(to)})()};
 $('#tSkip').onclick=()=>endTour();
 function endTour(){TS=null;TOUR.forEach(s=>s.done=false);$('#tour').hidden=true;$('#solo').classList.remove('touring');lsSet('make24toured',1);
-  const r=TOUR_RET;TOUR_RET=null;if(r&&r.view!=='home'&&applySnap(r))return;   // back to the game you were playing, paused
+  const r=TOUR_RET;TOUR_RET=null;
+  if(r&&r.chal){show('home');renderSetup();renderBoard();openChal(r.chal);return}   // back to the challenge they were waiting on
+  if(r&&r.view!=='home'&&applySnap(r))return;   // back to the game you were playing, paused
   show('home');renderSetup();renderBoard()}
 let TOUR_RET=null;
 
