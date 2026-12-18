@@ -1,0 +1,18 @@
+from test_online import make_chal, wait_panel
+from fakefb import FakeFB
+# someone who has never played joins by link: the waiting room explains the rules, and fits without scrolling
+def test_first_timer_sees_how_to_play_in_waiting_room(open_game):
+    fb = FakeFB(); a = open_game(fb=fb); cid = make_chal(a, "live", 3)
+    b = open_game(360, 740, fb=fb, path=f"/index.html?c={cid}", me=None)
+    b.wait_for_selector("#profo", state="visible"); b.fill("#pfN", "Cat"); b.click("#pfGo")
+    wait_panel(b, "Playing as"); b.click("#cJoin"); wait_panel(b, "to start")
+    assert b.locator(".howc").is_visible() and "Use all four cards" in b.locator(".howc").inner_text()
+    b.screenshot(path="/tmp/howc.png")
+    over = b.evaluate("(()=>{const s=document.querySelector('#olo .olsheet')||document.querySelector('#olo');return [...document.querySelectorAll('#olo *')].some(e=>{const r=e.getBoundingClientRect();return r.bottom>innerHeight+1&&r.height>0})})()")
+    assert not over
+
+def test_players_who_know_the_game_dont_see_it(open_game):
+    fb = FakeFB(); a = open_game(fb=fb); cid = make_chal(a, "live", 3)
+    b = open_game(fb=fb, path=f"/index.html?c={cid}", me={"name": "Ben", "color": "#1c7ed6"}, storage={"make24toured": 1})
+    wait_panel(b, "invited you"); b.click("#cJoin"); wait_panel(b, "to start")
+    assert b.locator(".howc").count() == 0

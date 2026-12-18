@@ -7,6 +7,18 @@
 <meta name="claude:search" content="A playable version of the classic 24 math card game for one to four players. Players pick names and colors, then either play solo or lay the phone flat in landscape table mode where each player has a corner buzzer and the first to tap solves the four cards with add, subtract, multiply and divide. Scores and streaks are kept in a Google Sheet. Also known as Make 24 or the 24 puzzle.">
 <link rel="manifest" href="manifest.webmanifest?v=e4">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=e4">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="description" content="Four cards. One target. Can you make 24? Play solo, race friends by link, or play around one phone.">
+<meta property="og:site_name" content="Make 24">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Make 24: can you beat me?">
+<meta property="og:description" content="Four cards. One target. Use +, −, × and ÷ to make 24. Free to play in your browser.">
+<meta property="og:url" content="https://mnerkowski10.github.io/make-24/">
+<meta property="og:image" content="https://mnerkowski10.github.io/make-24/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Make 24: four playing cards, 6, 4, 3 and 2">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mnerkowski10.github.io/make-24/og.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=e4">
 <meta name="theme-color" content="#0b1a3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1059,6 +1071,14 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .mcards button:focus-visible{outline:3px solid #e9c46a;outline-offset:3px}
 .mcards.sm button{width:44px;height:58px}.mcards.sm button span{font-size:18px}.mcards.sm{gap:8px}
 @media (max-height:740px){.mcards:not(.sm) button{width:42px;height:58px}.mcards:not(.sm) button span{font-size:19px}}
+
+.lic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+.pushrow>span:first-child{color:#fbf7ee;flex:none}
+.inst .lic.inl{flex:none;color:#fbf7ee}
+.howc{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.howh{margin:0 0 8px;font:700 15px Manrope,sans-serif;color:#fff}
+.howc ol{margin:0;padding-left:20px;display:grid;gap:8px;font:500 14px/1.4 Manrope,sans-serif;color:#b9c4de}.howc b{color:#fff}
+.howc .lnk{margin:6px 0 -8px;padding:0}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -1924,14 +1944,16 @@ function renderChal(){
     over=d.status==='done'||(ps2.length>1&&ps2.every(p=>p.done));
     if(over&&ps2.length>1){const tie=ps2[1]&&ps2[1].pts===ps2[0].pts&&ps2[1].solved===ps2[0].solved&&ps2[1].total===ps2[0].total;body+=`<p class="olme">${tie?'It’s a tie!':`<b>${esc(ps2[0].name)}</b> wins with ${ps2[0].pts} point${ps2[0].pts===1?'':'s'}.`}</p>`}
     else if(inIt&&mine&&mine.done)body+=`<p class="olp wait">You’re done. Waiting for ${esc(ps2.filter(p=>!p.done).map(p=>p.name).join(', ')||'friends to join')}.</p>`;
+    if(inIt&&!over&&!(mine&&mine.times&&mine.times.length))body+=howCard();
+    if(inIt&&mine&&mine.times&&mine.times.length)localStorage.setItem('make24howseen','1');
     if(inIt&&!over)btns=mine&&mine.done?'':`<button class="btn main" id="cPlay">${mine&&mine.times&&mine.times.length?'Keep playing':'Play my hands'}</button>`;
   }else{
     const sc=d.scores||{};
     body+=`<ol class="rank">${ps.slice().sort((a,b)=>d.status==='lobby'?0:(sc[b.uid]||0)-(sc[a.uid]||0)).map((p,i)=>`<li class="${p.uid===uid?'me':''}"><span class="rk">${d.status==='lobby'?'':i+1}</span><i style="--c:${p.color}"></i><b>${esc(p.name)}${p.uid===uid?' <em>you</em>':''}${p.uid===d.host?' <em>host</em>':''}</b><span class="tm">${d.status==='lobby'?'ready':(sc[p.uid]||0)+' pt'+((sc[p.uid]||0)===1?'':'s')}</span></li>`).join('')}</ol>`;
     if(d.status==='lobby'&&inIt){
       if(uid===d.host){btns=`<button class="btn main" id="cStart"${ps.length<2?' disabled':''}>Start the race</button>`;body+=`<p class="olp">${ps.length<2?'Waiting for at least one friend to join. Send them the link.':'Everyone in? Start when you’re ready.'}</p>`}
-      else body+=`<p class="olp wait">Waiting for ${esc(d.hostName)} to start…</p>`;
-    }else if(d.status==='live'&&inIt)btns=`<button class="btn main" id="cRace">Back to the race</button>`;
+      else body+=`<p class="olp wait">Waiting for ${esc(d.hostName)} to start…</p>`+howCard();
+    }else if(d.status==='live'&&inIt){localStorage.setItem('make24howseen','1');btns=`<button class="btn main" id="cRace">Back to the race</button>`}
     else if(d.status==='done'){const top=ps.slice().sort((a,b)=>(sc[b.uid]||0)-(sc[a.uid]||0));body+=`<p class="olme"><b>${esc(top[0].name)}</b> wins the race with ${sc[top[0].uid]||0} point${(sc[top[0].uid]||0)===1?'':'s'}.</p>`}
   }
   if(inIt&&over)btns=d.rematch?`<button class="btn main" id="cRe">Join the rematch</button>`:`<button class="btn main" id="cRe">Rematch</button>`;
@@ -2196,15 +2218,23 @@ async function pushHeal(){
     if(!sub){localStorage.setItem('make24push','off');await PUSH.on()}else await PUSH.post('/subscribe',{sub:sub.toJSON()})}catch(e){pushDiag('err-'+(e&&e.message||'').slice(0,40))}
 }
 setTimeout(pushHeal,3000);
+// first challenge, never played: the rules in three lines while they wait (the full walkthrough lives under How to play)
+function howCard(){
+  if(lsGet('make24toured',0)||localStorage.getItem('make24howseen'))return'';
+  return`<div class="howc"><p class="howh">New to Make 24? Here’s how it works</p><ol>
+    <li><b>Use all four cards,</b> each one once.</li>
+    <li><b>Tap a card, a sign</b> (+ − × ÷), <b>then another card</b> to join them into one.</li>
+    <li><b>Get down to one card that says 24.</b> Fastest wins the hand.</li></ol>
+</div>`}
 function pushRow(){
   const st=PUSH.state();if(st==='on'||st==='no')return'';
-  if(st==='homescreen')return`<p class="pushrow"><span>🔔</span><span>To get alerts when friends join or finish, add Make 24 to your Home Screen (Share → Add to Home Screen).</span></p>`;
-  if(st==='blocked')return`<p class="pushrow"><span>🔕</span><span>Alerts are blocked for this site. Turn them on in your browser’s settings to hear when friends join or finish.</span></p>`;
-  return`<p class="pushrow"><span>🔔</span><span>Get an alert when friends join and when the challenge ends.</span><button class="btn sm" data-pushon>Turn on</button></p>`;
+  if(st==='homescreen')return`<p class="pushrow"><span><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><span>To get alerts when friends join or finish, add Make 24 to your Home Screen (Share → Add to Home Screen).</span></p>`;
+  if(st==='blocked')return`<p class="pushrow"><span><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l1.5 2H8"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="M4 4l16 16"/></svg></span><span>Alerts are blocked for this site. Turn them on in your browser’s settings to hear when friends join or finish.</span></p>`;
+  return`<p class="pushrow"><span><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><span>Get an alert when friends join and when the challenge ends.</span><button class="btn sm" data-pushon>Turn on</button></p>`;
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pushon]');if(!b)return;busy(b,true,'…');
   let r='off';try{r=await PUSH.on()}catch(err){r='err'}
-  const row=b.closest('.pushrow');if(row)row.outerHTML=r==='on'?`<p class="pushrow ok"><span>✅</span><span>Alerts are on for this phone.</span></p>`:pushRow()||'';
+  const row=b.closest('.pushrow');if(row)row.outerHTML=r==='on'?`<p class="pushrow ok"><span><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg></span><span>Alerts are on for this phone.</span></p>`:pushRow()||'';
   pfPushPaint();if(r==='err')olNote('Couldn’t turn on alerts. Try again in a moment.','no')});
 function pfPushPaint(){const b=$('#pfPush');if(!b)return;const st=PUSH.state();b.hidden=st==='no';
   b.setAttribute('aria-pressed',st==='on');$('#pfPushTest').hidden=st!=='on';$('#pfDaily').hidden=st!=='on';$('#pfDaily').setAttribute('aria-pressed',st==='on'&&DREM());$('#pfPushS').textContent=st==='off'&&localStorage.getItem('make24pushLost')?'Your phone turned these off. Tap to turn back on.':{on:'On for this phone',off:'Off',blocked:'Blocked in browser settings',homescreen:'Add to Home Screen first'}[st]||''}
@@ -2660,7 +2690,7 @@ function instPaint(){
   const ios=PUSH.ios;if(!INSTALL&&!ios)return;
   const n=+localStorage.getItem('make24opens')||0;if(n<2)return;     // not on the very first visit
   const el=document.createElement('div');el.id='inst';el.className='inst';
-  el.innerHTML=`<span>📲 ${ios?'Add Make 24 to your Home Screen: tap Share, then “Add to Home Screen”.':'Add Make 24 to your home screen for quick play and alerts.'}</span>${ios?'':'<button class="btn main" id="instGo">Add</button>'}<button class="x" id="instX" aria-label="Not now">×</button>`;
+  el.innerHTML=`<svg class="lic inl" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M12 7v7M9.2 11.5L12 14.3l2.8-2.8"/></svg><span>${ios?'Add Make 24 to your Home Screen: tap Share, then “Add to Home Screen”.':'Add Make 24 to your home screen for quick play and alerts.'}</span>${ios?'':'<button class="btn main" id="instGo">Add</button>'}<button class="x" id="instX" aria-label="Not now">×</button>`;
   const menu=$('#menu');if(!menu)return;menu.appendChild(el);
   $('#instX').onclick=()=>{localStorage.setItem('make24inst','no');el.remove()};
   const g=$('#instGo');if(g)g.onclick=async()=>{if(!INSTALL)return;INSTALL.prompt();const r=await INSTALL.userChoice.catch(()=>({}));INSTALL=null;if(r.outcome)localStorage.setItem('make24inst','no');el.remove()};
