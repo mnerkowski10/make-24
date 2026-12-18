@@ -1075,10 +1075,7 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .lic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 .pushrow>span:first-child{color:#fbf7ee;flex:none}
 .inst .lic.inl{flex:none;color:#fbf7ee}
-.howc{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-.howh{margin:0 0 8px;font:700 15px Manrope,sans-serif;color:#fff}
-.howc ol{margin:0;padding-left:20px;display:grid;gap:8px;font:500 14px/1.4 Manrope,sans-serif;color:#b9c4de}.howc b{color:#fff}
-.howc .howgo{margin-top:12px;width:100%}
+
 .howl{display:block;margin:0 auto!important}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
@@ -1937,7 +1934,7 @@ function renderChal(){
   if(!inIt){
     if(!open)body=`<p class="olp">This race has already started.</p>`;
     else if(full)body=`<p class="olp">This challenge is full (4 players).</p>`;
-    else{body=`<p class="olp">${esc(d.hostName)} invited you. ${d.mode==='live'?'Everyone plays the same hands at the same time; first to 24 takes each point.':'Play the same hands whenever you like; fastest on each hand gets the point.'}</p>${meFields('jc')}${lsGet('make24toured',0)?'':'<button class="lnk howl" data-howtour>New to Make 24? Try a practice hand first</button>'}`;btns=`<button class="btn main" id="cJoin">Join</button>`}
+    else{body=`<p class="olp">${esc(d.hostName)} invited you. ${d.mode==='live'?'Everyone plays the same hands at the same time; first to 24 takes each point.':'Play the same hands whenever you like; fastest on each hand gets the point.'}</p>${meFields('jc')}${howCard()}`;btns=`<button class="btn main" id="cJoin">Join</button>`}
   }
   if(d.mode==='turns'){
     const ps2=turnsTable(d,CC.res||{}),mine=(CC.res||{})[uid];
@@ -2222,11 +2219,7 @@ setTimeout(pushHeal,3000);
 // first challenge, never played: the rules in three lines while they wait (the full walkthrough lives under How to play)
 function howCard(){
   if(lsGet('make24toured',0)||localStorage.getItem('make24howseen'))return'';
-  return`<div class="howc"><p class="howh">New to Make 24? Here’s how it works</p><ol>
-    <li><b>Use all four cards,</b> each one once.</li>
-    <li><b>Tap a card, a sign</b> (+ − × ÷), <b>then another card</b> to join them into one.</li>
-    <li><b>Get down to one card that says 24.</b> Fastest wins the hand.</li></ol>
-    <button class="btn sm howgo" data-howtour>Try it with a practice hand</button></div>`}
+  return'<button class="lnk howl" data-howtour>New to Make 24? Try a practice hand first</button>'}
 // the hands-on walkthrough from the waiting room; finishing it brings them back to the challenge
 document.addEventListener('click',e=>{if(!e.target.closest('[data-howtour]'))return;const id=CC&&CC.id;olClose();startTour();TOUR_RET=id?{chal:id}:null});
 function pushRow(){
