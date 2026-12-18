@@ -203,6 +203,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
     <div class="hbar">
       <button class="hb pchipb" id="meBtn" aria-label="Your profile"><span id="meAv">?</span></button>
       <div class="hbtns">
+      <button class="hb" id="hHelp" data-help aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 1 1 4.9 3.2c-.9.4-1.4 1.2-1.4 2.2V15M12 19.2v.3"/></svg></button>
       <button class="hb" id="frBtn" aria-label="Friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><em class="hbdg" id="frBadge" hidden></em></button>
       <button class="hb gold" id="lbBtn" aria-label="Leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></button>
       </div>
@@ -229,7 +230,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
   </section>
   <button class="salert" id="syncAlert" hidden style="display:none"><i></i><span>Scores aren’t saving to Google Sheets</span><b>Fix</b></button>
   <div class="setupv" id="setupv" hidden>
-  <div class="shead"><button class="btn ibtn" id="toMenu" aria-label="Back to menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b id="setupT">In person</b><span></span></div>
+  <div class="shead"><button class="btn ibtn" id="toMenu" aria-label="Back to menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b id="setupT">In person</b><button class="btn ibtn" data-help aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 1 1 4.9 3.2c-.9.4-1.4 1.2-1.4 2.2V15M12 19.2v.3"/></svg></button></div>
   <div class="stepbar">
     <nav class="steps" id="steps" aria-label="Setup steps"><button data-step="1" aria-label="Step 1, players"><i></i></button><button data-step="2" aria-label="Step 2, names"><i></i></button><button data-step="3" aria-label="Step 3, game"><i></i></button></nav>
     <p class="slabel" id="stepLbl">Step 1 of 3</p>
@@ -1958,6 +1959,7 @@ function renderChal(){
   if(over&&d.endedBy&&d.players[d.endedBy])body+=`<p class="olp">${d.endedBy===uid?'You':esc(d.players[d.endedBy].name)} ended this challenge.</p>`;
   const canInvite=inIt&&open&&!full,canEnd=inIt&&!over,endLabel=ps.length<2&&d.host===uid?'Cancel':'End';
   if(inIt&&!over)body+=pushRow();
+  if(!body.includes('howl'))body+=howCard();   // How to play on every challenge screen
   $('#olB').innerHTML=body;
   $('#olX').innerHTML=btns+(canInvite?`<button class="btn" id="cInvite">Invite</button>`:'')+(canEnd?`<button class="btn" id="cEnd">${endLabel}</button>`:'')+(over||!inIt?`<button class="btn" id="cHide">Remove from my list</button>`:'');$('#olX').hidden=false;
   const on=(s,f)=>{const b=$(s);if(b)b.onclick=f};
@@ -2218,7 +2220,7 @@ async function pushHeal(){
 setTimeout(pushHeal,3000);
 // first challenge, never played: the rules in three lines while they wait (the full walkthrough lives under How to play)
 function howCard(){
-  if(lsGet('make24toured',0)||localStorage.getItem('make24howseen'))return'';
+  if(lsGet('make24toured',0)||localStorage.getItem('make24howseen'))return'<button class="lnk howl" data-howtour>How to play</button>';
   return'<button class="lnk howl" data-howtour>New to Make 24? Try a practice hand first</button>'}
 // the hands-on walkthrough from the waiting room; finishing it brings them back to the challenge
 document.addEventListener('click',e=>{if(!e.target.closest('[data-howtour]'))return;const id=CC&&CC.id;olClose();startTour();TOUR_RET=id?{chal:id}:null});

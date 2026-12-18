@@ -15,7 +15,7 @@ def test_players_who_know_the_game_dont_see_it(open_game):
     fb = FakeFB(); a = open_game(fb=fb); cid = make_chal(a, "live", 3)
     b = open_game(fb=fb, path=f"/index.html?c={cid}", me={"name": "Ben", "color": "#1c7ed6"}, storage={"make24toured": 1})
     wait_panel(b, "invited you"); b.click("#cJoin"); wait_panel(b, "to start")
-    assert b.locator(".howl").count() == 0
+    assert "New to" not in b.locator("#olo").inner_text() and b.locator(".howl").inner_text() == "How to play"
 
 def test_practice_walkthrough_returns_to_the_challenge(open_game):
     fb = FakeFB(); a = open_game(fb=fb); cid = make_chal(a, "live", 3)
@@ -26,7 +26,7 @@ def test_practice_walkthrough_returns_to_the_challenge(open_game):
     b.wait_for_selector("#tour", state="visible"); assert b.is_hidden("#olo")
     b.wait_for_timeout(300); b.screenshot(path="/tmp/howtour.png")
     b.click("#tSkip"); wait_panel(b, "to start")
-    assert b.locator(".howl").count() == 0      # they've seen it now
+    assert "New to" not in b.locator("#olo").inner_text() and b.locator(".howl").inner_text() == "How to play"
 
 def test_invite_offers_practice_to_first_timers_and_fits(open_game):
     fb = FakeFB(); a = open_game(fb=fb); cid = make_chal(a, "turns", 5)
@@ -37,5 +37,5 @@ def test_invite_offers_practice_to_first_timers_and_fits(open_game):
     over = b.evaluate("[...document.querySelectorAll('#olo *')].some(e=>{const r=e.getBoundingClientRect();return r.height>0&&r.bottom>innerHeight+1})")
     assert not over
     b.click(".howl"); b.wait_for_selector("#tour", state="visible"); b.click("#tSkip")
-    wait_panel(b, "Playing as"); assert b.locator(".howl").count() == 0
+    wait_panel(b, "Playing as"); assert "New to" not in b.locator("#olo").inner_text() and b.locator(".howl").inner_text() == "How to play"
     b.click("#cJoin"); wait_panel(b, "Play my hands")
