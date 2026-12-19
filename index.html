@@ -2290,9 +2290,9 @@ function paintChalList(){
 async function loadChals(){
   if(!navigator.onLine)return;
   try{
-    await FB.token();const uid=FB.uid(),ids=CHS.slice(0,15).map(c=>c.id);
+    await FB.token();const uid=FB.uid(),ids=CHS.slice(0,30).map(c=>c.id);
     const [got,inv]=await Promise.all([FB.batchGet(ids.map(i=>'/challenges/'+i)),FB.query('challenges','invited','ARRAY_CONTAINS',uid).catch(()=>[])]);
-    const turns=ids.filter(i=>got['/challenges/'+i]&&got['/challenges/'+i].data.mode==='turns'&&!(CHD[i]&&!CHD[i].active));
+    const turns=ids.filter(i=>got['/challenges/'+i]&&got['/challenges/'+i].data.mode==='turns');
     const rl=await Promise.all(turns.map(i=>FB.list(`/challenges/${i}/results`).catch(()=>[])));
     const RES={};turns.forEach((i,k)=>RES[i]=Object.fromEntries(rl[k].map(x=>[x.id,x.data])));
     for(const i of ids){const g=got['/challenges/'+i];if(g&&(RES[i]||g.data.mode!=='turns'))CHD[i]=chSummary(i,g.data,RES[i])}
@@ -2879,7 +2879,7 @@ document.addEventListener('click',()=>setTimeout(navSync,0));
 setInterval(navSync,400);
 $('#olBk').onclick=()=>goBack();
 
-window.__m24={PUSH,pushHeal,openProfile,proOpen,olOpen,proList,snapState,goBack,badName,nm,dayKey,chs:()=>CHS,socialRefresh,checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
+window.__m24={chSummary,PUSH,pushHeal,openProfile,proOpen,olOpen,proList,snapState,goBack,badName,nm,dayKey,chs:()=>CHS,socialRefresh,checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
 renderSetup();renderBoard();renderOnline();showStep(1);
 }
 </script>
