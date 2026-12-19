@@ -216,6 +216,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
   <section class="menu" id="menu" aria-label="Ways to play">
     <div class="daily" id="dailyCard">
       <div class="dtop"><div><p class="dkick" id="dailyNo">DAILY 24 · #1</p><h1 id="dailyT">Today’s hand</h1><p class="dsub" id="dailySub">Same four cards for everyone</p></div><span class="dstreak" id="dailyStreakBox" hidden><b id="dailyStreak">0</b><small>DAY STREAK</small></span></div>
+      <p class="snote" id="saverNote" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span></span></p>
       <div class="dbacks" aria-hidden="true"><i><svg class="bseal" viewBox="0 0 512 512" aria-hidden="true"><use href="#sealSym"/></svg></i><i><svg class="bseal" viewBox="0 0 512 512" aria-hidden="true"><use href="#sealSym"/></svg></i><i><svg class="bseal" viewBox="0 0 512 512" aria-hidden="true"><use href="#sealSym"/></svg></i><i><svg class="bseal" viewBox="0 0 512 512" aria-hidden="true"><use href="#sealSym"/></svg></i></div>
       <div class="dres" id="dailyRes" hidden>
         <div class="drtiles"><span><b id="drTime">0:00.0</b><small id="drTimeL">YOUR TIME</small></span><span><b id="drRank">–</b><small id="drRankL">TODAY</small></span></div>
@@ -1085,6 +1086,23 @@ html[data-font=rubik]{--disp:Rubik,system-ui,sans-serif}
 .hlink:focus-visible{outline:3px solid #e9c46a;outline-offset:2px;border-radius:8px}
 .hlink.sm{font-size:14px;padding:13px 0;justify-self:end;white-space:nowrap}
 #home .shead{grid-template-columns:100px 1fr 100px}#home .shead>.ibtn{justify-self:start}
+
+/* Today's board: Everybody / Friends */
+.lbw{display:flex;margin:0 0 10px;padding:3px;border-radius:999px;background:rgba(255,255,255,.08)}
+.lbw button{flex:1;min-height:40px;border-radius:999px;font:700 14px Manrope,sans-serif;color:#b9c4de;background:none;border:0}
+.lbw button[aria-pressed="true"]{background:#fbf7ee;color:#14213d}
+.lbd li.ny .tm{color:#9aa6c2}
+/* record against a friend */
+.h2h{font:700 12px Manrope,sans-serif;color:#fff;background:rgba(255,255,255,.1);border-radius:999px;padding:4px 10px;white-space:nowrap;flex:none}
+.h2h.up{box-shadow:inset 0 0 0 1.5px #e9c46a}
+/* streak saver note on the Daily card */
+.snote{display:flex;gap:10px;align-items:flex-start;margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:#fff1c2;color:#5a3c00;font:600 13px/1.35 Manrope,sans-serif}
+.snote[hidden]{display:none}.snote b{color:inherit}
+.snote svg{width:18px;height:18px;flex:none;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.alist{margin:0 0 4px;padding-left:20px;display:grid;gap:6px;color:#b9c4de;font:500 14px/1.4 Manrope,sans-serif}.alist b{color:#fff}
+
+.foot .fic{width:14px;height:14px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+@media (max-height:740px){#dailyCard:has(#saverNote:not([hidden])) .dbacks{display:none}}
 </style>
 <div id="who" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
   <div class="obox">
@@ -1783,8 +1801,28 @@ const seeded=s=>{let h=1779033703^s.length;for(const c of s){h=Math.imul(h^c.cha
 const dailyHand=k=>deal('medium',seeded('make24:'+k));
 let D=lsGet('make24daily',{});
 const saveD=()=>lsSet('make24daily',D);
-function dailyStreak(){let n=0;const d=new Date();if(!(D[dayKey(d)]||{}).solved)d.setDate(d.getDate()-1);while((D[dayKey(d)]||{}).solved){n++;d.setDate(d.getDate()-1)}return n}
+let SAV=lsGet('make24saver',{have:false,used:[],earned:0,note:''});const saveSav=()=>lsSet('make24saver',SAV);
+const kept=k=>(D[k]||{}).solved||SAV.used.includes(k);     // a day covered by a saver keeps the streak going but doesn't add to it
+function dailyStreak(){let n=0;const d=new Date();if(!kept(dayKey(d)))d.setDate(d.getDate()-1);while(kept(dayKey(d))){if((D[dayKey(d)]||{}).solved)n++;d.setDate(d.getDate()-1)}return n}
+function saverCheck(){
+  const t=new Date(),y=new Date();y.setDate(t.getDate()-1);const yk=dayKey(y),b=new Date();b.setDate(t.getDate()-2);
+  // missed exactly yesterday, with a streak going before it: use the saver
+  if(SAV.have&&!kept(yk)&&kept(dayKey(b))){SAV.have=false;SAV.used.push(yk);SAV.used=SAV.used.slice(-20);SAV.note=dayKey(t);saveSav()}
+  // every 7 days in a row earns one (you can hold one at a time)
+  const s=dailyStreak();if(!SAV.have&&s>=7&&s-SAV.earned>=7){SAV.have=true;SAV.earned=s;saveSav();setTimeout(()=>toast('Streak saver earned. If you miss a day, it keeps your streak.'),600)}
+  if(s===0&&SAV.earned){SAV.earned=0;saveSav()}
+}
+// after their first Daily, offer alerts once (a phone only allows them after a tap, so this is as close to "on by default" as it gets)
+function alertAsk(){
+  if(!PUSH.ok()||PUSH.state()!=='off'||localStorage.getItem('make24alertAsk')||!(D[dayKey()]||{}).done||!$('#olo').hidden||!vis('#menu'))return;
+  localStorage.setItem('make24alertAsk','1');
+  olOpen('alerts','Turn on alerts?','',`<p class="olp">We only send two kinds:</p><ul class="alist"><li><b>Challenges</b> when a friend challenges you or it’s your turn</li><li><b>Daily reminder</b> at 6 AM when the new hand is ready</li></ul><p class="olp">You can turn either off in your profile.</p>`,
+    `<button class="btn main" id="aaYes">Turn on alerts</button><button class="btn" id="aaNo">Not now</button>`);
+  $('#aaYes').onclick=async()=>{const b=$('#aaYes');busy(b,true,'…');try{await PUSH.on();olClose();toast(PUSH.state()==='on'?'Alerts are on. See you at 6 AM.':'Your phone said no. You can allow alerts in your profile.')}catch(e){olClose()}};
+  $('#aaNo').onclick=olClose;
+}
 function renderOnline(){
+  saverCheck();
   const k=dayKey(),r=D[k],s=dailyStreak();
   $('#dailyNo').textContent='DAILY 24 · #'+dayNum(k);
   const done=!!(r&&r.done);
@@ -1794,6 +1832,8 @@ function renderOnline(){
   $('.dbacks').hidden=done;$('#dailyRes').hidden=!done;$('#dailyCard').classList.toggle('isdone',done);
   if(done){$('#drTime').textContent=r.solved?fmtT(r.ms):'—';$('#drTimeL').textContent=r.solved?'YOUR TIME':'GAVE UP';dailyRes(k)}
   $('#dailyStreakBox').hidden=!s;$('#dailyStreak').textContent=s;
+  const sn=$('#saverNote');if(sn){sn.hidden=!(SAV.note===k&&!done);if(!sn.hidden)sn.querySelector('span').innerHTML=`<b>Streak saved.</b> You missed yesterday, so your saver kept your ${s}-day streak. Play 7 days in a row to earn another.`}
+  setTimeout(alertAsk,1200);
   const live=CHS.length;$('#chalSub').textContent=live?live+' challenge'+(live>1?'s':'')+' on the go':'Race friends by link';
 }
 $('#dailyBtn').onclick=()=>{const k=dayKey(),r=D[k];if(r&&r.done)dailyBoard(k);else dailyIntro(k)};
@@ -2206,7 +2246,7 @@ const PUSH={
       const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((k.length+3)%4)),c=>c.charCodeAt(0));
       sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw})}
     await this.post('/subscribe',{sub:sub.toJSON()});
-    localStorage.setItem('make24push','on');localStorage.removeItem('make24pushLost');return'on';
+    localStorage.setItem('make24push','on');localStorage.removeItem('make24pushLost');setTimeout(()=>typeof dailySync==='function'&&dailySync(),300);return'on';
   },
   async off(){localStorage.setItem('make24push','off');localStorage.removeItem('make24pushLost');try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await this.post('/unsubscribe',{sub:sub.toJSON()});await sub.unsubscribe()}}catch(e){}return'off'},
   async post(path,body){const t=await FB.token();const r=await fetch(this.url+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body)});if(!r.ok)throw Object.assign(new Error('push '+r.status),{status:r.status});return r.json()},
@@ -2269,7 +2309,7 @@ function chSummary(id,d,res){
   else if(d.mode==='live'){tag=d.status==='live'?'● Live':'Waiting';cls=d.status==='live'?'c-live':'c-navy'}
   else if(mine&&mine.done){tag='Waiting';cls='c-navy'}else{tag='Your turn';cls='c-gold'}
   let score='';if(over&&o.rows[0].pts){const my=(o.rows.find(r=>r.uid===uid)||{pts:0}).pts,best=Math.max(...o.rows.filter(r=>r.uid!==uid).map(r=>r.pts));score=my+'–'+best}
-  return{id,mode:d.mode,bestOf:d.bestOf||d.n,players:playersOf(d).map(p=>({uid:p.uid,name:p.name,color:p.color})),tag,cls,active:!over&&d.status!=='done',score,at:d.created||Date.now(),host:d.hostName};
+  return{id,mode:d.mode,bestOf:d.bestOf||d.n,players:playersOf(d).map(p=>({uid:p.uid,name:p.name,color:p.color})),tag,cls,active:!over&&d.status!=='done',score,win:over&&!o.tie&&o.rows[0].pts?o.rows[0].uid:null,at:d.created||Date.now(),host:d.hostName};
 }
 const avC=c=>COLORS.includes(c)?c:'#7048e8';
 const face=(p,cls='cav')=>`<span class="${cls}" style="--c:${avC(p.color)}">${esc((p.name||'?')[0].toUpperCase())}</span>`;
@@ -2336,7 +2376,12 @@ async function sendRequest(o){
 async function acceptLink(l){await FB.patch('/links/'+l.id,{status:'friends'},['status']);PUSH.ping('accepted',otherOf(l).uid);await loadLinks()}
 async function dropLink(l){await FB.del('/links/'+l.id);await loadLinks()}
 const seenTxt=p=>{if(!p||!p.seen)return'';const m=(Date.now()-p.seen)/60000;if(m<6)return'● Online now';const d=new Date(p.seen);return d.toDateString()===new Date().toDateString()?'Played today':'Last seen '+d.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
-function frRow(p,status,btns){return`<div class="frrow">${face(p,'fav')}<span class="cmain"><b>${esc(nm(p.name))}</b><small>${esc(status)}</small></span>${btns}</div>`}
+function frRow(p,status,btns,pill=''){return`<div class="frrow">${face(p,'fav')}<span class="cmain"><b>${esc(nm(p.name))}</b><small>${esc(status)}</small></span>${pill}${btns}</div>`}
+// your record against one friend, from finished challenges you were both in
+function h2h(fid){const uid=FB.uid();let a=0,b=0;for(const s of Object.values(CHD)){if(s.active||!s.win||!s.players.some(p=>p.uid===fid)||!s.players.some(p=>p.uid===uid))continue;if(s.win===uid)a++;else if(s.win===fid)b++}
+  if(!a&&!b)return'';const n=nm(FRP_NAME[fid]||'');
+  return`<span class="h2h${a>b?' up':''}">${a>b?`You lead ${a}–${b}`:a<b?`${esc(n)} leads ${b}–${a}`:`Tied ${a}–${b}`}</span>`}
+const FRP_NAME={};
 let FR_ADD=false,FR_SENT=false;
 const ICON_PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',ICON_SHARE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',ICON_BOLT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
 function friendsPaint(note){
@@ -2350,7 +2395,7 @@ function friendsPaint(note){
     <form class="fradd" id="frAdd" ${FR_ADD?'':'hidden'}><input class="mein" id="frIn" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Their code" aria-label="Friend code"><button class="btn sm main">Add</button></form>
     ${note?`<p class="olnote ${note[1]}" role="status">${note[0]}</p>`:''}
     ${grp('Wants to be friends',inc.map(l=>frRow(otherOf(l),'New request',`<button class="btn sm" data-frno="${l.id}">Decline</button><button class="btn sm main" data-fryes="${l.id}">Accept</button>`)).join(''))}
-    ${fr.length?grp('Friends · '+fr.length,fr.map(l=>{const o=otherOf(l);return frRow(o,seenTxt(FRP[o.uid])||'Friends',`<button class="btn sm red frch" data-frch="${o.uid}" aria-label="Challenge ${esc(nm(o.name))}">${ICON_BOLT}</button>`)}).join('')):`<h3 class="frh">Friends</h3><p class="olp frnone">No friends yet. Tap <b>Invite</b> to send your link, or <b>Add friend</b> if you have their code.</p>`}
+    ${fr.length?grp('Friends · '+fr.length,fr.map(l=>{const o=otherOf(l);FRP_NAME[o.uid]=o.name;return frRow(o,seenTxt(FRP[o.uid])||'Friends',`<button class="btn sm red frch" data-frch="${o.uid}" aria-label="Challenge ${esc(nm(o.name))}">${ICON_BOLT}</button>`,h2h(o.uid))}).join('')):`<h3 class="frh">Friends</h3><p class="olp frnone">No friends yet. Tap <b>Invite</b> to send your link, or <b>Add friend</b> if you have their code.</p>`}
     ${out.length?`<h3 class="frh">Waiting on</h3><div class="frg">${FR_SENT?out.map(l=>frRow(otherOf(l),'Request sent',`<button class="btn sm" data-frno="${l.id}">Cancel</button>`)).join(''):`<button class="frsent" data-frsent><span class="fstack">${out.slice(0,3).map(l=>face(otherOf(l),'fav')).join('')}</span><b>${out.length} sent request${out.length>1?'s':''}</b><small>Manage</small><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`}</div>`:''}
     ${grp('People you’ve played',Object.values(played).slice(0,6).map(p=>frRow(p,'From your challenges',`<button class="btn sm" data-fradd="${p.uid}">Add</button>`)).join(''))}${hiddenHTML()}`;
   $('#frAdd').onsubmit=e=>{e.preventDefault();addByCode($('#frIn').value)};
@@ -2410,8 +2455,9 @@ document.addEventListener('click',e=>{const h=e.target.closest('[data-help]');if
 $('#helpClose').addEventListener('click',()=>{$('#helpo').classList.remove('ingame')});
 
 /* ---------- leaderboard: today's Daily 24 (challenge people from it) or this phone's games ---------- */
-let LBT='daily';
+let LBT='daily',LBW='all';
 $('#lbTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;LBT=b.dataset.t;lbPaint()};
+document.addEventListener('click',e=>{const b=e.target.closest('.lbw button');if(!b)return;LBW=b.dataset.w;lbDaily()});
 function lbPaint(){
   $('#lbTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===LBT));
   const daily=LBT==='daily',mine=LBT==='me';$('#lb').hidden=daily||mine;$('#lbFoot').hidden=daily||mine;$('#lbD').hidden=!daily;$('#lbMe').hidden=!mine;if(mine)lbMe();
@@ -2421,19 +2467,24 @@ async function lbDaily(){
   const el=$('#lbD');el.innerHTML='<p class="empty">Loading today’s times…</p>';
   try{
     await FB.token();const uid=FB.uid(),k=dayKey();
-    const rows=(await FB.list(`/daily/${k}/times`)).filter(x=>x.data.solved&&!HIDE[x.id]).sort((a,b)=>a.data.ms-b.data.ms).slice(0,30);
-    if(!rows.length){el.innerHTML='<p class="empty">No one has solved today’s hand yet. Be the first!</p>';return}
+    const all=(await FB.list(`/daily/${k}/times`)).filter(x=>x.data.solved&&!HIDE[x.id]).sort((a,b)=>a.data.ms-b.data.ms);
     if(me&&!LINKS.length)await loadLinks().catch(()=>{});
+    const frs=LINKS.filter(l=>l.status==='friends').map(otherOf),fset=new Set(frs.map(f=>f.uid)),onFr=LBW==='fr';
+    const seg=`<div class="seg lbw" role="group" aria-label="Whose times"><button data-w="all" aria-pressed="${!onFr}">Everybody</button><button data-w="fr" aria-pressed="${onFr}">Friends</button></div>`;
+    const rows=(onFr?all.filter(x=>x.id===uid||fset.has(x.id)):all).slice(0,30);
+    const notYet=onFr?frs.filter(f=>!all.some(x=>x.id===f.uid)):[];
+    if(onFr&&!frs.length){el.innerHTML=seg+'<p class="empty">Add friends to see their times here. Find them under Friends at the top of the home screen.</p>';return}
+    if(!rows.length&&!notYet.length){el.innerHTML=seg+`<p class="empty">${onFr?'None of your friends have played today’s hand yet.':'No one has solved today’s hand yet. Be the first!'}</p>`;return}
     const ids=rows.map(r=>r.id).filter(i=>i!==uid),got=await FB.batchGet(ids.map(i=>'/players/'+i)).catch(()=>({}));
     const fr=new Set(LINKS.filter(l=>l.status==='friends').map(l=>otherOf(l).uid)),pend=new Set(LINKS.filter(l=>l.status==='pending').map(l=>otherOf(l).uid));
-    el.innerHTML=`<ol class="lbd">${rows.map((r,i)=>{const d=r.data,p=(got['/players/'+r.id]||{}).data||{},hidden=p.lb===false||d.name==='Player';
+    el.innerHTML=seg+`<ol class="lbd">${rows.map((r,i)=>{const d=r.data,p=(got['/players/'+r.id]||{}).data||{},hidden=p.lb===false||d.name==='Player';
       let act='';
       if(r.id===uid)act='<em>you</em>';
       else if(fr.has(r.id)||p.open===true)act=`<button class="icb red" data-lbch="${r.id}" aria-label="Challenge ${esc(d.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z"/></svg></button>`;
       else if(pend.has(r.id))act='<small>requested</small>';
       else if(!hidden)act=`<button class="icb" data-lbadd="${r.id}" aria-label="Add ${esc(d.name)} as a friend"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg></button>`;
-      return`<li class="${r.id===uid?'me':''}"><span class="rk">${i+1}</span><i style="--c:${avC(d.color)}"></i>${r.id===uid?`<b>${esc(nm(d.name))}</b>`:`<b><button class="lbname" data-lbhide="${r.id}" data-n="${esc(nm(d.name))}">${esc(nm(d.name))}</button></b>`}<span class="tm">${fmtT(d.ms)}</span>${act}</li>`}).join('')}</ol>
-      <p class="foot">⚡ challenges friends and anyone open to challenges. <b>+</b> sends a friend request. Tap a name to hide that player.</p>`;
+      return`<li class="${r.id===uid?'me':''}"><span class="rk">${i+1}</span><i style="--c:${avC(d.color)}"></i>${r.id===uid?`<b>${esc(nm(d.name))}</b>`:`<b><button class="lbname" data-lbhide="${r.id}" data-n="${esc(nm(d.name))}">${esc(nm(d.name))}</button></b>`}<span class="tm">${fmtT(d.ms)}</span>${act}</li>`}).join('')}${notYet.map(f=>`<li class="ny"><span class="rk">–</span><i style="--c:${avC(f.color)}"></i><b>${esc(nm(f.name))}</b><span class="tm">Not yet</span><button class="icb red" data-lbch="${f.uid}" aria-label="Challenge ${esc(nm(f.name))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z"/></svg></button></li>`).join('')}</ol>
+      <p class="foot"><svg class="fic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z"/></svg> challenges friends and anyone open to challenges. <b>+</b> sends a friend request. Tap a name to hide that player.</p>`;
   }catch(e){el.innerHTML=`<p class="empty">${offline(e)?'You’re offline. Today’s board needs a connection.':'Couldn’t load today’s board.'}</p>`}
 }
 document.addEventListener('click',async e=>{
@@ -2716,7 +2767,7 @@ $$('.vseg button').forEach(b=>b.onclick=()=>viewSet(b.dataset.view));
 viewSet(localStorage.getItem('make24view')==='row'?'row':'grid');
 
 /* ---------- daily reminder: the alert worker nudges at 6 AM (your time) when the new hand is out ---------- */
-const DREM=()=>localStorage.getItem('make24drem')==='on';
+const DREM=()=>localStorage.getItem('make24drem')!=='off';   // on by default once alerts are allowed
 function dailySync(){
   if(!DREM()||PUSH.state()!=='on'||!navigator.onLine)return;const k=dayKey();
   PUSH.post('/daily',{on:true,hour:6,tz:new Date().getTimezoneOffset(),done:(D[k]||{}).done?k:'',streak:dailyStreak()}).catch(()=>{});
@@ -2879,7 +2930,7 @@ document.addEventListener('click',()=>setTimeout(navSync,0));
 setInterval(navSync,400);
 $('#olBk').onclick=()=>goBack();
 
-window.__m24={chSummary,PUSH,pushHeal,openProfile,proOpen,olOpen,proList,snapState,goBack,badName,nm,dayKey,chs:()=>CHS,socialRefresh,checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
+window.__m24={h2h,saverCheck,dailyStreak,alertAsk,chSummary,PUSH,pushHeal,openProfile,proOpen,olOpen,proList,snapState,goBack,badName,nm,dayKey,chs:()=>CHS,socialRefresh,checkResults,showResult,seatOf,setStyle:v=>{setup.style=v},step,confusable,game:()=>G,win:p=>showWinner(p),F,calc,is24,fs,solve,deal,LV,E,answer,record,stat,getP:()=>P,getLog:()=>pendingLog,sync:()=>syncing,players:()=>players,table:()=>T,AB:()=>AB,tour:()=>TS,setMe:(n,c)=>{me={name:n,color:c||(me&&me.color)||COLORS[4]};lsSet('make24me',me);renderMe()},FB,dayKey,dailyHand,seeded,me:()=>me,chal:()=>CC,race:()=>LR};
 renderSetup();renderBoard();renderOnline();showStep(1);
 }
 </script>
